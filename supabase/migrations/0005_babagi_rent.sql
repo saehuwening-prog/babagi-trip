@@ -13,6 +13,9 @@ create table if not exists public.rent_vehicles (
 );
 create index if not exists rent_vehicles_region_active_idx on public.rent_vehicles(region,is_active,vehicle_name);
 alter table public.rent_vehicles enable row level security;
+
+-- Allow the public website (Supabase anon role) to read active vehicle catalog rows.
+grant select on table public.rent_vehicles to anon, authenticated;
 drop policy if exists "Public can read active BABAGI Rent vehicles" on public.rent_vehicles;
 create policy "Public can read active BABAGI Rent vehicles" on public.rent_vehicles for select using (is_active = true);
 drop policy if exists "Editors manage BABAGI Rent vehicles" on public.rent_vehicles;
