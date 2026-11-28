@@ -61,9 +61,11 @@ function App() {
   const switchLanguage = () => { const next=lang==="id"?"en":"id"; setLang(next); const url=new URL(window.location.href); if(next==="en") url.searchParams.set("lang","en"); else url.searchParams.delete("lang"); window.history.pushState({}, "", url); document.documentElement.lang=next; document.title=next==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; };
   useEffect(() => { document.documentElement.lang=lang; document.title=lang==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; const meta=document.querySelector('meta[name="description"]'); if(meta) meta.setAttribute("content",lang==="en"?"Join Full Moon Escape by BABAGI Mindful Trip. Monthly mindful journeys through nature, local places, and meaningful connections.":"Ikuti Full Moon Escape bersama BABAGI Mindful Trip. Perjalanan mindful setiap bulan untuk terhubung dengan alam, tempat, dan diri sendiri."); },[lang]);
   const resolveRoute = () => {
-    const rawPath = window.location.pathname;
-    const path = rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath;
-    if (new URLSearchParams(window.location.search).get("admin") === "1" || path === "/admin") return { page: "admin" };
+    const rawPath = window.location.pathname || "/";
+    const normalizedPath = rawPath.replace(/\\/+$/, "") || "/";
+    const path = normalizedPath.toLowerCase();
+    // CMS entry: support /admin, /admin/, and future nested admin URLs.
+    if (path === "/admin" || path.startsWith("/admin/") || new URLSearchParams(window.location.search).get("admin") === "1") return { page: "admin" };
     if (path === "/full-moon-escape") return { page: "fullmoon" };
     if (path === "/open-trip") return { page: "trips" };
     if (path.startsWith("/open-trip/")) return { page: "detail", slug: path.slice("/open-trip/".length) };
