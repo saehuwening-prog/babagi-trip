@@ -723,3 +723,20 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
 .jalur-request-note{margin:17px 0 0;font-size:12px;line-height:1.7;color:#606b5b}
 @media(max-width:850px){.jalur-request-panel .rent-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.jalur-request-panel{padding:18px}.jalur-request-panel .rent-controls{grid-template-columns:1fr}.jalur-service-switch{flex-direction:column}.jalur-service-switch button{text-align:left}}
+
+
+/* JALUR BABAGI vehicle photo cards */
+.rent-vehicle-card{padding:0;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease}
+.rent-vehicle-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(24,39,26,.10)}
+.rent-vehicle-card>.rent-vehicle-top,.rent-vehicle-card>h3,.rent-vehicle-card>.rent-capacity,.rent-vehicle-card>.rent-price,.rent-vehicle-card>.rent-minimum,.rent-vehicle-card>.rent-total,.rent-vehicle-card>.rent-inquire{margin-left:22px;margin-right:22px}
+.rent-vehicle-card>.rent-vehicle-top{margin-top:19px}
+.rent-vehicle-card>.rent-inquire{width:calc(100% - 44px);margin-bottom:22px}
+.jalur-vehicle-photo{height:195px;position:relative;overflow:hidden;background:#e9eee6;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.jalur-vehicle-photo img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .35s ease}
+.rent-vehicle-card:hover .jalur-vehicle-photo img{transform:scale(1.055)}
+.jalur-photo-label{position:absolute;left:12px;bottom:12px;padding:7px 10px;background:rgba(255,255,255,.88);font-size:9px;font-weight:700;letter-spacing:.6px;color:#384337}
+.jalur-vehicle-placeholder{background:linear-gradient(140deg,#dce5d9,#f1f3ec);color:#344437;text-align:center;padding:18px;gap:8px}
+.jalur-vehicle-placeholder span{font-size:10px;letter-spacing:2px;font-weight:700}
+.jalur-vehicle-placeholder strong{font-size:22px;line-height:1.2}
+.jalur-vehicle-placeholder small{font-size:11px;color:#69796c}
+@media(max-width:560px){.jalur-vehicle-photo{height:215px}}
