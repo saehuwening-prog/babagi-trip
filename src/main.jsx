@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowRight, ArrowUpRight, Menu, X, MapPin, CalendarDays, Clock3, Users, Check, ChevronDown, Instagram, MessageCircle, Compass } from "lucide-react";
 import "./styles.css";
@@ -57,6 +57,7 @@ const money = (n,lang="id") => new Intl.NumberFormat(lang==="en"?"en-US":"id-ID"
 function App() {
   const [lang,setLang] = useState(() => new URLSearchParams(window.location.search).get("lang")==="en" ? "en" : "id");
   const switchLanguage = () => { const next=lang==="id"?"en":"id"; setLang(next); const url=new URL(window.location.href); if(next==="en") url.searchParams.set("lang","en"); else url.searchParams.delete("lang"); window.history.pushState({}, "", url); document.documentElement.lang=next; document.title=next==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; };
+  useEffect(() => { document.documentElement.lang=lang; document.title=lang==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; const meta=document.querySelector('meta[name="description"]'); if(meta) meta.setAttribute("content",lang==="en"?"Join Full Moon Escape by BABAGI Mindful Trip. Monthly mindful journeys through nature, local places, and meaningful connections.":"Ikuti Full Moon Escape bersama BABAGI Mindful Trip. Perjalanan mindful setiap bulan untuk terhubung dengan alam, tempat, dan diri sendiri."); },[lang]);
   const [page, setPage] = useState("home");
   const [journalArticle, setJournalArticle] = useState(null);
   const [selected, setSelected] = useState(trips[0]);
