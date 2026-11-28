@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
-import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud } from "lucide-react";
+import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList } from "lucide-react";
 import "./admin.css";
 
 const sections = [
@@ -8,6 +8,7 @@ const sections = [
   { id: "trips", label: "Jadwal Trip", icon: CalendarDays },
   { id: "programs", label: "Program", icon: Layers },
   { id: "articles", label: "Journal", icon: BookOpen },
+  { id: "bookings", label: "Booking & Peserta", icon: ClipboardList },
 ];
 
 const emptyForms = {
@@ -22,6 +23,7 @@ const resources = {
   programs: { table: "programs", title: "Program", columns: ["name", "program_type", "status"], label: "name" },
   trips: { table: "trip_schedules", title: "Jadwal Trip", columns: ["title", "start_date", "end_date", "price_per_person", "booking_fee_per_person", "quota", "status"], label: "title" },
   articles: { table: "articles", title: "Journal", columns: ["title", "category", "status"], label: "title" },
+  bookings: { table: "bookings", title: "Booking & Peserta", columns: ["booking_code", "booker_name", "participant_count", "booking_status", "payment_status"], label: "booking_code" },
 };
 
 export default function Admin({ onExit }) {
@@ -40,6 +42,10 @@ export default function Admin({ onExit }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [activeBooking, setActiveBooking] = useState(null);
+  const [bookingParticipants, setBookingParticipants] = useState([]);
+  const [bookingPayments, setBookingPayments] = useState([]);
+  const [detailBusy, setDetailBusy] = useState(false);
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -78,7 +84,8 @@ export default function Admin({ onExit }) {
       setPrograms(programData || []);
       if (target !== "overview") {
         const config = resources[target];
-        const { data, error: queryError } = await supabase.from(config.table).select("*").order("created_at", { ascending: false });
+        const selection = target === "bookings" ? "*,trip_schedules(title,start_date,end_date,meeting_point)" : "*";
+        const { data, error: queryError } = await supabase.from(config.table).select(selection).order("created_at", { ascending: false });
         if (queryError) throw queryError;
         setRows(data || []);
       }
@@ -87,6 +94,20 @@ export default function Admin({ onExit }) {
   }
 
   useEffect(() => { if (profile && ["admin", "editor"].includes(profile.role)) loadRows(section); }, [profile, section]);
+
+  async function openBooking(row) {
+    setActiveBooking(row); setDetailBusy(true); setError("");
+    try {
+      const [pr, pay] = await Promise.all([
+        supabase.from("participants").select("*").eq("booking_id", row.id).order("created_at", { ascending: true }),
+        supabase.from("payments").select("*").eq("booking_id", row.id).order("created_at", { ascending: false })
+      ]);
+      if (pr.error) throw pr.error;
+      if (pay.error) throw pay.error;
+      setBookingParticipants(pr.data || []); setBookingPayments(pay.data || []);
+    } catch (err) { setError(err.message || "Detail booking gagal dimuat."); }
+    finally { setDetailBusy(false); }
+  }
 
   async function signIn(event) {
     event.preventDefault(); setBusy(true); setError("");
@@ -193,6 +214,14 @@ export default function Admin({ onExit }) {
       await loadRows("bookings");
       if (activeBooking?.id === row.id) setActiveBooking(current => ({ ...current, booking_status }));
     }
+    setBusy(false);
+  }
+
+  async function changeBookingStatus(row, booking_status) {
+    setBusy(true); setError(""); setNotice("");
+    const { error: updateError } = await supabase.from("bookings").update({ booking_status }).eq("id", row.id);
+    if (updateError) setError(updateError.message);
+    else { setNotice("Status booking berhasil diperbarui."); await loadRows("bookings"); }
     setBusy(false);
   }
 
