@@ -93,6 +93,7 @@ function App() {
   const [bookingTrip, setBookingTrip] = useState("");
   const [publishedSchedules, setPublishedSchedules] = useState([]);
   const [rentVehicles, setRentVehicles] = useState([]);
+  const [siteContent, setSiteContent] = useState([]);
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [bookingResult, setBookingResult] = useState(null);
   const [bookingReview, setBookingReview] = useState(null);
@@ -102,6 +103,8 @@ function App() {
 
   useEffect(() => {
     let active = true;
+    async function loadPublicContent() { if (!supabase) return; const { data } = await supabase.from("site_content").select("page,content_key,label,content,image_url").eq("status","published"); if (active && data) setSiteContent(data); }
+    loadPublicContent();
     async function loadPublicSchedules() {
       if (!supabase) return;
       const { data, error } = await supabase.from("trip_schedules").select("id,title,start_date,end_date,duration_label,price_per_person,booking_fee_per_person,quota").eq("status", "published").order("start_date", { ascending: true });
@@ -217,7 +220,7 @@ function App() {
       </div>
     </header>
 
-    {page === "home" && <Home go={go} openTrip={openTrip}/>}
+    {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip}/>}
     {page === "journal" && <JournalPage go={go} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
@@ -235,10 +238,10 @@ function Home({go,openTrip}) {
   const {lang}=useLanguage();
   return <>
     <section className="hero" id="full-moon-escape">
-      <div className="container hero-content"><div className="eyebrow light">BABAGI flagship experience</div><h1>Full Moon<br/>Escape.</h1><p>{tx(lang,"Satu perjalanan mindful setiap bulan, mengikuti momentum bulan purnama. Menemukan ruang untuk terhubung dengan alam, tempat, dan diri sendiri.")}</p><button className="button light-button" onClick={() => go("fullmoon")}>{tx(lang,"Kenali Full Moon Escape")} <ArrowRight size={16}/></button></div>
+      <div className="container hero-content"><div className="eyebrow light">BABAGI flagship experience</div><h1>{editable("home_hero_title","Full Moon Escape.")}</h1><p>{editable("home_hero_description",tx(lang,"Satu perjalanan mindful setiap bulan, mengikuti momentum bulan purnama. Menemukan ruang untuk terhubung dengan alam, tempat, dan diri sendiri."))}</p><button className="button light-button" onClick={() => go("fullmoon")}>{tx(lang,"Kenali Full Moon Escape")} <ArrowRight size={16}/></button></div>
       <div className="hero-caption">GO BEYOND THE DESTINATION — BABAGI</div>
     </section>
-    <section className="intro container section-pad"><div><div className="eyebrow">{tx(lang,"Tentang BABAGI")}</div><h2>{lang==="en"?"Step outside.": "Melangkah keluar."}<br/>{lang==="en"?"Return more whole.":"Kembali lebih utuh."}</h2><span className="serif-note">Mindful Trip Operator</span></div><p className="intro-text">{lang==="en"?"BABAGI designs journeys with a more balanced rhythm. There is time to explore, enjoy each place, discover local stories, and make room to be fully present. Every journey is shaped around the experience, not simply a list of destinations.":"BABAGI merancang perjalanan dengan ritme yang lebih seimbang. Ada waktu untuk menjelajah, menikmati tempat, mengenal cerita lokal, dan memberi ruang bagi diri untuk hadir sepenuhnya. Setiap perjalanan kami susun dengan perhatian pada pengalaman, bukan sekadar daftar destinasi."}</p></section>
+    <section className="intro container section-pad"><div><div className="eyebrow">{tx(lang,"Tentang BABAGI")}</div><h2>{lang==="en"?"Step outside.": "Melangkah keluar."}<br/>{lang==="en"?"Return more whole.":"Kembali lebih utuh."}</h2><span className="serif-note">Mindful Trip Operator</span></div><p className="intro-text">{editable("home_intro_description",lang==="en"?"BABAGI designs journeys with a more balanced rhythm. There is time to explore, enjoy each place, discover local stories, and make room to be fully present. Every journey is shaped around the experience, not simply a list of destinations.":"BABAGI merancang perjalanan dengan ritme yang lebih seimbang. Ada waktu untuk menjelajah, menikmati tempat, mengenal cerita lokal, dan memberi ruang bagi diri untuk hadir sepenuhnya. Setiap perjalanan kami susun dengan perhatian pada pengalaman, bukan sekadar daftar destinasi.")}</p></section>
     <section className="photo-mosaic container" aria-label="Suasana perjalanan BABAGI"><div className="mosaic-copy"><div className="eyebrow">Moments along the way</div><h2>{lang==="en"?"New places.":"Tempat baru."}<br/>{lang==="en"?"A different feeling.":"Rasa yang berbeda."}</h2><p>{lang==="en"?"Room to enjoy landscapes, discover stories, and be fully present along the way.":"Ruang untuk menikmati lanskap, bertemu cerita, dan hadir sepenuhnya dalam setiap perjalanan."}</p></div><figure className="mosaic-large"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=88" alt="Danau dan pegunungan di pagi hari"/><figcaption>Find your own rhythm</figcaption></figure><figure className="mosaic-small mosaic-top"><img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1400&q=88" alt="Ombak dan pesisir"/><figcaption>Meet the ocean</figcaption></figure><figure className="mosaic-small mosaic-bottom"><img src="https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1400&q=88" alt="Perkampungan dan kehidupan lokal"/><figcaption>Connect with places</figcaption></figure></section>
     <section className="program-section section-pad" id="program"><div className="container"><SectionHeading eyebrow="Supporting experience families" title="Explore the landscapes" description={lang==="en"?"Three landscapes, three distinct ways to travel. Find the experience that matches the feeling you are looking for.":"Tiga lanskap, tiga karakter perjalanan. Temukan pengalaman yang paling dekat dengan suasana yang sedang kamu cari."}/><div className="program-grid">
       <ProgramCard name="SABA Laut" sub="Coastal escape" desc={lang==="en"?"Slow down, meet the sea, and enjoy coastal life.":"Menepi sejenak, menyapa laut, dan menikmati kehidupan pesisir."} image="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1400&q=88" onClick={()=>go("trips")}/>
