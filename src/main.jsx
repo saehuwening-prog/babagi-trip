@@ -71,7 +71,7 @@ function App() {
   };
 
   return <div>
-    <header className="site-header">
+    <header className={`site-header ${page === "home" ? "on-hero" : "on-light"}`}>
       <div className="container nav">
         <button className="wordmark" onClick={() => go("home")}>BABAGI<span>MINDFUL TRIP</span></button>
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
@@ -86,7 +86,7 @@ function App() {
     </header>
 
     {page === "home" && <Home go={go} openTrip={openTrip}/>}
-    {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip}/>}
+    {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go}/>}
     {page === "detail" && <TripDetail trip={selected} go={go}/>}
     {page === "booking" && <BookingForm {...{bookingName,setBookingName,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingDate,setBookingDate,submitBooking}}/>}
 
@@ -116,9 +116,9 @@ function Home({go,openTrip}) {
 function SectionHeading({eyebrow,title,description,action}) { return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div><div className="heading-side"><p>{description}</p>{action}</div></div>; }
 function ProgramCard({name,sub,desc,image,onClick}) { return <button className="program-card" onClick={onClick}><img src={image} alt={name}/><div className="program-overlay"><span>{sub}</span><h3>{name}</h3><p>{desc}</p></div></button>; }
 function TripCard({trip,onClick}) { return <article className="trip-card"><button className="trip-photo" onClick={onClick}><img src={trip.image} alt={trip.title}/><span>{trip.program}</span></button><div className="trip-card-body"><div className="trip-meta"><span><MapPin size={12}/>{trip.location.split(",")[0]}</span><span>{trip.duration}</span></div><h3>{trip.title}</h3><p>{trip.short}</p><div className="trip-card-foot"><div className="price"><small>{trip.price ? "Mulai dari" : trip.status}</small><strong>{trip.price ? money(trip.price) : "Segera hadir"}</strong></div><button className="detail-link" onClick={onClick}>Lihat detail <ArrowUpRight size={14}/></button></div></div></article>; }
-function TripListing({filter,setFilter,visibleTrips,openTrip}) {
+function TripListing({filter,setFilter,visibleTrips,openTrip,go}) {
   const filters=[["semua","Semua trip"],["laut","SABA Laut"],["gunung","SABA Gunung"],["lembur","SABA Lembur"]];
-  return <><HeaderSpace/><main className="container listing-page section-pad"><div className="eyebrow">Find your next journey</div><h1 className="page-title">Open Trip</h1><p className="page-lead">Pilih perjalanan yang sesuai dengan waktumu. Setiap trip BABAGI dirancang untuk memberi pengalaman yang lebih dari sekadar destinasi.</p><div className="filters">{filters.map(([v,l])=><button key={v} className={filter===v?"filter active":"filter"} onClick={()=>setFilter(v)}>{l}</button>)}</div><div className="trip-grid">{visibleTrips.map(t=><TripCard key={t.slug} trip={t} onClick={()=>openTrip(t)}/>)}</div></main></>;
+  return <><HeaderSpace/><main className="container listing-page section-pad"><nav className="breadcrumb" aria-label="Breadcrumb"><button onClick={() => go("home")}><span aria-hidden="true">⌂</span> Beranda</button><span aria-hidden="true">/</span><span>Open Trip</span></nav><div className="eyebrow">Find your next journey</div><h1 className="page-title">Open Trip</h1><p className="page-lead">Pilih perjalanan yang sesuai dengan waktumu. Setiap trip BABAGI dirancang untuk memberi pengalaman yang lebih dari sekadar destinasi.</p><div className="filters">{filters.map(([v,l])=><button key={v} className={filter===v?"filter active":"filter"} onClick={()=>setFilter(v)}>{l}</button>)}</div><div className="trip-grid">{visibleTrips.map(t=><TripCard key={t.slug} trip={t} onClick={()=>openTrip(t)}/>)}</div></main></>;
 }
 function TripDetail({trip,go}) {
   return <><HeaderSpace/><main className="container detail-page"><button className="back-link" onClick={()=>go("trips")}>← Kembali ke Open Trip</button><div className="detail-hero"><img src={trip.image} alt={trip.title}/><div className="detail-hero-label"><span>{trip.program}</span><h1>{trip.title}</h1><p>{trip.short}</p></div></div><div className="detail-layout"><div className="detail-main"><div className="eyebrow">Tentang perjalanan</div><h2>Ruang untuk mengalami lebih banyak.</h2><p className="body-copy">{trip.description}</p><div className="detail-facts"><div><MapPin/><small>Destinasi</small><strong>{trip.location}</strong></div><div><CalendarDays/><small>Tanggal</small><strong>{trip.date}</strong></div><div><Clock3/><small>Durasi</small><strong>{trip.duration}</strong></div></div><h2>Yang akan kamu alami</h2><ul className="check-list">{trip.highlights.map(x=><li key={x}><Check size={16}/>{x}</li>)}</ul><h2>Rangkaian perjalanan</h2><div className="itinerary">{trip.itinerary.map(([day,desc])=><div key={day}><span>{day}</span><p>{desc}</p></div>)}</div><div className="two-lists"><div><h3>Termasuk</h3><ul>{trip.includes.map(x=><li key={x}>{x}</li>)}</ul></div><div><h3>Tidak termasuk</h3><ul>{trip.excludes.map(x=><li key={x}>{x}</li>)}</ul></div></div></div><aside className="booking-card"><div className="eyebrow">Trip information</div><div className="aside-price">{trip.price?money(trip.price):"Segera hadir"}{trip.price&&<small> / peserta</small>}</div><p>{trip.status}</p><div className="aside-rule"/><div className="aside-row"><CalendarDays size={16}/><span>{trip.date}</span></div><div className="aside-row"><Clock3 size={16}/><span>{trip.duration}</span></div><button className="button dark-button full" onClick={()=>go("booking")}>Tanya & booking <ArrowUpRight size={16}/></button><small className="aside-note">Ketersediaan seat dan detail pembayaran dikonfirmasi oleh tim BABAGI.</small></aside></div></main></>;
