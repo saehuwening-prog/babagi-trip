@@ -102,7 +102,7 @@ function HeaderSpace(){ return <div className="header-space"/>; }
 function Home({go,openTrip}) {
   return <>
     <section className="hero">
-      <div className="container hero-content"><div className="eyebrow light">A different way to travel</div><h1>Perjalanan yang<br/>membawa kita<br/>lebih dekat.</h1><p>Kami percaya perjalanan bukan hanya tentang sejauh apa kita pergi, tetapi tentang apa yang kita temukan sepanjang jalan — tentang alam, sesama, dan diri sendiri.</p><button className="button light-button" onClick={() => go("trips")}>Jelajahi perjalanan <ArrowRight size={16}/></button></div>
+      <div className="container hero-content"><div className="eyebrow light">BABAGI flagship experience</div><h1>Full Moon<br/>Escape.</h1><p>Satu perjalanan mindful setiap bulan, mengikuti momentum bulan purnama. Menemukan ruang untuk terhubung dengan alam, tempat, dan diri sendiri.</p><button className="button light-button" onClick={() => document.getElementById("full-moon-escape")?.scrollIntoView({behavior:"smooth"})}>Kenali Full Moon Escape <ArrowRight size={16}/></button></div>
       <div className="hero-caption">GO BEYOND THE DESTINATION — BABAGI</div>
     </section>
     <section className="intro container section-pad"><div><div className="eyebrow">Tentang BABAGI</div><h2>Melangkah keluar.<br/>Kembali lebih utuh.</h2><span className="serif-note">Mindful Trip Operator</span></div><p className="intro-text">BABAGI merancang perjalanan dengan ritme yang lebih seimbang. Ada waktu untuk menjelajah, menikmati tempat, mengenal cerita lokal, dan memberi ruang bagi diri untuk hadir sepenuhnya. Setiap perjalanan kami susun dengan perhatian pada pengalaman, bukan sekadar daftar destinasi.</p></section>
