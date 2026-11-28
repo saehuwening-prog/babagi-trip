@@ -234,8 +234,10 @@ function App() {
 }
 
 function HeaderSpace(){ return <div className="header-space"/>; }
-function Home({go,openTrip}) {
+function Home({go,openTrip,siteContent=[]}) {
   const {lang}=useLanguage();
+  const content = Object.fromEntries(siteContent.filter(item=>item.page==="home").map(item=>[item.content_key,item]));
+  const editable = (key,fallback) => content[key]?.content || fallback;
   return <>
     <section className="hero" id="full-moon-escape">
       <div className="container hero-content"><div className="eyebrow light">BABAGI flagship experience</div><h1>{editable("home_hero_title","Full Moon Escape.")}</h1><p>{editable("home_hero_description",tx(lang,"Satu perjalanan mindful setiap bulan, mengikuti momentum bulan purnama. Menemukan ruang untuk terhubung dengan alam, tempat, dan diri sendiri."))}</p><button className="button light-button" onClick={() => go("fullmoon")}>{tx(lang,"Kenali Full Moon Escape")} <ArrowRight size={16}/></button></div>
