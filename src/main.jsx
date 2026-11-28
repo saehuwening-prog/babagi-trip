@@ -83,7 +83,9 @@ function App() {
     wa(lang==="en" ? `Hello BABAGI, my name is ${bookingName}. WhatsApp: ${bookingPhone}. I would like to enquire/book ${bookingTrip}, date ${bookingDate}, for ${bookingCount} travellers. Please share the next steps.` : `Halo BABAGI, saya ${bookingName}. Nomor WhatsApp: ${bookingPhone}. Saya ingin bertanya/booking ${bookingTrip}, tanggal ${bookingDate}, untuk ${bookingCount} peserta. Mohon informasi selanjutnya.`);
   };
 
-  if (page === "admin") return <Admin />;\n\n  return <LanguageContext.Provider value={{lang,setLang}}><div lang={lang}>
+  if (page === "admin") return <Admin />;
+
+  return <LanguageContext.Provider value={{lang,setLang}}><div lang={lang}>
     <header className={`site-header ${page === "home" ? "on-hero" : "on-light"}`}>
       <div className="container nav">
         <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
