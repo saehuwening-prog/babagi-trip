@@ -278,7 +278,7 @@ export default function Admin({ onExit }) {
           {rows.map(row=><tr key={row.id}>{resources[section].columns.map(c=><td key={c}>{c==="price_per_person"?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(row[c]||0):row[c] ?? "—"}</td>)}<td className="admin-row-actions"><button type="button" className="admin-action" onClick={()=>startEdit(section,row)}>Edit</button><select aria-label="Ubah status" value={row.status} onChange={e=>changeStatus(row,e.target.value)}>{(section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select><button type="button" className="admin-action danger" onClick={()=>deleteRecord(row)}>Hapus</button></td></tr>)}
           {!rows.length && <tr><td colSpan={resources[section].columns.length+1} className="admin-empty">Belum ada data. Tambahkan data pertama melalui tombol di atas.</td></tr>}
         </tbody></table></div>
-      </div>
+      </div>}
     </section>
   </main>;
 }
