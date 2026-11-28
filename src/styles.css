@@ -150,3 +150,75 @@
 @media(max-width:850px){.lang-toggle{margin-left:auto;margin-right:12px}.nav{gap:8px}}
 
 .footer-admin-link{margin-left:12px;padding:3px 7px;border:1px solid #ffffff35;background:transparent;color:#aeb5aa;font-size:9px;letter-spacing:1px;text-transform:uppercase}.footer-admin-link:hover{color:#fff;border-color:#fff}
+
+
+/* Public typography refinement — calmer editorial scale */
+.hero h1 {
+  font-size: clamp(52px, 6.1vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -1.6px;
+  max-width: 760px;
+}
+.hero p {
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.85;
+}
+.intro h2,
+.section-heading h2,
+.experience h2,
+.booking-banner h2,
+.detail-main h2 {
+  font-size: clamp(34px, 3.55vw, 44px);
+  line-height: 1.16;
+  letter-spacing: -0.65px;
+}
+.intro-text {
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.mosaic-copy h2 {
+  font-size: clamp(34px, 3.55vw, 44px);
+  line-height: 1.16;
+  letter-spacing: -0.65px;
+}
+.full-moon-content h2 {
+  font-size: clamp(58px, 7.2vw, 92px);
+  line-height: .98;
+  letter-spacing: -1.8px;
+  max-width: 900px;
+}
+.full-moon-content p {
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.85;
+}
+.journal-row h2 {
+  font-size: clamp(26px, 2.6vw, 32px);
+  line-height: 1.2;
+}
+.page-title {
+  letter-spacing: -1px;
+}
+@media (max-width: 850px) {
+  .hero h1 { font-size: clamp(48px, 8vw, 68px); }
+  .intro h2,
+  .section-heading h2,
+  .experience h2,
+  .booking-banner h2,
+  .detail-main h2,
+  .mosaic-copy h2 { font-size: clamp(32px, 5vw, 40px); }
+  .full-moon-content h2 { font-size: clamp(54px, 9vw, 76px); }
+}
+@media (max-width: 560px) {
+  .hero h1 { font-size: clamp(44px, 12vw, 58px); line-height: 1.04; letter-spacing: -1px; }
+  .hero p { font-size: 13px; line-height: 1.8; }
+  .intro h2,
+  .section-heading h2,
+  .experience h2,
+  .booking-banner h2,
+  .detail-main h2,
+  .mosaic-copy h2 { font-size: clamp(30px, 8vw, 36px); }
+  .full-moon-content h2 { font-size: clamp(48px, 13vw, 64px); line-height: 1; letter-spacing: -1px; }
+}
