@@ -184,6 +184,18 @@ export default function Admin({ onExit }) {
     setBusy(false);
   }
 
+  async function changeBookingStatus(row, booking_status) {
+    setBusy(true); setError(""); setNotice("");
+    const { error: updateError } = await supabase.from("bookings").update({ booking_status }).eq("id", row.id);
+    if (updateError) setError(updateError.message);
+    else {
+      setNotice("Status booking berhasil diperbarui.");
+      await loadRows("bookings");
+      if (activeBooking?.id === row.id) setActiveBooking(current => ({ ...current, booking_status }));
+    }
+    setBusy(false);
+  }
+
   const authorized = profile && ["admin", "editor"].includes(profile.role);
 
   if (!isSupabaseConfigured) return <main className="admin-shell"><div className="admin-login"><h1>CMS BABAGI</h1><p>Konfigurasi Supabase belum tersedia.</p></div></main>;
@@ -209,10 +221,24 @@ export default function Admin({ onExit }) {
       <header className="admin-topbar"><div><span> BABAGI / CMS </span><h1>{sections.find(x=>x.id===section)?.label}</h1></div><div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a><button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button></div></header>
       {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
       {section==="overview" ? <div className="admin-overview">
-        <div className="admin-welcome"><div className="admin-kicker">CONTENT & TRIP OPERATIONS</div><h2>Selamat bekerja, {profile.full_name || "BABAGI"}.</h2><p>Kelola konten utama dan jadwal perjalanan BABAGI dari satu tempat.</p></div>
-        <div className="admin-stat-grid"><div><span>Program</span><strong>{programs.length}</strong></div><div><span>Jadwal Trip</span><strong>Database aktif</strong></div><div><span>Artikel Journal</span><strong>CMS aktif</strong></div></div>
+        <div className="admin-welcome"><div className="admin-kicker">CONTENT & TRIP OPERATIONS</div><h2>Selamat bekerja, {profile.full_name || "BABAGI"}.</h2><p>Kelola konten utama, jadwal perjalanan, booking, dan peserta BABAGI dari satu tempat.</p></div>
+        <div className="admin-stat-grid"><div><span>Program</span><strong>{programs.length}</strong></div><div><span>Jadwal Trip</span><strong>Database aktif</strong></div><div><span>Artikel Journal</span><strong>CMS aktif</strong></div><div><span>Booking & Peserta</span><strong>Modul privat</strong></div></div>
         <div className="admin-quick-grid">{sections.filter(x=>x.id!=="overview").map(x=><button key={x.id} onClick={()=>setSection(x.id)}><x.icon/><span>Kelola {x.label}</span><b>→</b></button>)}</div>
-        <p className="admin-hint">Tahap ini mengaktifkan autentikasi dan pengelolaan data dasar. Booking, peserta, dan pembayaran tetap berada di area privat dan tidak ditampilkan di website publik.</p>
+        <p className="admin-hint">Data booking, peserta, dan pembayaran hanya dapat diakses oleh tim BABAGI yang memiliki izin CMS.</p>
+      </div> : section==="bookings" ? <div className="admin-content">
+        <div className="admin-content-head"><div><h2>Booking masuk</h2><p>{rows.length} booking tersimpan · data privat</p></div><button className="admin-primary compact" onClick={()=>loadRows("bookings")} disabled={busy}><RefreshCw size={16}/>Muat ulang</button></div>
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Kode booking</th><th>Pemesan</th><th>Perjalanan</th><th>Peserta</th><th>Total</th><th>Dibayar</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+          {rows.map(row=><tr key={row.id}><td><strong>{row.booking_code}</strong><br/><small>{new Date(row.created_at).toLocaleString("id-ID")}</small></td><td>{row.booker_name}<br/><small>{row.booker_phone}</small></td><td>{row.trip_schedules?.title || "Jadwal tidak tersedia"}<br/><small>{row.trip_schedules?.start_date || "Tanggal belum ditentukan"}</small></td><td>{row.participant_count}</td><td>{formatIDR(row.total_amount)}</td><td>{formatIDR(row.paid_amount)}</td><td><span className="admin-status">{row.booking_status} / {row.payment_status}</span></td><td className="admin-row-actions"><button type="button" className="admin-action" onClick={()=>openBooking(row)}>Detail</button><select aria-label="Ubah status booking" value={row.booking_status} onChange={e=>changeBookingStatus(row,e.target.value)}>{["pending","awaiting_booking_fee","confirmed","cancelled","completed"].map(v=><option key={v} value={v}>{v}</option>)}</select></td></tr>)}
+          {!rows.length && <tr><td colSpan="8" className="admin-empty">Belum ada booking masuk. Pendaftaran dari website akan muncul di sini setelah formulir publik terhubung ke database.</td></tr>}
+        </tbody></table></div>
+        {activeBooking && <section className="admin-editor booking-detail"><div className="admin-editor-head"><div><h3>Booking {activeBooking.booking_code}</h3><p>{activeBooking.booker_name} · {activeBooking.booker_phone}</p></div><button type="button" onClick={()=>setActiveBooking(null)}><X size={18}/></button></div>
+          <div className="admin-stat-grid"><div><span>Total tagihan</span><strong>Rp {formatIDR(activeBooking.total_amount)}</strong></div><div><span>Booking fee</span><strong>Rp {formatIDR(activeBooking.booking_fee_amount)}</strong></div><div><span>Sudah dibayar</span><strong>Rp {formatIDR(activeBooking.paid_amount)}</strong></div><div><span>Sisa pembayaran</span><strong>Rp {formatIDR(activeBooking.balance_amount)}</strong></div></div>
+          <h4><Users size={17}/> Daftar peserta ({bookingParticipants.length})</h4>
+          {detailBusy ? <p>Memuat data peserta…</p> : bookingParticipants.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Nama peserta</th><th>WhatsApp</th><th>Email</th><th>Kontak darurat</th></tr></thead><tbody>{bookingParticipants.map(p=><tr key={p.id}><td>{p.full_name}</td><td>{p.phone || "—"}</td><td>{p.email || "—"}</td><td>{p.emergency_contact_name || "—"} {p.emergency_contact_phone || ""}</td></tr>)}</tbody></table></div> : <p>Belum ada data nama peserta pada booking ini.</p>}
+          <h4><CreditCard size={17}/> Riwayat pembayaran ({bookingPayments.length})</h4>
+          {bookingPayments.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Metode</th><th>Nominal</th><th>Verifikasi</th></tr></thead><tbody>{bookingPayments.map(p=><tr key={p.id}><td>{p.paid_at ? new Date(p.paid_at).toLocaleDateString("id-ID") : "Belum dibayar"}</td><td>{p.payment_type}</td><td>{p.payment_method}</td><td>Rp {formatIDR(p.amount)}</td><td>{p.verified_at ? "Terverifikasi" : "Menunggu verifikasi"}</td></tr>)}</tbody></table></div> : <p>Belum ada transaksi pembayaran tercatat.</p>}
+          {activeBooking.internal_notes && <p><strong>Catatan internal:</strong> {activeBooking.internal_notes}</p>}
+        </section>}
       </div> : <div className="admin-content">
         <div className="admin-content-head"><div><h2>{resources[section].title}</h2><p>{rows.length} data tersimpan</p></div><button className="admin-primary compact" onClick={()=>startCreate(section)}><Plus size={16}/>Tambah {resources[section].title}</button></div>
         {showForm && <form className="admin-editor" onSubmit={saveRecord}><div className="admin-editor-head"><h3>{editingId ? "Edit" : "Tambah"} {resources[section].title}</h3><button type="button" onClick={()=>setShowForm(false)}><X size={18}/></button></div>
@@ -222,7 +248,7 @@ export default function Admin({ onExit }) {
             : key==="is_flagship" ? <input type="checkbox" checked={value} onChange={e=>setForm({...form,[key]:e.target.checked})}/>
             : key==="description" || key==="short_description" || key==="itinerary_text" || key==="inclusions_text" || key==="exclusions_text" || key==="excerpt" || key==="body_markdown" || key==="seo_description" ? <textarea rows={key==="body_markdown"?7:3} value={value ?? ""} onChange={e=>setForm({...form,[key]:e.target.value})}/>
             : key==="cover_image_url" ? <div className="admin-upload-field"><input type="url" value={value ?? ""} placeholder="URL gambar atau unggah foto di bawah" onChange={e=>setForm({...form,[key]:e.target.value})}/><label className="admin-upload-button"><UploadCloud size={17}/>{uploadingCover?"Mengunggah foto…":"Pilih & unggah foto"}<input type="file" accept="image/*" disabled={uploadingCover || busy} onChange={e=>uploadCover(e.target.files?.[0])}/></label>{value && <img className="admin-cover-preview" src={value} alt="Pratinjau cover"/>}</div>
-            : key==="price_per_person" || key==="booking_fee_per_person" ? <input type="text" inputMode="numeric" autoComplete="off" value={formatIDR(value)} placeholder="Contoh: 100.000" onChange={e=>{const digits=e.target.value.replace(/\D/g,"");setForm({...form,[key]:digits?Number(digits):0});}} required/>
+            : key==="price_per_person" || key==="booking_fee_per_person" ? <input type="text" inputMode="numeric" autoComplete="off" value={formatIDR(value)} placeholder="Contoh: 100.000" onChange={e=>{const digits=e.target.value.replace(/\\D/g,"");setForm({...form,[key]:digits?Number(digits):0});}} required/>
             : <input type={key==="start_date"||key==="end_date"?"date":typeof value==="number"?"number":"text"} min={typeof value==="number"?0:undefined} value={value ?? ""} required={["slug","name","title"].includes(key)} onChange={e=>setForm({...form,[key]:typeof value==="number"?Number(e.target.value):e.target.value})}/>}
           </label>)}
           <button className="admin-primary" disabled={busy}>{busy?"Menyimpan…":"Simpan data"}</button>
@@ -231,7 +257,7 @@ export default function Admin({ onExit }) {
           {rows.map(row=><tr key={row.id}>{resources[section].columns.map(c=><td key={c}>{c==="price_per_person"?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(row[c]||0):row[c] ?? "—"}</td>)}<td className="admin-row-actions"><button type="button" className="admin-action" onClick={()=>startEdit(section,row)}>Edit</button><select aria-label="Ubah status" value={row.status} onChange={e=>changeStatus(row,e.target.value)}>{(section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select><button type="button" className="admin-action danger" onClick={()=>deleteRecord(row)}>Hapus</button></td></tr>)}
           {!rows.length && <tr><td colSpan={resources[section].columns.length+1} className="admin-empty">Belum ada data. Tambahkan data pertama melalui tombol di atas.</td></tr>}
         </tbody></table></div>
-      </div>}
+      </div>
     </section>
   </main>;
 }
