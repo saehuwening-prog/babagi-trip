@@ -73,7 +73,7 @@ function App() {
     return { page: "home" };
   };
   const [route, setRoute] = useState(resolveRoute);
-  const [page, setPage] = useState(route.page);
+  const [page, setPage] = useState(route.page);\n  useEffect(() => { if (route.section) setTimeout(() => document.getElementById(route.section)?.scrollIntoView({ behavior: "smooth" }), 150); }, []);
   const [journalArticle, setJournalArticle] = useState(null);
   const [selected, setSelected] = useState(trips[0]);
   const [filter, setFilter] = useState("semua");
