@@ -62,7 +62,7 @@ function App() {
   useEffect(() => { document.documentElement.lang=lang; document.title=lang==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; const meta=document.querySelector('meta[name="description"]'); if(meta) meta.setAttribute("content",lang==="en"?"Join Full Moon Escape by BABAGI Mindful Trip. Monthly mindful journeys through nature, local places, and meaningful connections.":"Ikuti Full Moon Escape bersama BABAGI Mindful Trip. Perjalanan mindful setiap bulan untuk terhubung dengan alam, tempat, dan diri sendiri."); },[lang]);
   const resolveRoute = () => {
     const rawPath = window.location.pathname || "/";
-    const normalizedPath = rawPath.replace(/\\/+$/, "") || "/";
+    const normalizedPath = rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath;
     const path = normalizedPath.toLowerCase();
     // CMS entry: support /admin, /admin/, and future nested admin URLs.
     if (path === "/admin" || path.startsWith("/admin/") || new URLSearchParams(window.location.search).get("admin") === "1") return { page: "admin" };
