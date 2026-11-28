@@ -70,6 +70,7 @@ function App() {
   const [bookingPhone, setBookingPhone] = useState("");
   const [bookingTrip, setBookingTrip] = useState("");
   const [publishedSchedules, setPublishedSchedules] = useState([]);
+  const [rentVehicles, setRentVehicles] = useState([]);
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [bookingResult, setBookingResult] = useState(null);
   const [bookingReview, setBookingReview] = useState(null);
@@ -85,6 +86,12 @@ function App() {
       if (active && !error) setPublishedSchedules(data || []);
     }
     loadPublicSchedules();
+    async function loadRentVehicles() {
+      if (!supabase) return;
+      const { data, error } = await supabase.from("rent_vehicles").select("id,region,vehicle_name,capacity,price_per_day,min_days,inclusions").eq("is_active", true).order("region").order("price_per_day");
+      if (active && !error) setRentVehicles(data || []);
+    }
+    loadRentVehicles();
     return () => { active = false; };
   }, []);
 
@@ -153,6 +160,7 @@ function App() {
           <button onClick={() => go("home")}>{tx(lang,"Beranda")}</button>
           <button onClick={() => { go("home"); setTimeout(() => document.getElementById("full-moon-escape")?.scrollIntoView({behavior:"smooth"}), 80); }}>Full Moon Escape</button>
           <button onClick={() => go("trips")}>{lang==="en"?"Upcoming Trip":"Jadwal Trip"}</button>
+          <button onClick={() => go("rent")}>BABAGI Rent</button>
           <button onClick={() => go("journal")}>Journal</button>
           <button onClick={() => { go("home"); setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}), 80); }}>{lang==="en"?"About Us":"Tentang Kami"}</button>
           <button className="nav-cta" onClick={() => go("booking")}>{tx(lang,"Mulai Perjalanan")} <ArrowUpRight size={14}/></button>
@@ -165,7 +173,7 @@ function App() {
     {page === "home" && <Home go={go} openTrip={openTrip}/>}
     {page === "journal" && <JournalPage go={go} openArticle={(article) => {setJournalArticle(article);go("article");}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
-    {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go}/>}
+    {page === "rent" && <RentPage vehicles={rentVehicles} go={go}/>}\n    {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go}/>}
     {page === "detail" && <TripDetail trip={localTrip(selected,lang)} go={go}/>}
     {page === "booking" && <BookingForm lang={lang} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantsText,setBookingParticipantsText,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
 
@@ -198,6 +206,29 @@ function Home({go,openTrip}) {
 function SectionHeading({eyebrow,title,description,action}) { return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div><div className="heading-side"><p>{description}</p>{action}</div></div>; }
 function ProgramCard({name,sub,desc,image,onClick}) { return <button className="program-card" onClick={onClick}><img src={image} alt={name}/><div className="program-overlay"><span>{sub}</span><h3>{name}</h3><p>{desc}</p></div></button>; }
 function TripCard({trip,onClick}) { const {lang}=useLanguage(); return <article className="trip-card"><button className="trip-photo" onClick={onClick}><img src={trip.image} alt={trip.title}/><span>{trip.program}</span></button><div className="trip-card-body"><div className="trip-meta"><span><MapPin size={12}/>{trip.location.split(",")[0]}</span><span>{trip.duration}</span></div><h3>{trip.title}</h3><p>{trip.short}</p><div className="trip-card-foot"><div className="price"><small>{trip.price ? tx(lang,"Mulai dari") : trip.status}</small><strong>{trip.price ? money(trip.price,lang) : tx(lang,"Segera hadir")}</strong></div><button className="detail-link" onClick={onClick}>{tx(lang,"Lihat detail")} <ArrowUpRight size={14}/></button></div></div></article>; }
+
+function RentPage({vehicles,go}) {
+  const {lang}=useLanguage();
+  const regions=[...new Set(vehicles.map(v=>v.region))];
+  const [region,setRegion]=useState("Bandung");
+  const [passengers,setPassengers]=useState("1");
+  const [days,setDays]=useState("1");
+  const current=vehicles.filter(v=>v.region===region);
+  const fmt=value=>"Rp "+new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(value||0));
+  const chosenDays=Math.max(1,Number(days)||1);
+  return <><HeaderSpace/><main className="rent-page">
+    <section className="rent-hero"><div className="container rent-hero-inner"><div className="eyebrow light">BABAGI MOBILITY SERVICE</div><h1>BABAGI <em>Rent</em></h1><p>{lang==="en"?"A vehicle with a driver to your meeting point, or wherever your journey takes you.":"Transportasi dengan driver dari titik jemput menuju meeting point perjalanan, atau ke tujuan lain."}</p><span className="rent-hero-note">A smoother way to get there.</span></div></section>
+    <section className="container rent-content section-pad">
+      <div className="rent-intro"><div><div className="eyebrow">TRAVEL TOGETHER</div><h2>Perjalanan dimulai<br/>sebelum tiba di tujuan.</h2></div><p>BABAGI Rent membantu peserta mengatur transportasi menuju meeting point. Pilih kendaraan sesuai jumlah penumpang dan wilayah perjalanan. Layanan dijalankan setelah kuota pemesanan terpenuhi dan jadwal dikonfirmasi oleh tim BABAGI.</p></div>
+      <div className="rent-controls"><label>Wilayah tarif<select value={region} onChange={e=>setRegion(e.target.value)}>{regions.map(r=><option key={r}>{r}</option>)}</select></label><label>Jumlah hari<input type="number" min="1" value={days} onChange={e=>setDays(e.target.value)}/></label><label>Jumlah penumpang<input type="number" min="1" value={passengers} onChange={e=>setPassengers(e.target.value)}/></label></div>
+      <div className="rent-rate-heading"><div><div className="eyebrow">VEHICLE COLLECTION</div><h2>Pilih kendaraanmu</h2></div><p>Harga per hari · {region}</p></div>
+      <div className="rent-vehicle-grid">{current.map(v=><article className="rent-vehicle-card" key={v.id}><div className="rent-vehicle-top"><span>WITH DRIVER</span><Users size={18}/></div><h3>{v.vehicle_name}</h3><p className="rent-capacity"><Users size={15}/> Hingga {v.capacity} penumpang</p><div className="rent-price">{fmt(v.price_per_day)}<small> / hari</small></div><p className="rent-minimum">Minimal {v.min_days} hari</p><p className="rent-total">Estimasi {chosenDays} hari <strong>{fmt(v.price_per_day*chosenDays)}</strong></p><button className="button rent-inquire" onClick={()=>go("booking")}>Tanyakan ketersediaan <ArrowRight size={15}/></button></article>)}</div>
+      {!current.length&&<div className="rent-empty">Daftar kendaraan untuk wilayah ini sedang diperbarui.</div>}
+      <div className="rent-policy"><div className="eyebrow">CATATAN LAYANAN</div><h3>Berangkat setelah kuota terpenuhi.</h3><p>Harga di atas merupakan harga harian berdasarkan daftar tarif BABAGI Rent. Ketersediaan kendaraan, rute, durasi, detail biaya, dan keberangkatan tetap dikonfirmasi oleh tim BABAGI sebelum pemesanan disetujui.</p><p><strong>Termasuk:</strong> {current[0]?.inclusions || "Kendaraan dan driver. Detail fasilitas mengikuti wilayah tarif."}</p><small>Harga dapat berubah dan akan mengikuti tarif terbaru yang ditetapkan BABAGI.</small></div>
+    </section>
+  </main></>;
+}
+
 function TripListing({filter,setFilter,visibleTrips,openTrip,go}) {
   const {lang}=useLanguage();
   const filters=[["semua",tx(lang,"Semua trip")],["laut","SABA Laut"],["gunung","SABA Gunung"],["lembur","SABA Lembur"]];
