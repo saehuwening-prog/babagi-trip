@@ -108,9 +108,34 @@ function App() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    const onPopState = () => {
+      const next = resolveRoute();
+      setRoute(next); setPage(next.page);
+      if (next.slug) {
+        const trip = trips.find(t => t.slug === next.slug);
+        if (trip) setSelected(trip);
+        const article = journalSeed.find(a => a.slug === next.slug);
+        setJournalArticle(article ? (lang === "en" ? { ...article, ...article.en } : article) : null);
+      }
+      setMenuOpen(false);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [lang]);
   const visibleTrips = useMemo(() => filter === "semua" ? trips : trips.filter(t => t.category === filter), [filter]);
-  const go = (target) => { setPage(target); setMenuOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const openTrip = (trip) => { setSelected(trip); setPage("detail"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const paths = { home: "/", trips: "/open-trip", rent: "/jalur-babagi", journal: "/journal", booking: "/booking", admin: "/admin" };
+  const go = (target) => {
+    const nextPath = paths[target] || "/";
+    if (window.location.pathname !== nextPath) window.history.pushState({}, "", nextPath);
+    setRoute({ page: target }); setPage(target); setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const openTrip = (trip) => {
+    setSelected(trip); setRoute({ page: "detail", slug: trip.slug }); setPage("detail");
+    window.history.pushState({}, "", "/open-trip/" + trip.slug);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const wa = (message) => {
     const number = "628XXXXXXXXXX"; // Ganti dengan nomor WhatsApp resmi BABAGI.
     if (number.includes("X")) { alert("Nomor WhatsApp resmi BABAGI belum diatur. Ganti variabel number di src/main.jsx."); return; }
