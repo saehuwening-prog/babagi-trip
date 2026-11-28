@@ -94,7 +94,7 @@ function App() {
           <button onClick={() => { go("home"); setTimeout(() => document.getElementById("full-moon-escape")?.scrollIntoView({behavior:"smooth"}), 80); }}>Full Moon Escape</button>
           <button onClick={() => go("trips")}>{lang==="en"?"Upcoming Trip":"Jadwal Trip"}</button>
           <button onClick={() => go("journal")}>Journal</button>
-          <button onClick={() => { go("home"); setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}), 80); }}>{lang==="en"?"Our Approach":"Pendekatan Kami"}</button>
+          <button onClick={() => { go("home"); setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}), 80); }}>{lang==="en"?"About Us":"Tentang Kami"}</button>
           <button className="nav-cta" onClick={() => go("booking")}>{tx(lang,"Mulai Perjalanan")} <ArrowUpRight size={14}/></button>
         </nav>
         <button className="lang-toggle" onClick={switchLanguage} aria-label="Switch language">{lang==="id"?"EN":"ID"}</button>
