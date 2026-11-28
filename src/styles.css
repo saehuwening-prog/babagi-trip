@@ -560,3 +560,93 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
 }
 .booking-success p { margin: 8px 0 0; line-height: 1.8; }
 .booking-form button:disabled { opacity: .55; cursor: not-allowed; }
+
+
+/* Booking form layout refinement */
+.booking-form {
+  gap: 22px;
+  padding: 32px;
+  border-color: #e2e5dc;
+  box-shadow: 0 12px 36px rgba(29, 39, 29, .045);
+}
+.booking-form label,
+.booking-field > label {
+  display: block;
+  color: #30382f;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: .7px;
+}
+.booking-form input,
+.booking-form select,
+.booking-form textarea,
+.booking-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  margin-top: 9px;
+  padding: 14px 15px;
+  border: 1px solid #dfe3da;
+  border-radius: 2px;
+  background: #fff;
+  color: #252923;
+  font: 400 14px/1.5 "Manrope", sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.booking-form input:focus,
+.booking-form select:focus,
+.booking-form textarea:focus {
+  outline: none;
+  border-color: #71816c;
+  box-shadow: 0 0 0 3px rgba(113,129,108,.12);
+}
+.booking-form select {
+  appearance: auto;
+  cursor: pointer;
+}
+.booking-field { min-width: 0; }
+.booking-field .field-hint {
+  margin: 5px 0 0;
+  color: #777f73;
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.booking-form textarea {
+  display: block;
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.7;
+}
+.booking-form .participant-field textarea { margin-top: 10px; }
+.booking-form .booking-schedule-summary {
+  margin-top: -5px;
+  gap: 7px;
+  padding: 18px 20px;
+  font-size: 13px;
+}
+.booking-form .booking-schedule-summary strong { font-size: 18px; }
+.booking-form button.full {
+  min-height: 54px;
+  margin-top: 0;
+}
+.booking-form > small {
+  display: block;
+  margin-top: -13px;
+  font-size: 11px;
+  line-height: 1.65;
+}
+@media (max-width: 850px) {
+  .booking-page { gap: 34px; }
+  .booking-note { max-width: none; }
+}
+@media (max-width: 560px) {
+  .booking-form { padding: 22px 18px; gap: 19px; }
+  .booking-form label, .booking-field > label { font-size: 11px; }
+  .booking-form input, .booking-form select, .booking-form textarea { font-size: 14px; }
+}
