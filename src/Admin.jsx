@@ -9,12 +9,14 @@ const sections = [
   { id: "programs", label: "Program", icon: Layers },
   { id: "articles", label: "Journal", icon: BookOpen },
   { id: "bookings", label: "Booking & Peserta", icon: ClipboardList },
+  { id: "rent", label: "BABAGI Rent", icon: Users },
 ];
 
 const emptyForms = {
   programs: { slug: "", name: "", tagline: "", description: "", program_type: "experience_family", is_flagship: false, status: "draft" },
   trips: { program_id: "", slug: "", title: "", start_date: "", end_date: "", meeting_point: "", duration_label: "", price_per_person: 0, booking_fee_per_person: 0, quota: 15, status: "draft", short_description: "", cover_image_url: "", itinerary_text: "", inclusions_text: "", exclusions_text: "" },
   articles: { slug: "", title: "", excerpt: "", body_markdown: "", cover_image_url: "", category: "", status: "draft", seo_title: "", seo_description: "" },
+  rent: { region: "Bandung", vehicle_name: "", capacity: 4, price_per_day: 0, min_days: 1, inclusions: "Mobil, driver, BBM, parkir, dan tol dalam kota", is_active: true },
 };
 
 const formatIDR = value => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(value || 0));
@@ -23,6 +25,7 @@ const resources = {
   programs: { table: "programs", title: "Program", columns: ["name", "program_type", "status"], label: "name" },
   trips: { table: "trip_schedules", title: "Jadwal Trip", columns: ["title", "start_date", "end_date", "price_per_person", "booking_fee_per_person", "quota", "status"], label: "title" },
   articles: { table: "articles", title: "Journal", columns: ["title", "category", "status"], label: "title" },
+  rent: { table: "rent_vehicles", title: "BABAGI Rent", columns: ["region", "vehicle_name", "capacity", "price_per_day", "min_days", "is_active"], label: "vehicle_name" },
   bookings: { table: "bookings", title: "Booking & Peserta", columns: ["booking_code", "booker_name", "participant_count", "booking_status", "payment_status"], label: "booking_code" },
 };
 
@@ -263,14 +266,14 @@ export default function Admin({ onExit }) {
       </div> : <div className="admin-content">
         <div className="admin-content-head"><div><h2>{resources[section].title}</h2><p>{rows.length} data tersimpan</p></div><button className="admin-primary compact" onClick={()=>startCreate(section)}><Plus size={16}/>Tambah {resources[section].title}</button></div>
         {showForm && <form className="admin-editor" onSubmit={saveRecord}><div className="admin-editor-head"><h3>{editingId ? "Edit" : "Tambah"} {resources[section].title}</h3><button type="button" onClick={()=>setShowForm(false)}><X size={18}/></button></div>
-          {Object.entries(form).map(([key,value])=><label key={key}>{({slug:"Slug",name:"Nama program",tagline:"Tagline",description:"Deskripsi",program_type:"Tipe program",is_flagship:"Program utama",status:"Status",program_id:"Program induk",title:"Judul trip",start_date:"Tanggal mulai",end_date:"Tanggal selesai",meeting_point:"Meeting point",duration_label:"Durasi",price_per_person:"Harga per peserta (IDR)",booking_fee_per_person:"Booking fee per peserta (IDR)",quota:"Kuota peserta",short_description:"Deskripsi singkat",itinerary_text:"Itinerary — satu agenda per baris, format: Hari 1 | Deskripsi",inclusions_text:"Termasuk — satu item per baris",exclusions_text:"Tidak termasuk — satu item per baris",excerpt:"Ringkasan artikel",body_markdown:"Isi artikel (Markdown)",cover_image_url:"URL gambar cover",category:"Kategori",seo_title:"SEO title",seo_description:"SEO description"})[key] || key}
+          {Object.entries(form).map(([key,value])=><label key={key}>{({region:"Wilayah tarif",vehicle_name:"Jenis kendaraan",capacity:"Kapasitas penumpang",price_per_day:"Harga per hari (IDR)",min_days:"Minimal durasi (hari)",inclusions:"Termasuk / keterangan",is_active:"Tampilkan di website",slug:"Slug",name:"Nama program",tagline:"Tagline",description:"Deskripsi",program_type:"Tipe program",is_flagship:"Program utama",status:"Status",program_id:"Program induk",title:"Judul trip",start_date:"Tanggal mulai",end_date:"Tanggal selesai",meeting_point:"Meeting point",duration_label:"Durasi",price_per_person:"Harga per peserta (IDR)",booking_fee_per_person:"Booking fee per peserta (IDR)",quota:"Kuota peserta",short_description:"Deskripsi singkat",itinerary_text:"Itinerary — satu agenda per baris, format: Hari 1 | Deskripsi",inclusions_text:"Termasuk — satu item per baris",exclusions_text:"Tidak termasuk — satu item per baris",excerpt:"Ringkasan artikel",body_markdown:"Isi artikel (Markdown)",cover_image_url:"URL gambar cover",category:"Kategori",seo_title:"SEO title",seo_description:"SEO description"})[key] || key}
             {key==="program_id" ? <select required value={value} onChange={e=>setForm({...form,[key]:e.target.value})}><option value="">Pilih program</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
             : key==="status" ? <select value={value} onChange={e=>setForm({...form,[key]:e.target.value})}>{(section==="programs"?["draft","published","archived"]:section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select>
             : key==="is_flagship" ? <input type="checkbox" checked={value} onChange={e=>setForm({...form,[key]:e.target.checked})}/>
-            : key==="description" || key==="short_description" || key==="itinerary_text" || key==="inclusions_text" || key==="exclusions_text" || key==="excerpt" || key==="body_markdown" || key==="seo_description" ? <textarea rows={key==="body_markdown"?7:3} value={value ?? ""} onChange={e=>setForm({...form,[key]:e.target.value})}/>
+            : key==="inclusions" || key==="description" || key==="short_description" || key==="itinerary_text" || key==="inclusions_text" || key==="exclusions_text" || key==="excerpt" || key==="body_markdown" || key==="seo_description" ? <textarea rows={key==="body_markdown"?7:3} value={value ?? ""} onChange={e=>setForm({...form,[key]:e.target.value})}/>
             : key==="cover_image_url" ? <div className="admin-upload-field"><input type="url" value={value ?? ""} placeholder="URL gambar atau unggah foto di bawah" onChange={e=>setForm({...form,[key]:e.target.value})}/><label className="admin-upload-button"><UploadCloud size={17}/>{uploadingCover?"Mengunggah foto…":"Pilih & unggah foto"}<input type="file" accept="image/*" disabled={uploadingCover || busy} onChange={e=>uploadCover(e.target.files?.[0])}/></label>{value && <img className="admin-cover-preview" src={value} alt="Pratinjau cover"/>}</div>
-            : key==="price_per_person" || key==="booking_fee_per_person" ? <input type="text" inputMode="numeric" autoComplete="off" value={formatIDR(value)} placeholder="Contoh: 100.000" onChange={e=>{const digits=[...e.target.value].filter(char=>char>="0"&&char<="9").join("");setForm({...form,[key]:digits?Number(digits):0});}} required/>
-            : <input type={key==="start_date"||key==="end_date"?"date":typeof value==="number"?"number":"text"} min={typeof value==="number"?0:undefined} value={value ?? ""} required={["slug","name","title"].includes(key)} onChange={e=>setForm({...form,[key]:typeof value==="number"?Number(e.target.value):e.target.value})}/>}
+            : key==="price_per_day" || key==="price_per_day" || key==="price_per_person" || key==="booking_fee_per_person" ? <input type="text" inputMode="numeric" autoComplete="off" value={formatIDR(value)} placeholder="Contoh: 100.000" onChange={e=>{const digits=[...e.target.value].filter(char=>char>="0"&&char<="9").join("");setForm({...form,[key]:digits?Number(digits):0});}} required/>
+            : <input type={key==="start_date"||key==="end_date"?"date":typeof value==="number"?"number":key==="region"?"text":"text"} min={typeof value==="number"?0:undefined} value={value ?? ""} required={["slug","name","title","vehicle_name","region"].includes(key)} onChange={e=>setForm({...form,[key]:typeof value==="number"?Number(e.target.value):e.target.value})}/>}
           </label>)}
           <button className="admin-primary" disabled={busy}>{busy?"Menyimpan…":"Simpan data"}</button>
         </form>}
