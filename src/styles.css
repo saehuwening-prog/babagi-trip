@@ -143,3 +143,8 @@
  .journal-teasers img { height:220px; }
  .journal-row h2 { font-size:27px; }
 }
+
+/* Bilingual language switch */
+.lang-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:34px;padding:0 10px;border:1px solid currentColor;background:transparent;color:inherit;font-size:10px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.lang-toggle:hover{background:#ffffff22}
+@media(max-width:850px){.lang-toggle{margin-left:auto;margin-right:12px}.nav{gap:8px}}
