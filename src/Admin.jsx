@@ -32,6 +32,7 @@ export default function Admin({ onExit }) {
   const [programs, setPrograms] = useState([]);
   const [form, setForm] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -97,9 +98,26 @@ export default function Admin({ onExit }) {
   }
 
   function startCreate(target) {
-    setSection(target);
+    setSection(target); setEditingId(null);
     setForm({ ...emptyForms[target] });
     setShowForm(true); setError(""); setNotice("");
+  }
+
+  function startEdit(target, row) {
+    setSection(target); setEditingId(row.id);
+    const editable = { ...emptyForms[target] };
+    Object.keys(editable).forEach(key => { editable[key] = row[key] ?? editable[key]; });
+    setForm(editable); setShowForm(true); setError(""); setNotice("");
+  }
+
+  async function deleteRecord(row) {
+    const label = row.title || row.name || row.slug || "data ini";
+    if (!window.confirm("Hapus " + label + "? Tindakan ini tidak dapat dibatalkan.")) return;
+    setBusy(true); setError(""); setNotice("");
+    const { error: deleteError } = await supabase.from(resources[section].table).delete().eq("id", row.id);
+    if (deleteError) setError(deleteError.message);
+    else { setNotice("Data berhasil dihapus."); await loadRows(section); }
+    setBusy(false);
   }
 
   async function saveRecord(event) {
@@ -119,9 +137,10 @@ export default function Admin({ onExit }) {
         if (resetError) throw resetError;
       }
       const table = resources[section].table;
-      const { error: saveError } = await supabase.from(table).insert(payload);
+      const saveQuery = editingId ? supabase.from(table).update(payload).eq("id", editingId) : supabase.from(table).insert(payload);
+      const { error: saveError } = await saveQuery;
       if (saveError) throw saveError;
-      setShowForm(false); setForm(null); setNotice("Data berhasil disimpan.");
+      setShowForm(false); setForm(null); setEditingId(null); setNotice(editingId ? "Perubahan berhasil disimpan." : "Data berhasil disimpan.");
       await loadRows(section);
     } catch (err) { setError(err.message || "Data gagal disimpan."); }
     finally { setBusy(false); }
@@ -167,7 +186,7 @@ export default function Admin({ onExit }) {
         <p className="admin-hint">Tahap ini mengaktifkan autentikasi dan pengelolaan data dasar. Booking, peserta, dan pembayaran tetap berada di area privat dan tidak ditampilkan di website publik.</p>
       </div> : <div className="admin-content">
         <div className="admin-content-head"><div><h2>{resources[section].title}</h2><p>{rows.length} data tersimpan</p></div><button className="admin-primary compact" onClick={()=>startCreate(section)}><Plus size={16}/>Tambah {resources[section].title}</button></div>
-        {showForm && <form className="admin-editor" onSubmit={saveRecord}><div className="admin-editor-head"><h3>Tambah {resources[section].title}</h3><button type="button" onClick={()=>setShowForm(false)}><X size={18}/></button></div>
+        {showForm && <form className="admin-editor" onSubmit={saveRecord}><div className="admin-editor-head"><h3>{editingId ? "Edit" : "Tambah"} {resources[section].title}</h3><button type="button" onClick={()=>setShowForm(false)}><X size={18}/></button></div>
           {Object.entries(form).map(([key,value])=><label key={key}>{({slug:"Slug",name:"Nama program",tagline:"Tagline",description:"Deskripsi",program_type:"Tipe program",is_flagship:"Program utama",status:"Status",program_id:"Program induk",title:"Judul",start_date:"Tanggal mulai",end_date:"Tanggal selesai",meeting_point:"Meeting point",duration_label:"Durasi",price_per_person:"Harga per peserta (IDR)",booking_fee_per_person:"Booking fee per peserta (IDR)",quota:"Kuota",short_description:"Deskripsi singkat",excerpt:"Ringkasan artikel",body_markdown:"Isi artikel (Markdown)",cover_image_url:"URL gambar cover",category:"Kategori",seo_title:"SEO title",seo_description:"SEO description"})[key] || key}
             {key==="program_id" ? <select required value={value} onChange={e=>setForm({...form,[key]:e.target.value})}><option value="">Pilih program</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
             : key==="status" ? <select value={value} onChange={e=>setForm({...form,[key]:e.target.value})}>{(section==="programs"?["draft","published","archived"]:section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select>
@@ -178,7 +197,7 @@ export default function Admin({ onExit }) {
           <button className="admin-primary" disabled={busy}>{busy?"Menyimpan…":"Simpan data"}</button>
         </form>}
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{resources[section].columns.map(c=><th key={c}>{c.replaceAll("_"," ")}</th>)}<th>Aksi</th></tr></thead><tbody>
-          {rows.map(row=><tr key={row.id}>{resources[section].columns.map(c=><td key={c}>{c==="price_per_person"?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(row[c]||0):row[c] ?? "—"}</td>)}<td><select aria-label="Ubah status" value={row.status} onChange={e=>changeStatus(row,e.target.value)}>{(section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select></td></tr>)}
+          {rows.map(row=><tr key={row.id}>{resources[section].columns.map(c=><td key={c}>{c==="price_per_person"?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(row[c]||0):row[c] ?? "—"}</td>)}<td className="admin-row-actions"><button type="button" className="admin-action" onClick={()=>startEdit(section,row)}>Edit</button><select aria-label="Ubah status" value={row.status} onChange={e=>changeStatus(row,e.target.value)}>{(section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select><button type="button" className="admin-action danger" onClick={()=>deleteRecord(row)}>Hapus</button></td></tr>)}
           {!rows.length && <tr><td colSpan={resources[section].columns.length+1} className="admin-empty">Belum ada data. Tambahkan data pertama melalui tombol di atas.</td></tr>}
         </tbody></table></div>
       </div>}
