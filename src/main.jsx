@@ -61,21 +61,27 @@ function App() {
   const switchLanguage = () => { const next=lang==="id"?"en":"id"; setLang(next); const url=new URL(window.location.href); if(next==="en") url.searchParams.set("lang","en"); else url.searchParams.delete("lang"); window.history.pushState({}, "", url); document.documentElement.lang=next; document.title=next==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; };
   useEffect(() => { document.documentElement.lang=lang; document.title=lang==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; const meta=document.querySelector('meta[name="description"]'); if(meta) meta.setAttribute("content",lang==="en"?"Join Full Moon Escape by BABAGI Mindful Trip. Monthly mindful journeys through nature, local places, and meaningful connections.":"Ikuti Full Moon Escape bersama BABAGI Mindful Trip. Perjalanan mindful setiap bulan untuk terhubung dengan alam, tempat, dan diri sendiri."); },[lang]);
   const resolveRoute = () => {
-    const path = window.location.pathname.replace(/\\/+$/, "") || "/";
+    const rawPath = window.location.pathname;
+    const path = rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath;
     if (new URLSearchParams(window.location.search).get("admin") === "1" || path === "/admin") return { page: "admin" };
-    if (path === "/open-trip" || path === "/open-trip/") return { page: "trips" };
-    if (path.startsWith("/open-trip/")) return { page: "detail", slug: path.split("/")[2] };
+    if (path === "/open-trip") return { page: "trips" };
+    if (path.startsWith("/open-trip/")) return { page: "detail", slug: path.slice("/open-trip/".length) };
     if (path === "/jalur-babagi") return { page: "rent" };
     if (path === "/journal") return { page: "journal" };
-    if (path.startsWith("/journal/")) return { page: "article", slug: path.split("/")[2] };
+    if (path.startsWith("/journal/")) return { page: "article", slug: path.slice("/journal/".length) };
     if (path === "/booking") return { page: "booking" };
     if (path === "/about") return { page: "home", section: "approach" };
     return { page: "home" };
   };
-  const [route, setRoute] = useState(resolveRoute);
-  const [page, setPage] = useState(route.page);\n  useEffect(() => { if (route.section) setTimeout(() => document.getElementById(route.section)?.scrollIntoView({ behavior: "smooth" }), 150); }, []);
-  const [journalArticle, setJournalArticle] = useState(null);
-  const [selected, setSelected] = useState(trips[0]);
+  const initialRoute = resolveRoute();
+  const [route, setRoute] = useState(initialRoute);
+  const [page, setPage] = useState(initialRoute.page);
+  useEffect(() => { if (initialRoute.section) setTimeout(() => document.getElementById(initialRoute.section)?.scrollIntoView({ behavior: "smooth" }), 150); }, []);
+  const [journalArticle, setJournalArticle] = useState(() => {
+    const article = initialRoute.page === "article" ? journalSeed.find(a => a.slug === initialRoute.slug) : null;
+    return article ? (lang === "en" ? { ...article, ...article.en } : article) : null;
+  });
+  const [selected, setSelected] = useState(() => trips.find(t => t.slug === initialRoute.slug) || trips[0]);
   const [filter, setFilter] = useState("semua");
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingName, setBookingName] = useState("");
