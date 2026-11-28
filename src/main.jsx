@@ -67,10 +67,24 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingName, setBookingName] = useState("");
   const [bookingPhone, setBookingPhone] = useState("");
-  const [bookingTrip, setBookingTrip] = useState("Ocean Escape");
+  const [bookingTrip, setBookingTrip] = useState("");
+  const [publishedSchedules, setPublishedSchedules] = useState([]);
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  const [bookingResult, setBookingResult] = useState(null);
   const [bookingCount, setBookingCount] = useState("1");
   const [bookingDate, setBookingDate] = useState("5–6 Desember 2026");
   const [bookingParticipantsText, setBookingParticipantsText] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function loadPublicSchedules() {
+      if (!supabase) return;
+      const { data, error } = await supabase.from("trip_schedules").select("id,title,start_date,end_date,duration_label,price_per_person,booking_fee_per_person,quota").eq("status", "published").order("start_date", { ascending: true });
+      if (active && !error) setPublishedSchedules(data || []);
+    }
+    loadPublicSchedules();
+    return () => { active = false; };
+  }, []);
 
   const visibleTrips = useMemo(() => filter === "semua" ? trips : trips.filter(t => t.category === filter), [filter]);
   const go = (target) => { setPage(target); setMenuOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -82,27 +96,26 @@ function App() {
   };
   const submitBooking = async (e) => {
     e.preventDefault();
-    const participantNames = bookingParticipantsText.split(/[\n,]+/).map(name=>name.trim()).filter(Boolean);
+    const participantNames = bookingParticipantsText.split(/[\\n,]+/).map(name => name.trim()).filter(Boolean);
     if (participantNames.length !== Number(bookingCount)) {
       alert(`Isi tepat ${bookingCount} nama peserta, satu nama per baris.`);
       return;
     }
-    if (!supabase) { alert("Layanan pendaftaran sedang tidak tersedia. Silakan hubungi BABAGI melalui WhatsApp."); return; }
-    if (bookingTrip === "Belum menentukan") { alert("Pilih jadwal perjalanan yang sudah dibuka untuk booking."); return; }
-    const { data: schedule, error: scheduleError } = await supabase.from("trip_schedules").select("id,title,start_date").eq("title", bookingTrip).eq("status", "published").maybeSingle();
-    if (scheduleError || !schedule) { alert("Jadwal ini belum tersedia di sistem booking. Tim BABAGI dapat membantu melalui WhatsApp."); return; }
+    if (!supabase) { alert("Layanan pendaftaran sedang tidak tersedia. Silakan coba kembali nanti."); return; }
+    if (!bookingTrip) { alert("Pilih jadwal perjalanan yang tersedia."); return; }
+    setBookingSubmitting(true);
+    setBookingResult(null);
     const { data: bookingCode, error: bookingError } = await supabase.rpc("create_public_booking", {
-      p_trip_schedule_id: schedule.id,
+      p_trip_schedule_id: bookingTrip,
       p_booker_name: bookingName.trim(),
       p_booker_phone: bookingPhone.trim(),
       p_participant_names: participantNames
     });
+    setBookingSubmitting(false);
     if (bookingError) { alert(bookingError.message || "Pendaftaran belum berhasil disimpan."); return; }
-    const message = lang==="en"
-      ? `Hello BABAGI, I have submitted booking ${bookingCode} for ${bookingTrip}. Booker: ${bookingName}. WhatsApp: ${bookingPhone}. Participants: ${participantNames.join(", ")}. Please share the booking-fee payment instructions.`
-      : `Halo BABAGI, saya sudah mengirim pendaftaran dengan kode ${bookingCode} untuk ${bookingTrip}. Pemesan: ${bookingName}. WhatsApp: ${bookingPhone}. Peserta: ${participantNames.join(", ")}. Mohon informasi pembayaran booking fee.`;
-    alert(`Pendaftaran tersimpan. Kode booking: ${bookingCode}`);
-    wa(message);
+    const schedule = publishedSchedules.find(item => item.id === bookingTrip);
+    setBookingResult({ code: bookingCode, title: schedule?.title || "Perjalanan BABAGI", count: participantNames.length, fee: (schedule?.booking_fee_per_person || 0) * participantNames.length });
+    setBookingName(""); setBookingPhone(""); setBookingCount("1"); setBookingParticipantsText("");
   };
 
   if (page === "admin") return <Admin />;
@@ -129,7 +142,7 @@ function App() {
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go}/>}
     {page === "detail" && <TripDetail trip={localTrip(selected,lang)} go={go}/>}
-    {page === "booking" && <BookingForm lang={lang} {...{bookingName,setBookingName,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingDate,setBookingDate,bookingParticipantsText,setBookingParticipantsText,submitBooking}}/>}
+    {page === "booking" && <BookingForm lang={lang} {...{bookingName,setBookingName,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantsText,setBookingParticipantsText,submitBooking,publishedSchedules,bookingSubmitting,bookingResult}}/>}
 
     <Footer go={go}/>
   </div></LanguageContext.Provider>;
@@ -170,9 +183,24 @@ function TripDetail({trip,go}) {
   const {lang}=useLanguage();
   return <><HeaderSpace/><main className="container detail-page"><button className="back-link" onClick={()=>go("trips")}>← Kembali ke Open Trip</button><div className="detail-hero"><img src={trip.image} alt={trip.title}/><div className="detail-hero-label"><span>{trip.program}</span><h1>{trip.title}</h1><p>{trip.short}</p></div></div><div className="detail-gallery">{(trip.slug==="ocean-escape" ? ["https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1400&q=88","https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1400&q=88","https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1400&q=88"] : trip.slug==="mountain-stillness" ? ["https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1400&q=88","https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1400&q=88","https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1400&q=88"] : ["https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1400&q=88","https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=88","https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=88"]).map((src,i)=><img key={src} src={src} alt={trip.title+" — suasana "+(i+1)}/>)}</div><div className="detail-layout"><div className="detail-main"><div className="eyebrow">{tx(lang,"Tentang perjalanan")}</div><h2>{tx(lang,"Ruang untuk mengalami lebih banyak.")}</h2><p className="body-copy">{trip.description}</p><div className="detail-facts"><div><MapPin/><small>{tx(lang,"Destinasi")}</small><strong>{trip.location}</strong></div><div><CalendarDays/><small>{tx(lang,"Tanggal")}</small><strong>{trip.date}</strong></div><div><Clock3/><small>{tx(lang,"Durasi")}</small><strong>{trip.duration}</strong></div></div><h2>{tx(lang,"Yang akan kamu alami")}</h2><ul className="check-list">{trip.highlights.map(x=><li key={x}><Check size={16}/>{x}</li>)}</ul><h2>{tx(lang,"Rangkaian perjalanan")}</h2><div className="itinerary">{trip.itinerary.map(([day,desc])=><div key={day}><span>{day}</span><p>{desc}</p></div>)}</div><div className="two-lists"><div><h3>{tx(lang,"Termasuk")}</h3><ul>{trip.includes.map(x=><li key={x}>{x}</li>)}</ul></div><div><h3>{tx(lang,"Tidak termasuk")}</h3><ul>{trip.excludes.map(x=><li key={x}>{x}</li>)}</ul></div></div></div><aside className="booking-card"><div className="eyebrow">{lang==="en"?"Trip information":"Informasi perjalanan"}</div><div className="aside-price">{trip.price?money(trip.price,lang):tx(lang,"Segera hadir")}{trip.price&&<small> / {tx(lang,"per peserta")}</small>}</div><p>{trip.status}</p><div className="aside-rule"/><div className="aside-row"><CalendarDays size={16}/><span>{trip.date}</span></div><div className="aside-row"><Clock3 size={16}/><span>{trip.duration}</span></div><button className="button dark-button full" onClick={()=>go("booking")}>{tx(lang,"Tanya & booking")} <ArrowUpRight size={16}/></button><small className="aside-note">{tx(lang,"Ketersediaan seat dan detail pembayaran dikonfirmasi oleh tim BABAGI.")}</small></aside></div></main></>;
 }
-function BookingForm({bookingName,setBookingName,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingDate,setBookingDate,bookingParticipantsText,setBookingParticipantsText,submitBooking}) {
+function BookingForm({bookingName,setBookingName,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantsText,setBookingParticipantsText,submitBooking,publishedSchedules,bookingSubmitting,bookingResult}) {
   const {lang}=useLanguage();
-  return <><HeaderSpace/><main className="container booking-page section-pad"><div className="booking-intro"><div className="eyebrow">Let's plan your journey</div><h1 className="page-title">{tx(lang,"Mulai perjalananmu.")}</h1><p className="page-lead">{tx(lang,"Isi informasi berikut. Tim BABAGI akan membantu menjawab pertanyaan dan memberikan informasi lebih lanjut tentang perjalanan pilihanmu.")}</p><div className="booking-note"><Compass/><p>{tx(lang,"Booking belum dianggap terkonfirmasi sampai tim BABAGI memberikan konfirmasi jadwal, ketersediaan seat, dan instruksi booking fee.")}</p></div></div><form className="booking-form" onSubmit={submitBooking}><label>{tx(lang,"Nama lengkap")}<input value={bookingName} onChange={e=>setBookingName(e.target.value)} required placeholder={tx(lang,"Masukkan nama")}/></label><label>{tx(lang,"Nomor WhatsApp")}<input value={bookingPhone} onChange={e=>setBookingPhone(e.target.value)} required type="tel" placeholder="08xxxxxxxxxx"/></label><label>{tx(lang,"Pilih perjalanan")}<select value={bookingTrip} onChange={e=>setBookingTrip(e.target.value)}>{trips.map(t=><option key={t.slug}>{t.title}</option>)}<option>Belum menentukan</option></select></label><label>{tx(lang,"Tanggal perjalanan")}<input value={lang==="en"&&bookingDate==="5–6 Desember 2026"?"5–6 December 2026":bookingDate} onChange={e=>setBookingDate(e.target.value)} placeholder="Tanggal atau jadwal pilihan"/></label><label>{tx(lang,"Jumlah peserta")}<select value={bookingCount} onChange={e=>setBookingCount(e.target.value)}>{[1,2,3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{n} {tx(lang,"peserta")}</option>)}</select></label><label>{lang==="en"?"Participant full names":"Nama lengkap setiap peserta"}<textarea rows={Math.min(Number(bookingCount)+1,6)} value={bookingParticipantsText} onChange={e=>setBookingParticipantsText(e.target.value)} placeholder={lang==="en"?"Enter one name per line":"Satu nama lengkap per baris"} required/></label><button className="button dark-button full" type="submit">{tx(lang,"Lanjutkan via WhatsApp")} <MessageCircle size={16}/></button><small>{tx(lang,"Dengan mengirim form ini, kamu akan diarahkan ke WhatsApp untuk melanjutkan percakapan dengan BABAGI.")}</small></form></main></>;
+  const selectedSchedule = publishedSchedules.find(item => item.id === bookingTrip);
+  return <><HeaderSpace/><main className="container booking-page section-pad">
+    <div className="booking-intro"><div className="eyebrow">Let's plan your journey</div><h1 className="page-title">{tx(lang,"Mulai perjalananmu.")}</h1><p className="page-lead">{lang==="en"?"Choose an available trip and enter the details of the person booking and each traveller.":"Pilih jadwal yang tersedia, lalu isi data pemesan dan nama setiap peserta."}</p><div className="booking-note"><Compass/><p>{lang==="en"?"Your seat is not confirmed until BABAGI verifies availability and sends booking-fee instructions.":"Pendaftaran akan tercatat setelah formulir dikirim. Seat dikonfirmasi setelah tim BABAGI memverifikasi ketersediaan dan pembayaran booking fee."}</p></div></div>
+    {bookingResult && <div className="booking-note booking-success" role="status"><Check/><div><strong>{lang==="en"?"Registration received":"Pendaftaran berhasil diterima"}</strong><p>{lang==="en"?"Your booking code":"Kode booking"}: <strong>{bookingResult.code}</strong><br/>{bookingResult.title} · {bookingResult.count} {lang==="en"?"traveller(s)":"peserta"}<br/>{lang==="en"?"Booking fee":"Booking fee"}: {money(bookingResult.fee,lang)}<br/>{lang==="en"?"BABAGI will contact you using the WhatsApp number provided.":"Tim BABAGI akan menghubungi nomor WhatsApp yang kamu cantumkan untuk instruksi pembayaran."}</p></div></div>}
+    <form className="booking-form" onSubmit={submitBooking}>
+      <label>{tx(lang,"Nama lengkap")}<input value={bookingName} onChange={e=>setBookingName(e.target.value)} required placeholder={tx(lang,"Masukkan nama")}/></label>
+      <label>{tx(lang,"Nomor WhatsApp")}<input value={bookingPhone} onChange={e=>setBookingPhone(e.target.value)} required type="tel" placeholder="08xxxxxxxxxx"/></label>
+      <label>{tx(lang,"Pilih perjalanan")}<select value={bookingTrip} onChange={e=>setBookingTrip(e.target.value)} required><option value="">{lang==="en"?"Select an available trip":"Pilih jadwal yang tersedia"}</option>{publishedSchedules.map(item=><option key={item.id} value={item.id}>{item.title} · {item.start_date ? new Date(item.start_date+"T00:00:00").toLocaleDateString(lang==="en"?"en-GB":"id-ID") : (lang==="en"?"Date to be confirmed":"Tanggal menyusul")}</option>)}</select></label>
+      {selectedSchedule && <div className="booking-schedule-summary"><strong>{selectedSchedule.title}</strong><span>{money(selectedSchedule.price_per_person,lang)} / {lang==="en"?"person":"peserta"}</span><span>Booking fee: {money(selectedSchedule.booking_fee_per_person,lang)} / {lang==="en"?"person":"peserta"}</span><span>{lang==="en"?"Quota":"Kuota"}: {selectedSchedule.quota}</span></div>}
+      <label>{tx(lang,"Jumlah peserta")}<select value={bookingCount} onChange={e=>setBookingCount(e.target.value)}>{[1,2,3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{n} {tx(lang,"peserta")}</option>)}</select></label>
+      <label>{lang==="en"?"Participant full names":"Nama lengkap setiap peserta"}<textarea rows={Math.min(Number(bookingCount)+1,6)} value={bookingParticipantsText} onChange={e=>setBookingParticipantsText(e.target.value)} placeholder={lang==="en"?"Enter one name per line":"Satu nama lengkap per baris"} required/></label>
+      <button className="button dark-button full" type="submit" disabled={bookingSubmitting || !publishedSchedules.length}>{bookingSubmitting?(lang==="en"?"Submitting…":"Mengirim pendaftaran…"):(lang==="en"?"Submit booking":"Kirim pendaftaran")} <ArrowRight size={16}/></button>
+      {!publishedSchedules.length && <small>{lang==="en"?"No trips are currently open for booking. Please check again soon.":"Belum ada jadwal yang dibuka untuk pendaftaran. Silakan cek kembali setelah jadwal dipublikasikan."}</small>}
+      <small>{lang==="en"?"Your information is used only to process this booking.":"Data yang kamu kirim digunakan untuk memproses pendaftaran perjalanan ini."}</small>
+    </form>
+  </main></>;
 }
 
 const journalSeed = [
