@@ -108,9 +108,9 @@ export default function Admin({ onExit }) {
     const editable = { ...emptyForms[target] };
     Object.keys(editable).forEach(key => { editable[key] = row[key] ?? editable[key]; });
     if (target === "trips") {
-      editable.itinerary_text = Array.isArray(row.itinerary) ? row.itinerary.map(item => Array.isArray(item) ? item.join(" | ") : `${item.day || item.title || "Agenda"} | ${item.description || item.detail || ""}`).join("\\n") : "";
-      editable.inclusions_text = Array.isArray(row.inclusions) ? row.inclusions.join("\\n") : "";
-      editable.exclusions_text = Array.isArray(row.exclusions) ? row.exclusions.join("\\n") : "";
+      editable.itinerary_text = Array.isArray(row.itinerary) ? row.itinerary.map(item => Array.isArray(item) ? item.join(" | ") : `${item.day || item.title || "Agenda"} | ${item.description || item.detail || ""}`).join("\n") : "";
+      editable.inclusions_text = Array.isArray(row.inclusions) ? row.inclusions.join("\n") : "";
+      editable.exclusions_text = Array.isArray(row.exclusions) ? row.exclusions.join("\n") : "";
     }
     setForm(editable); setShowForm(true); setError(""); setNotice("");
   }
@@ -136,9 +136,9 @@ export default function Admin({ onExit }) {
         payload.start_date = payload.start_date || null;
         payload.end_date = payload.end_date || null;
         ["price_per_person", "booking_fee_per_person", "quota"].forEach(k => payload[k] = Number(payload[k] || 0));
-        payload.itinerary = (payload.itinerary_text || "").split(/\\r?\\n/).map(line => line.trim()).filter(Boolean).map((line, index) => { const parts = line.split("|"); return [parts.shift().trim() || `Agenda ${index + 1}`, parts.join("|").trim()]; });
-        payload.inclusions = (payload.inclusions_text || "").split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
-        payload.exclusions = (payload.exclusions_text || "").split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
+        payload.itinerary = (payload.itinerary_text || "").split(/\\r?\n/).map(line => line.trim()).filter(Boolean).map((line, index) => { const parts = line.split("|"); return [parts.shift().trim() || `Agenda ${index + 1}`, parts.join("|").trim()]; });
+        payload.inclusions = (payload.inclusions_text || "").split(/\\r?\n/).map(x => x.trim()).filter(Boolean);
+        payload.exclusions = (payload.exclusions_text || "").split(/\\r?\n/).map(x => x.trim()).filter(Boolean);
         delete payload.itinerary_text; delete payload.inclusions_text; delete payload.exclusions_text;
       }
       if (section === "programs" && payload.is_flagship) {
