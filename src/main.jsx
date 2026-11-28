@@ -73,7 +73,7 @@ function App() {
   return <div>
     <header className={`site-header ${page === "home" ? "on-hero" : "on-light"}`}>
       <div className="container nav">
-        <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-white.svg" alt="" /><span>BABAGI</span></button>
+        <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
           <button onClick={() => go("home")}>Beranda</button>
           <button onClick={() => { go("home"); setTimeout(() => document.getElementById("program")?.scrollIntoView({behavior:"smooth"}), 80); }}>Program</button>
