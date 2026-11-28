@@ -442,3 +442,97 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   font-style: normal;
   font-weight: 600;
 }
+
+
+/* BABAGI readability pass — confident, accessible public-facing typography */
+:root {
+  --body-copy: #414a40;
+  --body-muted: #50594e;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+.section-heading {
+  gap: 56px;
+  margin-bottom: 42px;
+}
+.section-heading h2 {
+  font-size: clamp(42px, 4.4vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+}
+.heading-side {
+  max-width: 470px;
+}
+.heading-side p {
+  color: var(--body-copy);
+  font-size: 16px;
+  line-height: 1.75;
+  font-weight: 450;
+  margin: 0 0 18px;
+}
+.program-card {
+  height: 410px;
+}
+.program-overlay {
+  left: 28px;
+  right: 28px;
+  bottom: 28px;
+}
+.program-overlay span {
+  font-size: 10px;
+  letter-spacing: 1.8px;
+}
+.program-overlay h3 {
+  font-size: clamp(29px, 2.5vw, 36px);
+  line-height: 1.12;
+  margin: 10px 0 12px;
+}
+.program-overlay p {
+  max-width: 340px;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.65;
+  font-weight: 500;
+  text-shadow: 0 1px 8px rgba(0,0,0,.2);
+}
+.intro-text,
+.experience > div > p,
+.page-lead {
+  color: var(--body-copy);
+  font-size: 16px;
+  line-height: 1.8;
+}
+.trip-card-body > p,
+.journal-teasers p,
+.journal-row p,
+.experience > div > p {
+  color: var(--body-copy);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.button {
+  min-height: 54px;
+  padding: 16px 25px;
+  font-size: 12px;
+  letter-spacing: .8px;
+}
+.text-link,
+.detail-link {
+  font-size: 12px;
+}
+@media (max-width: 850px) {
+  .section-heading { gap: 18px; }
+  .heading-side p { font-size: 16px; }
+  .program-card { height: 390px; }
+}
+@media (max-width: 560px) {
+  .section-heading h2 { font-size: clamp(36px, 10vw, 44px); }
+  .heading-side p { font-size: 15px; line-height: 1.7; }
+  .program-card { height: 350px; }
+  .program-overlay { left: 22px; right: 22px; bottom: 22px; }
+  .program-overlay p { font-size: 15px; line-height: 1.6; }
+  .intro-text, .experience > div > p, .page-lead { font-size: 15px; }
+  .button { min-height: 54px; }
+}
