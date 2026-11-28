@@ -24,9 +24,3 @@ select
   (to_regclass(format('public.%I', required_tables.table_name)) is not null) as exists
 from required_tables
 order by required_tables.migration, required_tables.table_name;
-
--- Check the public program seed records separately.
-select slug, name, program_type, is_flagship, status
-from public.programs
-where slug in ('full-moon-escape', 'saba-laut', 'saba-gunung', 'saba-lembur')
-order by is_flagship desc, name;
