@@ -30,7 +30,7 @@ begin
     raise exception 'Nama pemesan wajib diisi.';
   end if;
   if nullif(trim(p_booker_email), '') is null
-     or trim(p_booker_email) !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$' then
+     or trim(p_booker_email) !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$' then
     raise exception 'Alamat email pemesan wajib diisi dengan format yang valid.';
   end if;
   if nullif(trim(p_booker_phone), '') is null then
