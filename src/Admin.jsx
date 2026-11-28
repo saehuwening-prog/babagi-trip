@@ -140,8 +140,8 @@ export default function Admin({ onExit }) {
         payload.end_date = payload.end_date || null;
         ["price_per_person", "booking_fee_per_person", "quota"].forEach(k => payload[k] = Number(payload[k] || 0));
         payload.itinerary = (payload.itinerary_text || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, index) => { const parts = line.split("|"); return [parts.shift().trim() || `Agenda ${index + 1}`, parts.join("|").trim()]; });
-        payload.inclusions = (payload.inclusions_text || "").split(/\\r?\n/).map(x => x.trim()).filter(Boolean);
-        payload.exclusions = (payload.exclusions_text || "").split(/\\r?\n/).map(x => x.trim()).filter(Boolean);
+        payload.inclusions = (payload.inclusions_text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        payload.exclusions = (payload.exclusions_text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
         delete payload.itinerary_text; delete payload.inclusions_text; delete payload.exclusions_text;
       }
       if (section === "programs" && payload.is_flagship) {
