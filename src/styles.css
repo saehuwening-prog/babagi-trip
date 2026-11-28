@@ -222,3 +222,64 @@
   .mosaic-copy h2 { font-size: clamp(30px, 8vw, 36px); }
   .full-moon-content h2 { font-size: clamp(48px, 13vw, 64px); line-height: 1; letter-spacing: -1px; }
 }
+
+
+/* Hero hierarchy — readable across generations */
+.hero-content {
+  width: min(1180px, calc(100% - 48px));
+  padding-top: 92px;
+}
+.hero .eyebrow {
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 2.8px;
+}
+.hero h1 {
+  font-size: clamp(60px, 5.35vw, 88px);
+  line-height: 1.02;
+  letter-spacing: -1.8px;
+  margin: 24px 0 0;
+  max-width: 780px;
+}
+.hero h1::after {
+  content: "";
+  display: block;
+  width: 68px;
+  height: 1px;
+  background: rgba(255,255,255,.78);
+  margin-top: 24px;
+}
+.hero p {
+  max-width: 650px;
+  margin: 20px 0 0;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #f1f3ee;
+}
+.hero .light-button {
+  min-height: 58px;
+  padding: 18px 26px;
+  margin-top: 28px;
+  gap: 18px;
+  font-size: 13px;
+  letter-spacing: .8px;
+}
+.hero .light-button svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+@media (max-width: 850px) {
+  .hero-content { padding-top: 88px; }
+  .hero h1 { font-size: clamp(58px, 8.5vw, 76px); }
+  .hero p { max-width: 580px; font-size: 16px; }
+  .hero .light-button { min-height: 56px; font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .hero-content { width: calc(100% - 40px); padding-top: 70px; }
+  .hero .eyebrow { font-size: 10px; letter-spacing: 2px; }
+  .hero h1 { font-size: clamp(50px, 13vw, 64px); line-height: 1.03; }
+  .hero h1::after { width: 54px; margin-top: 19px; }
+  .hero p { font-size: 15px; line-height: 1.7; margin-top: 17px; max-width: 100%; }
+  .hero .light-button { min-height: 54px; padding: 16px 20px; font-size: 12px; margin-top: 23px; }
+}
