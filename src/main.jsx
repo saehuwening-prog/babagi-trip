@@ -111,7 +111,6 @@ function App() {
 function HeaderSpace(){ return <div className="header-space"/>; }
 function Home({go,openTrip}) {
   const {lang}=useLanguage();
- const {lang}=useLanguage();
   return <>
     <section className="hero">
       <div className="container hero-content"><div className="eyebrow light">BABAGI flagship experience</div><h1>Full Moon<br/>Escape.</h1><p>{tx(lang,"Satu perjalanan mindful setiap bulan, mengikuti momentum bulan purnama. Menemukan ruang untuk terhubung dengan alam, tempat, dan diri sendiri.")}</p><button className="button light-button" onClick={() => document.getElementById("full-moon-escape")?.scrollIntoView({behavior:"smooth"})}>{tx(lang,"Kenali Full Moon Escape")} <ArrowRight size={16}/></button></div>
