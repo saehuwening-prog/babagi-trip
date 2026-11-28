@@ -12,13 +12,13 @@ const sections = [
 
 const emptyForms = {
   programs: { slug: "", name: "", tagline: "", description: "", program_type: "experience_family", is_flagship: false, status: "draft" },
-  trips: { program_id: "", slug: "", title: "", start_date: "", end_date: "", meeting_point: "", duration_label: "", price_per_person: 0, booking_fee_per_person: 0, quota: 15, status: "draft", short_description: "" },
+  trips: { program_id: "", slug: "", title: "", start_date: "", end_date: "", meeting_point: "", duration_label: "", price_per_person: 0, booking_fee_per_person: 0, quota: 15, status: "draft", short_description: "", cover_image_url: "", itinerary_text: "", inclusions_text: "", exclusions_text: "" },
   articles: { slug: "", title: "", excerpt: "", body_markdown: "", cover_image_url: "", category: "", status: "draft", seo_title: "", seo_description: "" },
 };
 
 const resources = {
   programs: { table: "programs", title: "Program", columns: ["name", "program_type", "status"], label: "name" },
-  trips: { table: "trip_schedules", title: "Jadwal Trip", columns: ["title", "start_date", "price_per_person", "quota", "status"], label: "title" },
+  trips: { table: "trip_schedules", title: "Jadwal Trip", columns: ["title", "start_date", "end_date", "price_per_person", "booking_fee_per_person", "quota", "status"], label: "title" },
   articles: { table: "articles", title: "Journal", columns: ["title", "category", "status"], label: "title" },
 };
 
@@ -107,6 +107,11 @@ export default function Admin({ onExit }) {
     setSection(target); setEditingId(row.id);
     const editable = { ...emptyForms[target] };
     Object.keys(editable).forEach(key => { editable[key] = row[key] ?? editable[key]; });
+    if (target === "trips") {
+      editable.itinerary_text = Array.isArray(row.itinerary) ? row.itinerary.map(item => Array.isArray(item) ? item.join(" | ") : `${item.day || item.title || "Agenda"} | ${item.description || item.detail || ""}`).join("\\n") : "";
+      editable.inclusions_text = Array.isArray(row.inclusions) ? row.inclusions.join("\\n") : "";
+      editable.exclusions_text = Array.isArray(row.exclusions) ? row.exclusions.join("\\n") : "";
+    }
     setForm(editable); setShowForm(true); setError(""); setNotice("");
   }
 
@@ -131,6 +136,10 @@ export default function Admin({ onExit }) {
         payload.start_date = payload.start_date || null;
         payload.end_date = payload.end_date || null;
         ["price_per_person", "booking_fee_per_person", "quota"].forEach(k => payload[k] = Number(payload[k] || 0));
+        payload.itinerary = (payload.itinerary_text || "").split(/\\r?\\n/).map(line => line.trim()).filter(Boolean).map((line, index) => { const parts = line.split("|"); return [parts.shift().trim() || `Agenda ${index + 1}`, parts.join("|").trim()]; });
+        payload.inclusions = (payload.inclusions_text || "").split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
+        payload.exclusions = (payload.exclusions_text || "").split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
+        delete payload.itinerary_text; delete payload.inclusions_text; delete payload.exclusions_text;
       }
       if (section === "programs" && payload.is_flagship) {
         const { error: resetError } = await supabase.from("programs").update({ is_flagship: false }).eq("is_flagship", true);
@@ -187,11 +196,11 @@ export default function Admin({ onExit }) {
       </div> : <div className="admin-content">
         <div className="admin-content-head"><div><h2>{resources[section].title}</h2><p>{rows.length} data tersimpan</p></div><button className="admin-primary compact" onClick={()=>startCreate(section)}><Plus size={16}/>Tambah {resources[section].title}</button></div>
         {showForm && <form className="admin-editor" onSubmit={saveRecord}><div className="admin-editor-head"><h3>{editingId ? "Edit" : "Tambah"} {resources[section].title}</h3><button type="button" onClick={()=>setShowForm(false)}><X size={18}/></button></div>
-          {Object.entries(form).map(([key,value])=><label key={key}>{({slug:"Slug",name:"Nama program",tagline:"Tagline",description:"Deskripsi",program_type:"Tipe program",is_flagship:"Program utama",status:"Status",program_id:"Program induk",title:"Judul",start_date:"Tanggal mulai",end_date:"Tanggal selesai",meeting_point:"Meeting point",duration_label:"Durasi",price_per_person:"Harga per peserta (IDR)",booking_fee_per_person:"Booking fee per peserta (IDR)",quota:"Kuota",short_description:"Deskripsi singkat",excerpt:"Ringkasan artikel",body_markdown:"Isi artikel (Markdown)",cover_image_url:"URL gambar cover",category:"Kategori",seo_title:"SEO title",seo_description:"SEO description"})[key] || key}
+          {Object.entries(form).map(([key,value])=><label key={key}>{({slug:"Slug",name:"Nama program",tagline:"Tagline",description:"Deskripsi",program_type:"Tipe program",is_flagship:"Program utama",status:"Status",program_id:"Program induk",title:"Judul trip",start_date:"Tanggal mulai",end_date:"Tanggal selesai",meeting_point:"Meeting point",duration_label:"Durasi",price_per_person:"Harga per peserta (IDR)",booking_fee_per_person:"Booking fee per peserta (IDR)",quota:"Kuota peserta",short_description:"Deskripsi singkat",itinerary_text:"Itinerary — satu agenda per baris, format: Hari 1 | Deskripsi",inclusions_text:"Termasuk — satu item per baris",exclusions_text:"Tidak termasuk — satu item per baris",excerpt:"Ringkasan artikel",body_markdown:"Isi artikel (Markdown)",cover_image_url:"URL gambar cover",category:"Kategori",seo_title:"SEO title",seo_description:"SEO description"})[key] || key}
             {key==="program_id" ? <select required value={value} onChange={e=>setForm({...form,[key]:e.target.value})}><option value="">Pilih program</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
             : key==="status" ? <select value={value} onChange={e=>setForm({...form,[key]:e.target.value})}>{(section==="programs"?["draft","published","archived"]:section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select>
             : key==="is_flagship" ? <input type="checkbox" checked={value} onChange={e=>setForm({...form,[key]:e.target.checked})}/>
-            : key==="description" || key==="short_description" || key==="excerpt" || key==="body_markdown" || key==="seo_description" ? <textarea rows={key==="body_markdown"?7:3} value={value ?? ""} onChange={e=>setForm({...form,[key]:e.target.value})}/>
+            : key==="description" || key==="short_description" || key==="itinerary_text" || key==="inclusions_text" || key==="exclusions_text" || key==="excerpt" || key==="body_markdown" || key==="seo_description" ? <textarea rows={key==="body_markdown"?7:3} value={value ?? ""} onChange={e=>setForm({...form,[key]:e.target.value})}/>
             : <input type={key==="start_date"||key==="end_date"?"date":typeof value==="number"?"number":"text"} min={typeof value==="number"?0:undefined} value={value ?? ""} required={["slug","name","title"].includes(key)} onChange={e=>setForm({...form,[key]:typeof value==="number"?Number(e.target.value):e.target.value})}/>}
           </label>)}
           <button className="admin-primary" disabled={busy}>{busy?"Menyimpan…":"Simpan data"}</button>
