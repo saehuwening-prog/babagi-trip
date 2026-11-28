@@ -60,7 +60,20 @@ function App() {
   const [lang,setLang] = useState(() => new URLSearchParams(window.location.search).get("lang")==="en" ? "en" : "id");
   const switchLanguage = () => { const next=lang==="id"?"en":"id"; setLang(next); const url=new URL(window.location.href); if(next==="en") url.searchParams.set("lang","en"); else url.searchParams.delete("lang"); window.history.pushState({}, "", url); document.documentElement.lang=next; document.title=next==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; };
   useEffect(() => { document.documentElement.lang=lang; document.title=lang==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; const meta=document.querySelector('meta[name="description"]'); if(meta) meta.setAttribute("content",lang==="en"?"Join Full Moon Escape by BABAGI Mindful Trip. Monthly mindful journeys through nature, local places, and meaningful connections.":"Ikuti Full Moon Escape bersama BABAGI Mindful Trip. Perjalanan mindful setiap bulan untuk terhubung dengan alam, tempat, dan diri sendiri."); },[lang]);
-  const [page, setPage] = useState(() => new URLSearchParams(window.location.search).get("admin") === "1" ? "admin" : "home");
+  const resolveRoute = () => {
+    const path = window.location.pathname.replace(/\\/+$/, "") || "/";
+    if (new URLSearchParams(window.location.search).get("admin") === "1" || path === "/admin") return { page: "admin" };
+    if (path === "/open-trip" || path === "/open-trip/") return { page: "trips" };
+    if (path.startsWith("/open-trip/")) return { page: "detail", slug: path.split("/")[2] };
+    if (path === "/jalur-babagi") return { page: "rent" };
+    if (path === "/journal") return { page: "journal" };
+    if (path.startsWith("/journal/")) return { page: "article", slug: path.split("/")[2] };
+    if (path === "/booking") return { page: "booking" };
+    if (path === "/about") return { page: "home", section: "approach" };
+    return { page: "home" };
+  };
+  const [route, setRoute] = useState(resolveRoute);
+  const [page, setPage] = useState(route.page);
   const [journalArticle, setJournalArticle] = useState(null);
   const [selected, setSelected] = useState(trips[0]);
   const [filter, setFilter] = useState("semua");
@@ -171,7 +184,7 @@ function App() {
     </header>
 
     {page === "home" && <Home go={go} openTrip={openTrip}/>}
-    {page === "journal" && <JournalPage go={go} openArticle={(article) => {setJournalArticle(article);go("article");}}/>}
+    {page === "journal" && <JournalPage go={go} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa}/>}
     {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go}/>}
