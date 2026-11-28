@@ -9,7 +9,7 @@ const sections = [
   { id: "programs", label: "Program", icon: Layers },
   { id: "articles", label: "Journal", icon: BookOpen },
   { id: "bookings", label: "Booking & Peserta", icon: ClipboardList },
-  { id: "rent", label: "BABAGI Rent", icon: Users },
+  { id: "rent", label: "JALUR BABAGI", icon: Users },
 ];
 
 const emptyForms = {
@@ -25,7 +25,7 @@ const resources = {
   programs: { table: "programs", title: "Program", columns: ["name", "program_type", "status"], label: "name" },
   trips: { table: "trip_schedules", title: "Jadwal Trip", columns: ["title", "start_date", "end_date", "price_per_person", "booking_fee_per_person", "quota", "status"], label: "title" },
   articles: { table: "articles", title: "Journal", columns: ["title", "category", "status"], label: "title" },
-  rent: { table: "rent_vehicles", title: "BABAGI Rent", columns: ["region", "vehicle_name", "capacity", "price_per_day", "min_days", "is_active"], label: "vehicle_name" },
+  rent: { table: "rent_vehicles", title: "JALUR BABAGI", columns: ["region", "vehicle_name", "capacity", "price_per_day", "min_days", "is_active"], label: "vehicle_name" },
   bookings: { table: "bookings", title: "Booking & Peserta", columns: ["booking_code", "booker_name", "participant_count", "booking_status", "payment_status"], label: "booking_code" },
 };
 
