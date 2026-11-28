@@ -160,7 +160,7 @@ function App() {
           <button onClick={() => go("home")}>{tx(lang,"Beranda")}</button>
           <button onClick={() => { go("home"); setTimeout(() => document.getElementById("full-moon-escape")?.scrollIntoView({behavior:"smooth"}), 80); }}>Full Moon Escape</button>
           <button onClick={() => go("trips")}>{lang==="en"?"Upcoming Trip":"Jadwal Trip"}</button>
-          <button onClick={() => go("rent")}>BABAGI Rent</button>
+          <button onClick={() => go("rent")}>JALUR BABAGI</button>
           <button onClick={() => go("journal")}>Journal</button>
           <button onClick={() => { go("home"); setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}), 80); }}>{lang==="en"?"About Us":"Tentang Kami"}</button>
           <button className="nav-cta" onClick={() => go("booking")}>{tx(lang,"Mulai Perjalanan")} <ArrowUpRight size={14}/></button>
@@ -214,18 +214,34 @@ function RentPage({vehicles,wa}) {
   const [region,setRegion]=useState("Bandung");
   const [passengers,setPassengers]=useState("1");
   const [days,setDays]=useState("1");
+  const [origin,setOrigin]=useState("Bandung");
+  const [destination,setDestination]=useState("");
+  const [travelDate,setTravelDate]=useState("");
+  const [serviceType,setServiceType]=useState("shared");
   const current=vehicles.filter(v=>v.region===region && v.capacity>=Math.max(1,Number(passengers)||1));
   const fmt=value=>"Rp "+new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(value||0));
   const chosenDays=Math.max(1,Number(days)||1);
   return <><HeaderSpace/><main className="rent-page">
-    <section className="rent-hero"><div className="container rent-hero-inner"><div className="eyebrow light">BABAGI MOBILITY SERVICE</div><h1>BABAGI <em>Rent</em></h1><p>{lang==="en"?"A vehicle with a driver to your meeting point, or wherever your journey takes you.":"Transportasi dengan driver dari titik jemput menuju meeting point perjalanan, atau ke tujuan lain."}</p><span className="rent-hero-note">A smoother way to get there.</span></div></section>
+    <section className="rent-hero"><div className="container rent-hero-inner"><div className="eyebrow light">BABAGI TRANSPORTATION</div><h1>JALUR <em>BABAGI</em></h1><p>{lang==="en"?"A vehicle with a driver to your meeting point, or wherever your journey takes you.":"Transportasi dengan driver dari titik jemput menuju meeting point perjalanan, atau ke tujuan lain."}</p><span className="rent-hero-note">A smoother way to get there.</span></div></section>
     <section className="container rent-content section-pad">
-      <div className="rent-intro"><div><div className="eyebrow">TRAVEL TOGETHER</div><h2>Perjalanan dimulai<br/>sebelum tiba di tujuan.</h2></div><p>BABAGI Rent membantu peserta mengatur transportasi menuju meeting point. Pilih kendaraan sesuai jumlah penumpang dan wilayah perjalanan. Layanan dijalankan setelah kuota pemesanan terpenuhi dan jadwal dikonfirmasi oleh tim BABAGI.</p></div>
-      <div className="rent-controls"><label>Wilayah tarif<select value={region} onChange={e=>setRegion(e.target.value)}>{regions.map(r=><option key={r}>{r}</option>)}</select></label><label>Jumlah hari<input type="number" min="1" value={days} onChange={e=>setDays(e.target.value)}/></label><label>Jumlah penumpang<input type="number" min="1" value={passengers} onChange={e=>setPassengers(e.target.value)}/></label></div>
-      <div className="rent-rate-heading"><div><div className="eyebrow">VEHICLE COLLECTION</div><h2>Pilih kendaraanmu</h2></div><p>Harga per hari · {region}</p></div>
-      <div className="rent-vehicle-grid">{current.map(v=><article className="rent-vehicle-card" key={v.id}><div className="rent-vehicle-top"><span>WITH DRIVER</span><Users size={18}/></div><h3>{v.vehicle_name}</h3><p className="rent-capacity"><Users size={15}/> Hingga {v.capacity} penumpang</p><div className="rent-price">{fmt(v.price_per_day)}<small> / hari</small></div><p className="rent-minimum">Minimal {v.min_days} hari</p><p className="rent-total">Estimasi {Math.max(chosenDays,v.min_days)} hari <strong>{fmt(v.price_per_day*Math.max(chosenDays,v.min_days))}</strong></p><button className="button rent-inquire" onClick={()=>wa("Halo BABAGI, saya ingin menanyakan BABAGI Rent. Wilayah: "+region+". Kendaraan: "+v.vehicle_name+". Jumlah penumpang: "+passengers+". Durasi: "+chosenDays+" hari. Mohon info rute dan ketersediaannya.")}>Tanyakan ketersediaan <ArrowRight size={15}/></button></article>)}</div>
+      <div className="rent-intro"><div><div className="eyebrow">TRAVEL TOGETHER</div><h2>Perjalanan dimulai<br/>sebelum tiba di tujuan.</h2></div><p>JALUR BABAGI membantu peserta mengatur transportasi menuju meeting point. Pilih kendaraan sesuai jumlah penumpang dan wilayah perjalanan. Layanan dijalankan setelah kuota pemesanan terpenuhi dan jadwal dikonfirmasi oleh tim BABAGI.</p></div>
+      <div className="jalur-request-panel">
+        <div className="eyebrow">RENCANAKAN PERJALANAN</div>
+        <div className="jalur-service-switch"><button type="button" className={serviceType==="shared"?"active":""} onClick={()=>setServiceType("shared")}>Gabung perjalanan / kuota</button><button type="button" className={serviceType==="private"?"active":""} onClick={()=>setServiceType("private")}>Perjalanan privat</button></div>
+        <div className="rent-controls">
+          <label>Dari titik jemput<input value={origin} onChange={e=>setOrigin(e.target.value)} placeholder="Contoh: Bandung"/></label>
+          <label>Ke tujuan / meeting point<input value={destination} onChange={e=>setDestination(e.target.value)} placeholder="Contoh: Pelabuhan Karangsong"/></label>
+          <label>Tanggal perjalanan<input type="date" value={travelDate} onChange={e=>setTravelDate(e.target.value)}/></label>
+          <label>Wilayah tarif<select value={region} onChange={e=>setRegion(e.target.value)}>{regions.map(r=><option key={r}>{r}</option>)}</select></label>
+          <label>Jumlah penumpang<input type="number" min="1" value={passengers} onChange={e=>setPassengers(e.target.value)}/></label>
+          <label>Durasi (hari)<input type="number" min="1" value={days} onChange={e=>setDays(e.target.value)}/></label>
+        </div>
+        <p className="jalur-request-note">{serviceType==="shared"?"Perjalanan kolektif dijadwalkan setelah kuota minimum terpenuhi. Jika kuota belum terpenuhi, tim akan menginformasikan pilihan jadwal atau alternatif.":"Perjalanan privat menggunakan satu kendaraan beserta driver untuk rombongan pemesan. Harga akhir dikonfirmasi berdasarkan rute dan durasi."}</p>
+      </div>
+      <div className="rent-rate-heading"><div><div className="eyebrow">VEHICLE COLLECTION</div><h2>Pilih kendaraanmu</h2></div><p>Tarif referensi per hari · {region}</p></div>
+      <div className="rent-vehicle-grid">{current.map(v=><article className="rent-vehicle-card" key={v.id}><div className="rent-vehicle-top"><span>WITH DRIVER</span><Users size={18}/></div><h3>{v.vehicle_name}</h3><p className="rent-capacity"><Users size={15}/> Hingga {v.capacity} penumpang</p><div className="rent-price">{fmt(v.price_per_day)}<small> / hari</small></div><p className="rent-minimum">Minimal {v.min_days} hari</p><p className="rent-total">Estimasi {Math.max(chosenDays,v.min_days)} hari <strong>{fmt(v.price_per_day*Math.max(chosenDays,v.min_days))}</strong></p><button className="button rent-inquire" onClick={()=>wa("Halo BABAGI, saya ingin mengajukan perjalanan JALUR BABAGI. Jenis layanan: "+(serviceType==="shared"?"Gabung perjalanan / kuota":"Perjalanan privat")+". Dari: "+origin+". Tujuan: "+destination+". Tanggal: "+(travelDate||"Belum ditentukan")+". Wilayah tarif: "+region+". Kendaraan: "+v.vehicle_name+". Jumlah penumpang: "+passengers+". Durasi: "+Math.max(chosenDays,v.min_days)+" hari. Mohon konfirmasi rute, kuota, dan penawaran harga.")}>Tanyakan ketersediaan <ArrowRight size={15}/></button></article>)}</div>
       {!current.length&&<div className="rent-empty">Daftar kendaraan untuk wilayah ini sedang diperbarui.</div>}
-      <div className="rent-policy"><div className="eyebrow">CATATAN LAYANAN</div><h3>Berangkat setelah kuota terpenuhi.</h3><p>Harga di atas merupakan harga harian berdasarkan daftar tarif BABAGI Rent. Ketersediaan kendaraan, rute, durasi, detail biaya, dan keberangkatan tetap dikonfirmasi oleh tim BABAGI sebelum pemesanan disetujui.</p><p><strong>Termasuk:</strong> {current[0]?.inclusions || "Kendaraan dan driver. Detail fasilitas mengikuti wilayah tarif."}</p><small>Harga dapat berubah dan akan mengikuti tarif terbaru yang ditetapkan BABAGI.</small></div>
+      <div className="rent-policy"><div className="eyebrow">CATATAN LAYANAN</div><h3>Berangkat setelah kuota terpenuhi.</h3><p>Harga di atas merupakan harga harian berdasarkan daftar tarif JALUR BABAGI. Ketersediaan kendaraan, rute, durasi, detail biaya, dan keberangkatan tetap dikonfirmasi oleh tim BABAGI sebelum pemesanan disetujui.</p><p><strong>Termasuk:</strong> {current[0]?.inclusions || "Kendaraan dan driver. Detail fasilitas mengikuti wilayah tarif."}</p><small>Tarif final mengikuti rute, tanggal, durasi, ketersediaan armada, dan konfirmasi tim JALUR BABAGI.</small></div>
     </section>
   </main></>;
 }
