@@ -95,3 +95,51 @@
   .trip-photo { height:230px; }
   .program-card { height:330px; }
 }
+
+
+/* Flagship Full Moon Escape and Journal experience */
+.full-moon-feature { position:relative; min-height:650px; overflow:hidden; display:flex; align-items:center; color:#fff; background:#102e36; }
+.full-moon-image { position:absolute; inset:0; }
+.full-moon-image img { width:100%; height:100%; object-fit:cover; object-position:center 48%; }
+.full-moon-feature:after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(7,23,29,.82),rgba(7,23,29,.34) 62%,rgba(7,23,29,.08)); }
+.full-moon-content { position:relative; z-index:1; width:min(1180px,calc(100% - 48px)); margin:0 auto; padding:100px 0; }
+.moon-kicker { display:block; margin-top:24px; color:#e8d9b7; font-size:10px; letter-spacing:3px; text-transform:uppercase; }
+.full-moon-content h2 { font:500 clamp(66px,10vw,124px)/.9 "Playfair Display",serif; margin:20px 0 26px; letter-spacing:-3px; }
+.full-moon-content h2 em { color:#e8d9b7; font-weight:400; }
+.full-moon-content p { max-width:510px; color:#e1e8e4; font-size:14px; line-height:2; }
+.moon-actions { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-top:28px; }
+.moon-actions .light-button { margin:0; }
+.moon-actions>span { font:italic 14px "Playfair Display",serif; color:#e8d9b7; }
+.journal-preview { background:#f0f0e9; }
+.journal-teasers { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+.journal-teasers article { min-width:0; }
+.journal-teasers img { width:100%; height:230px; object-fit:cover; margin-bottom:18px; }
+.journal-teasers span,.journal-row span { color:#737c69; font-size:9px; letter-spacing:1.7px; text-transform:uppercase; }
+.journal-teasers h3 { font:500 25px/1.2 "Playfair Display",serif; margin:11px 0; }
+.journal-teasers p { font-size:12px; line-height:1.8; color:#73796f; min-height:42px; }
+.journal-teasers button { display:inline-flex; align-items:center; gap:9px; border:0; border-bottom:1px solid #777; padding:8px 0; background:none; font-size:10px; text-transform:uppercase; letter-spacing:1px; }
+.journal-page,.journal-article { min-height:70vh; }
+.journal-list { margin-top:50px; display:grid; gap:34px; }
+.journal-row { display:grid; grid-template-columns: minmax(250px, .9fr) 1.1fr; gap:34px; align-items:center; border-bottom:1px solid #e2e4dc; padding-bottom:34px; }
+.journal-row img { width:100%; height:260px; object-fit:cover; }
+.journal-row h2 { font:500 32px/1.15 "Playfair Display",serif; margin:12px 0; }
+.journal-row p { color:#73796f; font-size:13px; line-height:1.8; }
+.journal-note { margin-top:36px; color:#858a80; font-size:11px; }
+.article-cover { width:100%; height:min(58vw,560px); object-fit:cover; margin:40px 0; }
+.article-body { max-width:720px; margin:0 auto 45px; font:17px/1.95 "DM Sans",sans-serif; color:#4f574d; }
+@media(max-width:850px) {
+ .full-moon-feature { min-height:590px; }
+ .full-moon-content { padding:80px 0; }
+ .journal-teasers { grid-template-columns:1fr 1fr; }
+ .journal-row { grid-template-columns:1fr; gap:18px; }
+ .journal-row img { height:250px; }
+}
+@media(max-width:560px) {
+ .full-moon-feature { min-height:620px; }
+ .full-moon-content h2 { letter-spacing:-1px; }
+ .full-moon-content p { font-size:12px; }
+ .moon-actions { align-items:flex-start; flex-direction:column; gap:14px; }
+ .journal-teasers { grid-template-columns:1fr; }
+ .journal-teasers img { height:220px; }
+ .journal-row h2 { font-size:27px; }
+}
