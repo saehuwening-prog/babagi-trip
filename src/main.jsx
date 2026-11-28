@@ -96,7 +96,7 @@ function App() {
   };
   const submitBooking = async (e) => {
     e.preventDefault();
-    const participantNames = bookingParticipantsText.split(/[\\n,]+/).map(name => name.trim()).filter(Boolean);
+    const participantNames = bookingParticipantsText.split(/[\n,]+/).map(name => name.trim()).filter(Boolean);
     if (participantNames.length !== Number(bookingCount)) {
       alert(`Isi tepat ${bookingCount} nama peserta, satu nama per baris.`);
       return;
