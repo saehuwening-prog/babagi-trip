@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
-import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck } from "lucide-react";
+import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud } from "lucide-react";
 import "./admin.css";
 
 const sections = [
@@ -15,6 +15,8 @@ const emptyForms = {
   trips: { program_id: "", slug: "", title: "", start_date: "", end_date: "", meeting_point: "", duration_label: "", price_per_person: 0, booking_fee_per_person: 0, quota: 15, status: "draft", short_description: "", cover_image_url: "", itinerary_text: "", inclusions_text: "", exclusions_text: "" },
   articles: { slug: "", title: "", excerpt: "", body_markdown: "", cover_image_url: "", category: "", status: "draft", seo_title: "", seo_description: "" },
 };
+
+const formatIDR = value => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(value || 0));
 
 const resources = {
   programs: { table: "programs", title: "Program", columns: ["name", "program_type", "status"], label: "name" },
@@ -37,6 +39,7 @@ export default function Admin({ onExit }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [uploadingCover, setUploadingCover] = useState(false);
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -155,6 +158,23 @@ export default function Admin({ onExit }) {
     finally { setBusy(false); }
   }
 
+  async function uploadCover(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setError("Pilih file gambar."); return; }
+    if (file.size > 8 * 1024 * 1024) { setError("Ukuran gambar maksimal 8 MB."); return; }
+    setUploadingCover(true); setError(""); setNotice("");
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `trip-covers/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("babagi-media").upload(path, file, { cacheControl: "3600", upsert: false });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("babagi-media").getPublicUrl(path);
+      setForm(current => ({ ...current, cover_image_url: data.publicUrl }));
+      setNotice("Foto berhasil diunggah.");
+    } catch (err) { setError(err.message || "Foto gagal diunggah."); }
+    finally { setUploadingCover(false); }
+  }
+
   async function changeStatus(row, status) {
     const table = resources[section].table;
     setBusy(true); setError(""); setNotice("");
@@ -201,6 +221,8 @@ export default function Admin({ onExit }) {
             : key==="status" ? <select value={value} onChange={e=>setForm({...form,[key]:e.target.value})}>{(section==="programs"?["draft","published","archived"]:section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select>
             : key==="is_flagship" ? <input type="checkbox" checked={value} onChange={e=>setForm({...form,[key]:e.target.checked})}/>
             : key==="description" || key==="short_description" || key==="itinerary_text" || key==="inclusions_text" || key==="exclusions_text" || key==="excerpt" || key==="body_markdown" || key==="seo_description" ? <textarea rows={key==="body_markdown"?7:3} value={value ?? ""} onChange={e=>setForm({...form,[key]:e.target.value})}/>
+            : key==="cover_image_url" ? <div className="admin-upload-field"><input type="url" value={value ?? ""} placeholder="URL gambar atau unggah foto di bawah" onChange={e=>setForm({...form,[key]:e.target.value})}/><label className="admin-upload-button"><UploadCloud size={17}/>{uploadingCover?"Mengunggah foto…":"Pilih & unggah foto"}<input type="file" accept="image/*" disabled={uploadingCover || busy} onChange={e=>uploadCover(e.target.files?.[0])}/></label>{value && <img className="admin-cover-preview" src={value} alt="Pratinjau cover"/>}</div>
+            : key==="price_per_person" || key==="booking_fee_per_person" ? <input type="text" inputMode="numeric" autoComplete="off" value={formatIDR(value)} placeholder="Contoh: 100.000" onChange={e=>{const digits=e.target.value.replace(/\\D/g,"");setForm({...form,[key]:digits?Number(digits):0});}} required/>
             : <input type={key==="start_date"||key==="end_date"?"date":typeof value==="number"?"number":"text"} min={typeof value==="number"?0:undefined} value={value ?? ""} required={["slug","name","title"].includes(key)} onChange={e=>setForm({...form,[key]:typeof value==="number"?Number(e.target.value):e.target.value})}/>}
           </label>)}
           <button className="admin-primary" disabled={busy}>{busy?"Menyimpan…":"Simpan data"}</button>
