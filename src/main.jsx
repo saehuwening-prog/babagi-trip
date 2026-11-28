@@ -173,7 +173,8 @@ function App() {
     {page === "home" && <Home go={go} openTrip={openTrip}/>}
     {page === "journal" && <JournalPage go={go} openArticle={(article) => {setJournalArticle(article);go("article");}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
-    {page === "rent" && <RentPage vehicles={rentVehicles} go={go}/>}\n    {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go}/>}
+    {page === "rent" && <RentPage vehicles={rentVehicles} go={go}/>}
+    {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go}/>}
     {page === "detail" && <TripDetail trip={localTrip(selected,lang)} go={go}/>}
     {page === "booking" && <BookingForm lang={lang} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantsText,setBookingParticipantsText,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
 
