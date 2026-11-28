@@ -796,3 +796,102 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
  .fullmoon-page .fullmoon-landscape-grid article img{height:240px!important}
  .fullmoon-page .fullmoon-practice-image img{height:320px!important}
 }
+
+
+/* Final robust hero content flow: do not absolutely position text */
+.fullmoon-page .fullmoon-hero{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:center!important;
+  position:relative!important;
+  isolation:isolate!important;
+  min-height:680px!important;
+  height:min(780px,82vh)!important;
+  overflow:hidden!important;
+  background:#17241e!important;
+}
+.fullmoon-page .fullmoon-hero>img{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center 48%!important;
+}
+.fullmoon-page .fullmoon-hero-shade{
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  display:block!important;
+  background:linear-gradient(90deg,rgba(10,20,15,.78) 0%,rgba(10,20,15,.38) 58%,rgba(10,20,15,.12) 100%),linear-gradient(0deg,rgba(10,20,15,.35),transparent 60%)!important;
+}
+.fullmoon-page .fullmoon-hero-content{
+  position:relative!important;
+  inset:auto!important;
+  z-index:2!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:flex-start!important;
+  width:min(1180px,calc(100% - 64px))!important;
+  max-width:1180px!important;
+  height:auto!important;
+  min-height:680px!important;
+  margin:0 auto!important;
+  padding:72px 0 84px!important;
+  box-sizing:border-box!important;
+  color:#fff!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.fullmoon-page .fullmoon-hero-content .eyebrow,
+.fullmoon-page .fullmoon-hero-content h1,
+.fullmoon-page .fullmoon-hero-content p,
+.fullmoon-page .fullmoon-hero-content button{
+  position:relative!important;
+  z-index:3!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.fullmoon-page .fullmoon-hero-content .eyebrow{color:#eef2e8!important}
+.fullmoon-page .fullmoon-hero-content h1{
+  display:block!important;
+  color:#fff!important;
+  font-family:Georgia,serif!important;
+  font-size:clamp(68px,9vw,124px)!important;
+  font-weight:400!important;
+  line-height:.9!important;
+  letter-spacing:-.05em!important;
+  margin:24px 0!important;
+  text-shadow:0 2px 24px rgba(0,0,0,.22)!important;
+}
+.fullmoon-page .fullmoon-hero-content p{
+  display:block!important;
+  max-width:560px!important;
+  color:#fff!important;
+  font-size:17px!important;
+  line-height:1.8!important;
+  margin:0 0 28px!important;
+}
+.fullmoon-page .fullmoon-hero-content .button{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  min-height:48px!important;
+  padding:14px 22px!important;
+  background:#f7f6f1!important;
+  color:#1e2b23!important;
+  border:0!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.fullmoon-page .fullmoon-hero-caption{z-index:4!important;color:#fff!important}
+@media(max-width:760px){
+ .fullmoon-page .fullmoon-hero{height:auto!important;min-height:680px!important}
+ .fullmoon-page .fullmoon-hero-content{width:calc(100% - 40px)!important;min-height:680px!important;padding:64px 0 80px!important}
+ .fullmoon-page .fullmoon-hero-content h1{font-size:clamp(64px,16vw,92px)!important}
+ .fullmoon-page .fullmoon-hero-content p{font-size:15px!important}
+ .fullmoon-page .fullmoon-hero-caption{left:20px!important;right:auto!important;bottom:22px!important}
+}
