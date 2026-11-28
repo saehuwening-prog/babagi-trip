@@ -710,3 +710,16 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
 .rent-empty{padding:35px;text-align:center;background:#fff;border:1px solid #e1e5dc;color:#687365}
 @media(max-width:850px){.rent-vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rent-intro{gap:28px}}
 @media(max-width:560px){.rent-hero{min-height:360px}.rent-hero h1{font-size:62px}.rent-hero p{font-size:15px}.rent-content{padding-top:55px}.rent-intro{grid-template-columns:1fr;gap:18px;margin-bottom:32px}.rent-controls{grid-template-columns:1fr 1fr;padding:16px;gap:12px}.rent-controls label:first-child{grid-column:1/-1}.rent-rate-heading{align-items:start;flex-direction:column;gap:5px}.rent-vehicle-grid{grid-template-columns:1fr}.rent-policy{padding:23px 19px}}
+
+
+/* JALUR BABAGI — transport service identity */
+.jalur-request-panel{padding:25px;background:#ecefe5;border:1px solid #dfe4d8;margin-bottom:48px}
+.jalur-service-switch{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.jalur-service-switch button{padding:12px 17px;border:1px solid #cbd3c6;background:transparent;color:#394438;font:600 12px "Manrope",sans-serif;cursor:pointer}
+.jalur-service-switch button.active{background:#26362b;color:#fff;border-color:#26362b}
+.jalur-request-panel .rent-controls{padding:0;margin:0;background:transparent;border:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.jalur-request-panel .rent-controls label{min-width:0}
+.jalur-request-panel .rent-controls input,.jalur-request-panel .rent-controls select{box-sizing:border-box;min-width:0}
+.jalur-request-note{margin:17px 0 0;font-size:12px;line-height:1.7;color:#606b5b}
+@media(max-width:850px){.jalur-request-panel .rent-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jalur-request-panel{padding:18px}.jalur-request-panel .rent-controls{grid-template-columns:1fr}.jalur-service-switch{flex-direction:column}.jalur-service-switch button{text-align:left}}
