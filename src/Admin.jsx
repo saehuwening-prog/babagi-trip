@@ -217,14 +217,6 @@ export default function Admin({ onExit }) {
     setBusy(false);
   }
 
-  async function changeBookingStatus(row, booking_status) {
-    setBusy(true); setError(""); setNotice("");
-    const { error: updateError } = await supabase.from("bookings").update({ booking_status }).eq("id", row.id);
-    if (updateError) setError(updateError.message);
-    else { setNotice("Status booking berhasil diperbarui."); await loadRows("bookings"); }
-    setBusy(false);
-  }
-
   const authorized = profile && ["admin", "editor"].includes(profile.role);
 
   if (!isSupabaseConfigured) return <main className="admin-shell"><div className="admin-login"><h1>CMS BABAGI</h1><p>Konfigurasi Supabase belum tersedia.</p></div></main>;
