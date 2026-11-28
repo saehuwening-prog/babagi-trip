@@ -257,7 +257,7 @@ function FullMoonPage({go}) {
     <HeaderSpace/>
     <main className="fullmoon-page">
       <section className="fullmoon-hero">
-        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2000&q=90" alt="Lanskap alam dalam cahaya senja"/>
+        <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=2000&q=90" alt="Lanskap alam dalam cahaya senja"/>
         <div className="fullmoon-hero-shade"/>
         <div className="container fullmoon-hero-content">
           <div className="eyebrow light">BABAGI SIGNATURE JOURNEY</div>
