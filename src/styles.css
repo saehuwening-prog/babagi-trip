@@ -740,3 +740,34 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
 .jalur-vehicle-placeholder strong{font-size:22px;line-height:1.2}
 .jalur-vehicle-placeholder small{font-size:11px;color:#69796c}
 @media(max-width:560px){.jalur-vehicle-photo{height:215px}}
+
+
+/* FULL MOON ESCAPE dedicated landing page */
+.fullmoon-page{background:#f7f6f1;color:#28362d}
+.fullmoon-hero{height:min(760px,82vh);min-height:560px;position:relative;overflow:hidden;background:#26372d;color:#fff}
+.fullmoon-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fullmoon-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,24,19,.72),rgba(13,24,19,.18) 75%),linear-gradient(0deg,rgba(13,24,19,.35),transparent 45%)}
+.fullmoon-hero-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:30px}
+.fullmoon-hero h1{font-family:Georgia,serif;font-size:clamp(68px,10vw,136px);font-weight:400;line-height:.88;letter-spacing:-.055em;margin:26px 0}
+.fullmoon-hero h1 em,.fullmoon-intro h2 em{font-weight:400}
+.fullmoon-hero-content>p{max-width:540px;font-size:17px;line-height:1.8;color:rgba(255,255,255,.9);margin:0 0 28px}
+.fullmoon-hero-caption{position:absolute;right:5%;bottom:30px;font-size:9px;letter-spacing:2px;color:#fff}
+.fullmoon-intro{display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:start}
+.fullmoon-intro h2,.fullmoon-landscapes h2,.fullmoon-practice h2,.fullmoon-cta h2{font:400 clamp(34px,4.5vw,58px)/1.08 Georgia,serif;letter-spacing:-1.5px;margin:18px 0}
+.fullmoon-intro>div:last-child p,.fullmoon-practice>div:last-child p{font-size:15px;line-height:1.9;color:#667166;margin:0 0 18px}
+.fullmoon-landscapes{background:#e9ede5}
+.fullmoon-landscapes h2{max-width:720px;margin-bottom:36px}
+.fullmoon-landscape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.fullmoon-landscape-grid article{background:#f7f6f1}
+.fullmoon-landscape-grid img{width:100%;height:260px;object-fit:cover;display:block}
+.fullmoon-landscape-grid article>div{padding:24px}
+.fullmoon-landscape-grid span{font-size:9px;letter-spacing:1.5px;color:#758171;font-weight:700}
+.fullmoon-landscape-grid h3{font:400 30px Georgia,serif;margin:12px 0}
+.fullmoon-landscape-grid p{font-size:13px;line-height:1.8;color:#687267;margin:0}
+.fullmoon-practice{display:grid;grid-template-columns:1.1fr 1fr;gap:8%;align-items:center}
+.fullmoon-practice-image img{width:100%;height:480px;object-fit:cover}
+.fullmoon-practice ul{padding-left:18px;line-height:2.2;color:#475448;font-size:14px}
+.fullmoon-cta{padding:100px 0;background:#293b30;color:white}
+.fullmoon-cta h2{max-width:700px}
+.fullmoon-cta p{max-width:540px;color:#d2d9d0;line-height:1.8;margin-bottom:28px}
+@media(max-width:760px){.fullmoon-hero{min-height:620px;height:78vh}.fullmoon-hero-content>p{font-size:15px}.fullmoon-intro,.fullmoon-practice{grid-template-columns:1fr;gap:24px}.fullmoon-landscape-grid{grid-template-columns:1fr}.fullmoon-landscape-grid img{height:230px}.fullmoon-practice-image img{height:320px}.fullmoon-hero-caption{left:24px;right:auto;font-size:8px}.fullmoon-cta{padding:72px 0}}
