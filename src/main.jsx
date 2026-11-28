@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowRight, ArrowUpRight, Menu, X, MapPin, CalendarDays, Clock3, Users, Check, ChevronDown, Instagram, MessageCircle, Compass } from "lucide-react";
 import "./styles.css";
+import Admin from "./Admin";
 
 const trips = [
   {
@@ -58,7 +59,7 @@ function App() {
   const [lang,setLang] = useState(() => new URLSearchParams(window.location.search).get("lang")==="en" ? "en" : "id");
   const switchLanguage = () => { const next=lang==="id"?"en":"id"; setLang(next); const url=new URL(window.location.href); if(next==="en") url.searchParams.set("lang","en"); else url.searchParams.delete("lang"); window.history.pushState({}, "", url); document.documentElement.lang=next; document.title=next==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; };
   useEffect(() => { document.documentElement.lang=lang; document.title=lang==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; const meta=document.querySelector('meta[name="description"]'); if(meta) meta.setAttribute("content",lang==="en"?"Join Full Moon Escape by BABAGI Mindful Trip. Monthly mindful journeys through nature, local places, and meaningful connections.":"Ikuti Full Moon Escape bersama BABAGI Mindful Trip. Perjalanan mindful setiap bulan untuk terhubung dengan alam, tempat, dan diri sendiri."); },[lang]);
-  const [page, setPage] = useState("home");
+  const [page, setPage] = useState(() => new URLSearchParams(window.location.search).get("admin") === "1" ? "admin" : "home");
   const [journalArticle, setJournalArticle] = useState(null);
   const [selected, setSelected] = useState(trips[0]);
   const [filter, setFilter] = useState("semua");
@@ -82,7 +83,7 @@ function App() {
     wa(lang==="en" ? `Hello BABAGI, my name is ${bookingName}. WhatsApp: ${bookingPhone}. I would like to enquire/book ${bookingTrip}, date ${bookingDate}, for ${bookingCount} travellers. Please share the next steps.` : `Halo BABAGI, saya ${bookingName}. Nomor WhatsApp: ${bookingPhone}. Saya ingin bertanya/booking ${bookingTrip}, tanggal ${bookingDate}, untuk ${bookingCount} peserta. Mohon informasi selanjutnya.`);
   };
 
-  return <LanguageContext.Provider value={{lang,setLang}}><div lang={lang}>
+  if (page === "admin") return <Admin />;\n\n  return <LanguageContext.Provider value={{lang,setLang}}><div lang={lang}>
     <header className={`site-header ${page === "home" ? "on-hero" : "on-light"}`}>
       <div className="container nav">
         <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
@@ -164,6 +165,6 @@ function JournalArticle({article,go}) {
   return <><HeaderSpace/><main className="container journal-article section-pad"><button className="back-link" onClick={()=>go("journal")}>← Kembali ke Journal</button><div className="eyebrow">{article.category}</div><h1 className="page-title">{article.title}</h1><p className="page-lead">{article.excerpt}</p><img className="article-cover" src={article.image} alt={article.title}/><div className="article-body"><p>{article.body}</p><p>BABAGI percaya perjalanan yang baik memberi ruang untuk mengenal tempat, menghargai lingkungan, dan terhubung dengan pengalaman secara lebih utuh.</p></div><button className="text-link" onClick={()=>go("trips")}>Temukan perjalanan BABAGI <ArrowRight size={14}/></button></main></>;
 }
 
-function Footer({go}) { const {lang}=useLanguage(); return <footer><div className="container"><div className="footer-top"><div><button className="footer-brand" onClick={()=>go("home")}><img src="/logo-babagi-white.svg" alt="BABAGI Mindful Trip"/></button><p>{lang==="en"?"More than moving from one place to another. Explore mindfully, connect meaningfully.":"Perjalanan yang lebih dari sekadar berpindah tempat. Explore mindfully, connect meaningfully."}</p></div><div className="footer-nav"><button onClick={()=>go("home")}>{tx(lang,"Beranda")}</button><button onClick={()=>go("trips")}>Open Trip</button><button onClick={()=>go("booking")}>{tx(lang,"Kontak & Booking")}</button></div></div><div className="footer-bottom"><span>© 2026 BABAGI Mindful Trip</span><span>{lang==="en"?"Made for meaningful journeys.":"Dirancang untuk perjalanan yang bermakna."}</span></div></div></footer>; }
+function Footer({go}) { const {lang}=useLanguage(); return <footer><div className="container"><div className="footer-top"><div><button className="footer-brand" onClick={()=>go("home")}><img src="/logo-babagi-white.svg" alt="BABAGI Mindful Trip"/></button><p>{lang==="en"?"More than moving from one place to another. Explore mindfully, connect meaningfully.":"Perjalanan yang lebih dari sekadar berpindah tempat. Explore mindfully, connect meaningfully."}</p></div><div className="footer-nav"><button onClick={()=>go("home")}>{tx(lang,"Beranda")}</button><button onClick={()=>go("trips")}>Open Trip</button><button onClick={()=>go("booking")}>{tx(lang,"Kontak & Booking")}</button></div></div><div className="footer-bottom"><span>© 2026 BABAGI Mindful Trip</span><span>{lang==="en"?"Made for meaningful journeys.":"Dirancang untuk perjalanan yang bermakna."} <button className="footer-admin-link" onClick={()=>window.location.href="/?admin=1"}>Admin</button></span></div></div></footer>; }
 
 createRoot(document.getElementById("root")).render(<App/>);
