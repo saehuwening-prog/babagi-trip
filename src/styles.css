@@ -536,3 +536,27 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .intro-text, .experience > div > p, .page-lead { font-size: 15px; }
   .button { min-height: 54px; }
 }
+
+
+/* Public booking intake */
+.booking-schedule-summary {
+  display: grid;
+  gap: 9px;
+  padding: 20px 22px;
+  border: 1px solid var(--line, #d9ddd4);
+  background: #f0f2e9;
+  color: #26372d;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.booking-schedule-summary strong { font-size: 19px; }
+.booking-success {
+  align-items: flex-start;
+  border: 1px solid #b9d2bd;
+  background: #edf5ed;
+  color: #203d2b;
+  margin: 24px 0;
+  padding: 22px 24px;
+}
+.booking-success p { margin: 8px 0 0; line-height: 1.8; }
+.booking-form button:disabled { opacity: .55; cursor: not-allowed; }
