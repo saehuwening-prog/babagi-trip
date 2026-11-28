@@ -50,12 +50,12 @@
 
 /* BABAGI photo-led visual system and official brand mark */
 .wordmark { display:flex; align-items:center; gap:10px; letter-spacing:0; }
-.wordmark img { width:39px; height:42px; object-fit:contain; }
+.wordmark img { width:82px; height:64px; object-fit:contain; }
 .wordmark span { display:block; font-family:"DM Sans",sans-serif; font-size:20px; letter-spacing:4px; font-weight:800; margin:0; }
 .site-header.on-light .wordmark { color:#26332d; }
 .site-header.on-light .wordmark img { filter:none; }
 .footer-brand { display:flex; align-items:center; padding:0; }
-.footer-brand img { width:154px; height:auto; object-fit:contain; }
+.footer-brand img { width:170px; height:auto; object-fit:contain; }
 .hero { min-height:780px; background-position:center 48%; }
 .hero:after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(7,17,18,.72) 0%,rgba(7,17,18,.25) 58%,rgba(7,17,18,.08) 100%),linear-gradient(0deg,rgba(7,17,18,.22),transparent 42%); }
 .hero-content { position:relative; z-index:1; }
@@ -83,7 +83,7 @@
   .detail-gallery img { height:150px; }
 }
 @media(max-width:560px) {
-  .wordmark img { width:34px; height:36px; }
+  .wordmark img { width:76px; height:59px; }
   .wordmark span { font-size:17px; letter-spacing:3px; }
   .hero { min-height:640px; }
   .photo-mosaic { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto 250px 150px; gap:10px; }
