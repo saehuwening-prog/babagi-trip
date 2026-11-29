@@ -199,3 +199,37 @@ grant select, insert, update, delete on public.programs, public.destinations,
   public.trip_schedules, public.trip_schedule_destinations, public.articles,
   public.bookings, public.participants, public.payments, public.site_content,
   public.site_settings to authenticated;
+
+-- Storage: grant uploads only to the role-owned folders.
+-- Existing public-read behavior for the bucket is intentionally unchanged.
+drop policy if exists "Operator uploads trip media" on storage.objects;
+create policy "Operator uploads trip media" on storage.objects
+for insert to authenticated
+with check (
+  bucket_id = 'babagi-media'
+  and (storage.foldername(name))[1] = 'trip-covers'
+  and public.current_user_role() = 'operator_trip'
+);
+
+drop policy if exists "Operator updates trip media" on storage.objects;
+create policy "Operator updates trip media" on storage.objects
+for update to authenticated
+using (
+  bucket_id = 'babagi-media'
+  and (storage.foldername(name))[1] = 'trip-covers'
+  and public.current_user_role() = 'operator_trip'
+)
+with check (
+  bucket_id = 'babagi-media'
+  and (storage.foldername(name))[1] = 'trip-covers'
+  and public.current_user_role() = 'operator_trip'
+);
+
+drop policy if exists "Operator deletes trip media" on storage.objects;
+create policy "Operator deletes trip media" on storage.objects
+for delete to authenticated
+using (
+  bucket_id = 'babagi-media'
+  and (storage.foldername(name))[1] = 'trip-covers'
+  and public.current_user_role() = 'operator_trip'
+);
