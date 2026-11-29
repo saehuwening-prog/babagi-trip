@@ -123,12 +123,12 @@ with check (public.current_user_is_admin());
 create policy "Operator updates booking workflow" on public.bookings
 for update to authenticated
 using (public.current_user_role() = 'operator_trip')
-with check (public.current_user_role() = 'operator_trip'::public.app_role);
+with check (public.current_user_role() = 'operator_trip');
 
 create or replace function public.guard_operator_booking_update()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if public.current_user_role() = 'operator_trip'::public.app_role then
+  if public.current_user_role() = 'operator_trip' then
     if (to_jsonb(new) - array['booking_status','internal_notes','updated_at'])
        is distinct from
        (to_jsonb(old) - array['booking_status','internal_notes','updated_at']) then
