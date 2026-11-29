@@ -550,3 +550,146 @@
 .trip-team-panel>.trip-ops-tabs button{flex:0 0 auto!important;white-space:nowrap}
 .trip-team-panel>.trip-ops-section{display:block!important;width:100%;grid-column:1/-1}
 @media(max-width:700px){.admin-topbar-title{align-items:flex-start;flex-direction:column;gap:8px}.admin-topbar{align-items:flex-start}}
+
+
+/* BABAGI CMS — typography, controls and spacing refinement
+   Preserve the existing BABAGI forest/ivory/olive color palette. */
+.admin-shell,
+.admin-shell button,
+.admin-shell input,
+.admin-shell select,
+.admin-shell textarea{
+  font-family:"DM Sans",Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:normal;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.admin-shell{font-size:13px;line-height:1.5}
+.admin-shell *{box-sizing:border-box}
+.admin-topbar h1{font-size:24px;line-height:1.25;font-weight:650;letter-spacing:-.55px}
+.admin-content-head h2{font-size:20px;line-height:1.35;font-weight:650;letter-spacing:-.35px}
+.admin-editor-head h3,.admin-role-manager h3{font-size:17px;line-height:1.4;font-weight:650;letter-spacing:-.2px}
+.admin-welcome h2{font-size:27px;line-height:1.25;font-weight:650;letter-spacing:-.65px}
+.admin-welcome p,.admin-hint,.admin-content-head p{font-size:12px;line-height:1.65}
+.admin-kicker,.admin-side-label,.admin-topbar>div:first-child>span{font-size:9px;letter-spacing:1.25px}
+.admin-sidebar .admin-mark{font-size:19px;letter-spacing:3px}
+.admin-sidebar>button{font-size:12px;font-weight:550;min-height:42px;padding:10px 12px;gap:10px}
+.admin-side-bottom{font-size:11px}
+.admin-side-bottom small{font-size:9px}
+.admin-top-actions a{font-size:11px;font-weight:600}
+.admin-top-actions button{min-height:36px;padding:8px 12px;font-size:11px;font-weight:600}
+.admin-back-button{min-height:36px;padding:8px 11px;font-size:11px;font-weight:600}
+.admin-stat-grid>div{min-height:96px;padding:16px 17px}
+.admin-stat-grid span{font-size:9px;letter-spacing:.55px}
+.admin-stat-grid strong{font-size:21px;line-height:1.25;font-weight:650}
+.admin-dashboard-stats>div{min-height:108px}
+.admin-dashboard-stats>div>span{font-size:11px}
+.admin-dashboard-stats strong{font-size:26px}
+.admin-quick-grid button{min-height:58px;padding:14px;font-size:11px;font-weight:600}
+.admin-primary,.admin-primary.compact{
+  min-height:38px;
+  padding:9px 14px;
+  border-radius:8px;
+  font-size:11px;
+  line-height:1.3;
+  font-weight:650;
+  letter-spacing:0;
+  text-transform:none;
+  box-shadow:none;
+}
+.admin-primary:hover:not(:disabled){transform:translateY(-1px)}
+.admin-action,.admin-table select{
+  min-height:32px;
+  padding:6px 10px;
+  border-radius:7px;
+  font-size:10px;
+  line-height:1.3;
+  font-weight:600;
+}
+.admin-table{font-size:11px}
+.admin-table th{padding:12px 14px;font-size:9px;letter-spacing:.65px}
+.admin-table td{padding:12px 14px;font-size:11px;line-height:1.5}
+.admin-table td small{font-size:9px}
+.admin-status{font-size:9px;padding:4px 8px}
+.admin-editor,.admin-role-manager{padding:21px;border-radius:12px}
+.admin-editor label,.admin-role-create label,.admin-role-permissions>label{
+  font-size:10px;
+  line-height:1.45;
+  font-weight:650;
+  letter-spacing:.1px;
+}
+.admin-editor input,.admin-editor select,.admin-editor textarea,
+.admin-role-create input,.admin-role-create select,.admin-role-permissions select{
+  min-height:38px;
+  padding:9px 11px;
+  border-radius:7px;
+  font-size:12px;
+  line-height:1.45;
+}
+.admin-editor textarea{min-height:96px;line-height:1.6}
+.admin-login h1{font-size:30px;letter-spacing:-.7px}
+.admin-login p{font-size:12px}
+.admin-login label{font-size:10px}
+.admin-login input{min-height:42px;font-size:13px}
+.admin-login .admin-primary{min-height:42px}
+.admin-role-manager>p{font-size:11px}
+.admin-permission-grid strong{font-size:10px}
+.admin-permission-grid small{font-size:9px}
+.admin-section-caption h3,.admin-panel-head h3{font-size:16px;font-weight:650}
+.admin-section-caption span,.admin-panel-head span{font-size:9px;letter-spacing:1.15px}
+.admin-dashboard-stats>div>span{font-size:10px}
+.admin-dashboard-stats strong{font-size:25px}
+.admin-dashboard-stats small{font-size:10px}
+.admin-panel{padding:17px;border-radius:12px}
+.admin-recent-main strong{font-size:11px}
+.admin-recent-main small,.admin-recent-meta small{font-size:9px}
+.admin-recent-meta b{font-size:10px}
+.admin-booking-kpis>div,.admin-team-summary>div{padding:13px 14px}
+.admin-booking-kpis span,.admin-team-summary span{font-size:9px}
+.admin-booking-kpis strong,.admin-team-summary strong{font-size:19px}
+.admin-booking-toolbar input,.admin-booking-toolbar select,.admin-team-toolbar select{font-size:11px;min-height:36px}
+.admin-team-toolbar strong{font-size:12px}
+.admin-team-toolbar small{font-size:10px}
+.trip-ops-tabs{gap:4px;padding:11px 0}
+.trip-ops-tabs button{padding:8px 10px;border-radius:7px;font-size:10px;font-weight:600}
+.trip-ops-section{padding:16px 0}
+.trip-ops-section h4{font-size:14px;font-weight:650}
+.trip-ops-section>p{font-size:11px}
+.trip-ops-status-card{padding:15px;border-radius:10px}
+.trip-ops-status-card span,.trip-ops-metrics span{font-size:9px;letter-spacing:.55px}
+.trip-ops-status-card strong{font-size:18px;font-weight:650}
+.trip-ops-status-card select{min-height:36px;font-size:11px}
+.trip-ops-metrics{gap:8px;margin:11px 0}
+.trip-ops-metrics>div{padding:12px;border-radius:8px}
+.trip-ops-metrics strong{font-size:17px;font-weight:650}
+.trip-ops-progress{padding:13px;border-radius:8px}
+.trip-ops-progress strong{font-size:11px}
+.trip-check-item{padding:12px 10px;gap:10px}
+.trip-check-item strong{font-size:11px;font-weight:600}
+.trip-check-item small,.trip-check-item em{font-size:9px}
+.trip-note-form textarea,.trip-report-form textarea,.trip-report-form input{font-size:12px;padding:10px 11px;border-radius:7px}
+.trip-report-form label{font-size:10px}
+.trip-note-entry small{font-size:9px}
+.trip-note-entry p{font-size:11px;line-height:1.6}
+.trip-team-heading p,.trip-team-empty p{font-size:11px;line-height:1.55}
+.trip-team-empty strong{font-size:12px}
+.trip-assignment-form select{min-height:38px;font-size:12px}
+.trip-assignment-row{padding:10px 12px}
+.trip-assignment-row strong{font-size:11px}
+.trip-assignment-row small{font-size:9px}
+.admin-alert,.admin-notice{font-size:11px;padding:10px 13px}
+.admin-empty,.admin-empty-state{font-size:11px}
+.admin-upload-button{min-height:38px;padding:9px 13px;border-radius:7px;font-size:11px!important}
+.admin-topbar-title{gap:13px}
+@media(max-width:800px){
+  .admin-topbar h1{font-size:22px}
+  .admin-welcome h2{font-size:24px}
+  .admin-content-head h2{font-size:19px}
+}
+@media(max-width:560px){
+  .admin-sidebar>button{font-size:11px;min-height:40px;padding:9px 10px}
+  .admin-topbar h1{font-size:21px}
+  .admin-welcome h2{font-size:22px}
+  .admin-editor,.admin-role-manager{padding:15px}
+  .admin-top-actions button,.admin-back-button{min-height:36px}
+}
