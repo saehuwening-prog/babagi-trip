@@ -72,6 +72,16 @@ export default function Admin({ onExit }) {
   const [assignableMembers, setAssignableMembers] = useState([]);
   const [assignmentMemberId, setAssignmentMemberId] = useState("");
   const [assignmentBusy, setAssignmentBusy] = useState(false);
+  const [tripOpsTab,setTripOpsTab]=useState("overview");
+  const [tripOpsStatus,setTripOpsStatus]=useState("persiapan");
+  const [tripChecklist,setTripChecklist]=useState([]);
+  const [tripManifest,setTripManifest]=useState([]);
+  const [tripBookings,setTripBookings]=useState([]);
+  const [tripPayments,setTripPayments]=useState([]);
+  const [tripNotes,setTripNotes]=useState([]);
+  const [tripNoteText,setTripNoteText]=useState("");
+  const [tripReportForm,setTripReportForm]=useState({actual_participant_count:0,summary:"",highlights:"",issues:"",recommendations:"",vendor_evaluation:""});
+  const [tripOpsBusy,setTripOpsBusy]=useState(false);
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -176,7 +186,7 @@ export default function Admin({ onExit }) {
 
 
   async function openTripTeam(trip) {
-    setSelectedTrip(trip); setAssignmentBusy(true); setError(""); setNotice("");
+    setSelectedTrip(trip); setTripOpsTab("overview"); setAssignmentBusy(true); setError(""); setNotice("");
     try {
       const [assignmentRes, membersRes] = await Promise.all([
         supabase.from("cms_trip_assignments").select("id,profile_id,assignment_role,assigned_at,notes").eq("trip_schedule_id", trip.id).order("assigned_at", { ascending: true }),
@@ -188,10 +198,52 @@ export default function Admin({ onExit }) {
       setAssignableMembers(membersRes.data || []);
       const assigned = new Set((assignmentRes.data || []).map(x=>x.profile_id));
       setAssignmentMemberId((membersRes.data || []).find(x=>!assigned.has(x.profile_id))?.profile_id || "");
+      await loadTripWorkspace(trip);
     } catch (err) { setError(err.message || "Tim trip gagal dimuat. Pastikan migration 0014 sudah dijalankan."); }
     finally { setAssignmentBusy(false); }
   }
 
+  async function loadTripWorkspace(trip) {
+    setTripOpsBusy(true); setError("");
+    try {
+      const results = await Promise.all([
+        supabase.from("trip_operations").select("*").eq("trip_schedule_id",trip.id).maybeSingle(),
+        supabase.from("trip_checklist_items").select("*").eq("trip_schedule_id",trip.id).order("sort_order"),
+        supabase.from("bookings").select("*").eq("trip_schedule_id",trip.id).order("created_at"),
+        supabase.from("trip_leader_notes").select("*").eq("trip_schedule_id",trip.id).order("created_at",{ascending:false})
+      ]);
+      results.forEach(x=>{if(x.error)throw x.error;});
+      setTripOpsStatus(results[0].data?.operational_status || "persiapan");
+      setTripChecklist(results[1].data || []); setTripBookings(results[2].data || []); setTripNotes(results[3].data || []);
+      const ids=(results[2].data||[]).map(x=>x.id);
+      if(ids.length){
+        const [pays,people]=await Promise.all([supabase.from("payments").select("*").in("booking_id",ids),supabase.from("participants").select("*").in("booking_id",ids)]);
+        if(pays.error)throw pays.error;if(people.error)throw people.error;
+        setTripPayments(pays.data||[]);setTripManifest(people.data||[]);
+      } else {setTripPayments([]);setTripManifest([]);}
+      const report=await supabase.from("trip_post_reports").select("*").eq("trip_schedule_id",trip.id).maybeSingle();
+      if(report.error)throw report.error;
+      if(report.data)setTripReportForm({actual_participant_count:report.data.actual_participant_count||0,summary:report.data.summary||"",highlights:report.data.highlights||"",issues:report.data.issues||"",recommendations:report.data.recommendations||"",vendor_evaluation:report.data.vendor_evaluation||""});
+    } catch(err){setError(err.message||"Gagal memuat Trip Operations. Jalankan migration 0015.");} finally{setTripOpsBusy(false);}
+  }
+  async function saveTripOpsStatus(value){
+    const {error:e}=await supabase.from("trip_operations").upsert({trip_schedule_id:selectedTrip.id,operational_status:value,updated_by:session.user.id,updated_at:new Date().toISOString()});
+    if(e)setError(e.message);else{setTripOpsStatus(value);setNotice("Status operasional diperbarui.");}
+  }
+  async function saveTripChecklist(item,checked){
+    const {error:e}=await supabase.from("trip_checklist_items").update({is_completed:checked,completed_by:checked?session.user.id:null,completed_at:checked?new Date().toISOString():null}).eq("id",item.id);
+    if(e)setError(e.message);else setTripChecklist(old=>old.map(x=>x.id===item.id?{...x,is_completed:checked}:x));
+  }
+  async function saveTripNote(event){
+    event.preventDefault();if(!tripNoteText.trim())return;
+    const {error:e}=await supabase.from("trip_leader_notes").insert({trip_schedule_id:selectedTrip.id,author_id:session.user.id,note_type:"operasional",note_text:tripNoteText.trim()});
+    if(e)setError(e.message);else{setTripNoteText("");await loadTripWorkspace(selectedTrip);setNotice("Catatan tersimpan.");}
+  }
+  async function saveTripReport(event){
+    event.preventDefault();
+    const {error:e}=await supabase.from("trip_post_reports").upsert({trip_schedule_id:selectedTrip.id,author_id:session.user.id,...tripReportForm,actual_participant_count:Number(tripReportForm.actual_participant_count||0),updated_at:new Date().toISOString()},{onConflict:"trip_schedule_id"});
+    if(e)setError(e.message);else setNotice("Laporan pasca-trip tersimpan.");
+  }
   async function addTripAssignment(event) {
     event.preventDefault();
     const member=assignableMembers.find(x=>x.profile_id===assignmentMemberId);
