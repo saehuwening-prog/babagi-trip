@@ -490,3 +490,41 @@
 .trip-assignment-row small{color:#879389;font-size:10px}
 .trip-assignment-row .admin-action{margin-left:auto}
 @media(max-width:650px){.trip-assignment-form{align-items:stretch;flex-direction:column}.trip-assignment-form label{max-width:none}.trip-assignment-row{align-items:flex-start;flex-wrap:wrap}.trip-assignment-row .admin-action{margin-left:0}}
+
+/* BABAGI Trip Operations workspace */
+.trip-ops-tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0;border-bottom:1px solid #e9eee8}
+.trip-ops-tabs button{flex:0 0 auto;padding:9px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#718075;font:600 11px "DM Sans",Inter,sans-serif;cursor:pointer}
+.trip-ops-tabs button.active{border-color:#dce8d9;background:#eef5eb;color:#2e4a36}
+.trip-ops-section{padding:20px 0}
+.trip-ops-section h4{margin:0 0 14px;color:#2c4433;font-size:16px}
+.trip-ops-section>p{color:#7f8c82;font-size:12px}
+.trip-ops-status-card{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px;border:1px solid #dfe9dc;border-radius:11px;background:#f5f8f2}
+.trip-ops-status-card div{display:grid;gap:6px}
+.trip-ops-status-card span,.trip-ops-metrics span{color:#829087;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+.trip-ops-status-card strong{color:#294432;font-size:20px}
+.trip-ops-status-card select{min-height:40px;padding:8px 11px;border:1px solid #d9e4d7;border-radius:8px;background:#fff;color:#304638;font:600 12px "DM Sans",Inter,sans-serif}
+.trip-ops-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.trip-ops-metrics>div{min-width:0;padding:14px;border:1px solid #e6ece5;border-radius:9px;background:#fff}
+.trip-ops-metrics strong{display:block;margin-top:8px;color:#2d4434;font-size:18px;overflow-wrap:anywhere}
+.trip-ops-progress{display:grid;gap:9px;padding:15px;border:1px solid #e6ece5;border-radius:9px;background:#fff}
+.trip-ops-progress strong{font-size:12px;color:#3c5542}
+.trip-ops-progress .trip-quota-track{height:8px}
+.trip-check-item{display:flex!important;align-items:center;gap:12px;margin:0!important;padding:14px 12px;border-bottom:1px solid #edf1ec;color:#354a3a!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer}
+.trip-check-item input{width:17px;height:17px;accent-color:#426448}
+.trip-check-item span{display:grid;gap:4px;flex:1}
+.trip-check-item strong{font-size:12px}
+.trip-check-item small{font-size:10px;color:#89958b}
+.trip-check-item em{font-size:10px;font-style:normal;color:#829087}
+.trip-note-form{display:grid;gap:10px;margin-bottom:18px}
+.trip-note-form textarea,.trip-report-form textarea,.trip-report-form input{width:100%;min-height:84px;padding:11px 12px;border:1px solid #dfe7df;border-radius:8px;background:#fff;color:#26382d;font:13px "DM Sans",Inter,sans-serif}
+.trip-report-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trip-report-form label{display:grid;gap:7px;color:#657469;font-size:11px;font-weight:700}
+.trip-report-form label:nth-child(n+2){grid-column:span 1}
+.trip-report-form textarea{min-height:105px}
+.trip-report-form input{min-height:40px}
+.trip-report-form button{justify-self:start}
+.trip-note-entry{padding:13px 0;border-bottom:1px solid #edf1ec}
+.trip-note-entry small{color:#859187;font-size:10px}
+.trip-note-entry p{margin:7px 0 0;color:#394b3e;font-size:12px;line-height:1.65;white-space:pre-wrap}
+.trip-team-panel{scroll-margin-top:20px}
+@media(max-width:700px){.trip-ops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trip-report-form{grid-template-columns:1fr}.trip-report-form label{grid-column:auto}.trip-ops-status-card{align-items:flex-start;flex-direction:column}}
