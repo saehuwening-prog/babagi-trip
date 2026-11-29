@@ -40,6 +40,8 @@ export default function Admin({ onExit }) {
   const [profile, setProfile] = useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [authMode, setAuthMode] = useState("signin");
   const [section, setSection] = useState("overview");
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -74,11 +76,13 @@ export default function Admin({ onExit }) {
     async function loadProfile() {
       if (!session?.user) { setProfile(null); return; }
       const { data, error: profileError } = await supabase
-        .from("profiles").select("id,full_name,role").eq("id", session.user.id).maybeSingle();
+        .from("profiles").select("id,full_name,role,account_status,primary_role_id").eq("id", session.user.id).maybeSingle();
       if (!active) return;
       if (profileError) setError(profileError.message);
       setProfile(data || null);
-      if (data && !["admin", "editor"].includes(data.role)) setError("Akun ini belum memiliki akses CMS.");
+      if (data && data.account_status === "pending") setError("PENDING_APPROVAL");
+      else if (data && ["rejected", "suspended"].includes(data.account_status)) setError(data.account_status === "rejected" ? "Pendaftaran akun belum disetujui." : "Akun CMS ini sedang dinonaktifkan.");
+      else if (data && !["admin", "editor", "operator_trip"].includes(data.role)) setError("Akun ini belum memiliki akses CMS.");
     }
     loadProfile();
     return () => { active = false; };
@@ -122,6 +126,14 @@ export default function Admin({ onExit }) {
     event.preventDefault(); setBusy(true); setError("");
     const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (authError) setError(authError.message);
+    setBusy(false);
+  }
+
+  async function signUp(event) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() } } });
+    if (authError) setError(authError.message);
+    else { setNotice(data.session ? "Pendaftaran diterima. Akun menunggu persetujuan Admin Office sebelum dapat digunakan." : "Pendaftaran diterima. Periksa email untuk konfirmasi, lalu tunggu persetujuan Admin Office."); setAuthMode("signin"); setPassword(""); }
     setBusy(false);
   }
 
@@ -230,7 +242,7 @@ export default function Admin({ onExit }) {
     setBusy(false);
   }
 
-  const authorized = profile && ["admin", "editor", "operator_trip"].includes(profile.role);
+  const authorized = profile && profile.account_status === "active" && ["admin", "editor", "operator_trip"].includes(profile.role);
   const roleLabel = ({ admin: "Admin", editor: "Editor Konten", operator_trip: "Operator Trip" })[profile?.role] || profile?.role;
   const canAccessSection = (target) => profile?.role === "admin"
     || (profile?.role === "editor" && ["website", "programs", "articles"].includes(target))
@@ -241,16 +253,18 @@ export default function Admin({ onExit }) {
 
   if (!isSupabaseConfigured) return <main className="admin-shell"><div className="admin-login"><h1>CMS BABAGI</h1><p>Konfigurasi Supabase belum tersedia.</p></div></main>;
   if (loading || (session && !profile && !error)) return <main className="admin-shell"><div className="admin-login">Memeriksa sesi admin…</div></main>;
-  if (!session) return <main className="admin-shell"><form className="admin-login" onSubmit={signIn}>
+  if (!session) return <main className="admin-shell"><form className="admin-login" onSubmit={authMode === "signup" ? signUp : signIn}>
     <a className="admin-back" href="/">← Kembali ke website</a><div className="admin-mark">BABAGI <span>CMS</span></div>
-    <div className="admin-kicker">CONTENT MANAGEMENT SYSTEM</div><h1>Selamat datang.</h1><p>Masuk untuk mengelola program, jadwal perjalanan, dan BABAGI Journal.</p>
-    {error && <div className="admin-alert">{error}</div>}
+    <div className="admin-kicker">CONTENT MANAGEMENT SYSTEM</div><h1>{authMode === "signup" ? "Daftar akun." : "Selamat datang."}</h1><p>{authMode === "signup" ? "Buat akun CMS BABAGI. Akun baru hanya dapat digunakan setelah disetujui Admin Office." : "Masuk untuk mengelola program, jadwal perjalanan, dan BABAGI Journal."}</p>
+    {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
+    {authMode === "signup" && <label>Nama lengkap<input type="text" autoComplete="name" required value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Nama lengkap"/></label>}
     <label>Email<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@babagi.id"/></label>
     <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password akun admin"/></label>
-    <button className="admin-primary" disabled={busy}><LogIn size={16}/>{busy?"Memproses…":"Masuk CMS"}</button>
-    <small>Akses hanya untuk akun yang terdaftar pada tabel profiles dengan role Admin, Editor Konten, atau Operator Trip.</small>
+    <button className="admin-primary" disabled={busy}><LogIn size={16}/>{busy?"Memproses…":authMode === "signup" ? "Daftar akun" : "Masuk CMS"}</button>
+    <button type="button" className="admin-auth-switch" onClick={()=>{setAuthMode(authMode === "signup" ? "signin" : "signup");setError("");setNotice("");}}>{authMode === "signup" ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar di sini"}</button>
+    <small>Pendaftaran terbuka, tetapi seluruh akun baru menunggu persetujuan Admin Office sebelum memperoleh akses CMS.</small>
   </form></main>;
-  if (!authorized) return <main className="admin-shell"><div className="admin-login"><div className="admin-mark">BABAGI <span>CMS</span></div><h1>Akses belum tersedia.</h1><p>{error || "Akun ini belum memiliki profil CMS dengan role admin/editor."}</p><button className="admin-primary" onClick={signOut}>Keluar dan gunakan akun lain</button></div></main>;
+  if (!authorized) return <main className="admin-shell"><div className="admin-login"><div className="admin-mark">BABAGI <span>CMS</span></div><h1>{profile?.account_status === "pending" ? "Menunggu persetujuan." : "Akses belum tersedia."}</h1><p>{profile?.account_status === "pending" ? "Pendaftaran akun sudah tercatat. Admin Office akan meninjau dan menetapkan akses sebelum akun ini dapat masuk ke CMS." : error || "Akun ini belum memiliki akses CMS."}</p><button className="admin-primary" onClick={signOut}>Keluar</button></div></main>;
 
   return <main className="admin-shell">
     <aside className="admin-sidebar"><a className="admin-mark" href="/">BABAGI <span>CMS</span></a><div className="admin-side-label">WORKSPACE</div>
