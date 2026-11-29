@@ -1,3 +1,42 @@
+-- Refresh the operational team directory so the CMS can list active trip roles.
+create or replace function public.list_trip_assignable_members()
+returns table (
+  profile_id uuid,
+  full_name text,
+  role_key text,
+  role_name text
+)
+language plpgsql
+stable
+security definer
+set search_path=public
+as $$
+begin
+  if not (
+    public.current_user_is_owner()
+    or public.current_user_has_permission('trips.manage')
+  ) then
+    raise exception 'Anda tidak memiliki izin mengelola penugasan trip.';
+  end if;
+
+  return query
+  select
+    p.id,
+    coalesce(nullif(trim(p.full_name), ''), 'Nama belum diisi')::text,
+    r.role_key::text,
+    r.role_name::text
+  from public.profiles p
+  join public.cms_roles r on r.id=p.primary_role_id
+  where p.account_status='active'
+    and r.role_key in ('trip_leader','travel_companion','operator_trip','trip_manager')
+    and r.is_active=true
+  order by r.hierarchy_level desc, p.full_name asc;
+end;
+$$;
+
+revoke all on function public.list_trip_assignable_members() from public;
+grant execute on function public.list_trip_assignable_members() to authenticated;
+
 -- BABAGI CMS: allow authorized admins to change roles for active accounts.
 -- Run after 0016_trip_assignable_members_compatibility.sql.
 
