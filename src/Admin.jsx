@@ -32,7 +32,7 @@ const resources = {
   rent: { table: "rent_vehicles", title: "JALUR BABAGI", columns: ["region", "vehicle_name", "capacity", "price_per_day", "min_days", "is_active"], label: "vehicle_name" },
   website: { table: "site_content", title: "Konten Website", columns: ["page", "label", "content_key", "status"], label: "label" },
   bookings: { table: "bookings", title: "Booking & Peserta", columns: ["booking_code", "booker_name", "participant_count", "booking_status", "payment_status"], label: "booking_code" },
-  team: { table: "profiles", title: "Pengguna & Role", columns: ["full_name", "role"], label: "full_name" },
+  team: { table: "profiles", title: "Pengguna & Role", columns: ["full_name", "role", "account_status"], label: "full_name" },
 };
 
 export default function Admin({ onExit }) {
@@ -42,6 +42,7 @@ export default function Admin({ onExit }) {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [authMode, setAuthMode] = useState("signin");
+  const [roleChoices, setRoleChoices] = useState({});
   const [section, setSection] = useState("overview");
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -89,7 +90,7 @@ export default function Admin({ onExit }) {
   }, [session]);
 
   async function loadRows(target = section) {
-    if (!session || !profile || !["admin", "editor"].includes(profile.role)) return;
+    if (!session || !profile || (target === "team" ? profile.role !== "admin" : !["admin", "editor", "operator_trip"].includes(profile.role))) return;
     setBusy(true); setError("");
     try {
       const { data: programData, error: programError } = await supabase.from("programs").select("id,name,slug,status").order("created_at", { ascending: false });
@@ -134,6 +135,26 @@ export default function Admin({ onExit }) {
     const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() } } });
     if (authError) setError(authError.message);
     else { setNotice(data.session ? "Pendaftaran diterima. Akun menunggu persetujuan Admin Office sebelum dapat digunakan." : "Pendaftaran diterima. Periksa email untuk konfirmasi, lalu tunggu persetujuan Admin Office."); setAuthMode("signin"); setPassword(""); }
+    setBusy(false);
+  }
+
+  async function reviewRegistration(row, decision) {
+    const roleKey = roleChoices[row.id] || "editor";
+    const label = decision === "approve" ? `setujui ${row.full_name} sebagai ${roleKey}` : `tolak pendaftaran ${row.full_name}`;
+    if (!window.confirm(`Yakin ingin ${label}?`)) return;
+    setBusy(true); setError(""); setNotice("");
+    const { error: rpcError } = await supabase.rpc("review_cms_registration", { p_user_id: row.id, p_decision: decision, p_role_key: roleKey, p_notes: null });
+    if (rpcError) setError(rpcError.message);
+    else { setNotice(decision === "approve" ? "Akun berhasil disetujui dan role ditetapkan." : "Pendaftaran ditolak."); await loadRows("team"); }
+    setBusy(false);
+  }
+
+  async function changeAccountStatus(row, status) {
+    if (!window.confirm(`${status === "suspended" ? "Nonaktifkan" : "Aktifkan kembali"} akun ${row.full_name}?`)) return;
+    setBusy(true); setError(""); setNotice("");
+    const { error: rpcError } = await supabase.rpc("set_cms_account_status", { p_user_id: row.id, p_status: status, p_notes: null });
+    if (rpcError) setError(rpcError.message);
+    else { setNotice("Status akun berhasil diperbarui."); await loadRows("team"); }
     setBusy(false);
   }
 
@@ -296,7 +317,7 @@ export default function Admin({ onExit }) {
         </section>}
       </div> : <div className="admin-content">
         <div className="admin-content-head"><div><h2>{resources[section].title}</h2><p>{rows.length} data tersimpan</p></div>{section!=="team" && canEditSection(section) && <button className="admin-primary compact" onClick={()=>startCreate(section)}><Plus size={16}/>Tambah {resources[section].title}</button>}</div>
-        {section==="team" && <div className="admin-hint">Pengelolaan role hanya untuk Admin. Akun pengguna harus dibuat terlebih dahulu melalui Supabase Authentication; setelah profilnya tersedia, Admin dapat menetapkan nama dan role di sini. Role menentukan menu dan izin akses database.</div>}
+        {section==="team" && <div className="admin-hint"><strong>Persetujuan akun CMS.</strong> Pendaftar baru berstatus pending dan belum dapat masuk. Pilih role yang sesuai sebelum menyetujui. Saat ini persetujuan dan perubahan status akun hanya dapat dilakukan oleh Owner/Admin karena kebijakan akses lama masih menjadi pengaman utama.</div>}
         {section==="website" && <div className="admin-hint"><strong>Panduan kode konten:</strong> Home: home_hero_title, home_hero_description, home_intro_description, home_hero_image, home_program_eyebrow, home_program_title, home_program_description, home_mosaic_large_image, home_mosaic_top_image, home_mosaic_bottom_image, home_program_sea_image, home_program_mountain_image, home_program_lembur_image, home_trip_eyebrow, home_trip_title, home_trip_description, home_journal_eyebrow, home_journal_title, home_journal_description, home_manifesto_title, home_manifesto_description, home_approach_title, home_approach_description, home_approach_image, home_booking_title, home_booking_description. Full Moon: fullmoon_hero_title, fullmoon_hero_description, fullmoon_intro_title, fullmoon_intro_description, fullmoon_landscape_title, fullmoon_practice_title, fullmoon_practice_description, fullmoon_cta_title, fullmoon_cta_description; gambar gunakan akhiran _image. Open Trip: open_trip_title, open_trip_description, open_trip_hero_image. JALUR: jalur_hero_title, jalur_hero_description, jalur_hero_caption, jalur_hero_image, jalur_intro_title, jalur_intro_description. Booking: booking_title, booking_description. Journal: journal_title, journal_description, journal_hero_image. Isi kode konten persis, pilih halaman sesuai, lalu atur status Published. Untuk menghapus, gunakan tombol Hapus; konten publik akan hilang setelah data dimuat ulang.</div>}
         {showForm && <form className="admin-editor" onSubmit={saveRecord}><div className="admin-editor-head"><h3>{editingId ? "Edit" : "Tambah"} {resources[section].title}</h3><button type="button" onClick={()=>setShowForm(false)}><X size={18}/></button></div>
           {Object.entries(form).map(([key,value])=><label key={key}>{({page:"Halaman",content_key:"Kode konten (unik)",label:"Nama elemen",content:"Teks / isi konten",image_url:"URL gambar",region:"Wilayah tarif",vehicle_name:"Jenis kendaraan",capacity:"Kapasitas penumpang",price_per_day:"Harga per hari (IDR)",min_days:"Minimal durasi (hari)",inclusions:"Termasuk / keterangan",is_active:"Tampilkan di website",slug:"Slug",name:"Nama program",tagline:"Tagline",description:"Deskripsi",program_type:"Tipe program",is_flagship:"Program utama",status:"Status",program_id:"Program induk",title:"Judul trip",start_date:"Tanggal mulai",end_date:"Tanggal selesai",meeting_point:"Meeting point",duration_label:"Durasi",price_per_person:"Harga per peserta (IDR)",booking_fee_per_person:"Booking fee per peserta (IDR)",quota:"Kuota peserta",short_description:"Deskripsi singkat",itinerary_text:"Itinerary — satu agenda per baris, format: Hari 1 | Deskripsi",inclusions_text:"Termasuk — satu item per baris",exclusions_text:"Tidak termasuk — satu item per baris",excerpt:"Ringkasan artikel",body_markdown:"Isi artikel (Markdown)",cover_image_url:"URL gambar cover",thumbnail_image_url:"Foto thumbnail Open Trip",hero_image_url:"Foto hero detail trip",category:"Kategori",seo_title:"SEO title",seo_description:"SEO description"})[key] || key}
@@ -313,7 +334,7 @@ export default function Admin({ onExit }) {
           <button className="admin-primary" disabled={busy || !canEditSection(section)}>{busy?"Menyimpan…":"Simpan data"}</button>
         </form>}
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{resources[section].columns.map(c=><th key={c}>{c.replaceAll("_"," ")}</th>)}<th>Aksi</th></tr></thead><tbody>
-          {rows.map(row=><tr key={row.id}>{resources[section].columns.map(c=><td key={c}>{c==="price_per_person"||c==="price_per_day"?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(row[c]||0):row[c] ?? "—"}</td>)}<td className="admin-row-actions">{canEditSection(section) && <><button type="button" className="admin-action" onClick={()=>startEdit(section,row)}>Edit</button>{section!=="team" && <><select aria-label="Ubah status" value={row.status} onChange={e=>changeStatus(row,e.target.value)}>{(section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select><button type="button" className="admin-action danger" onClick={()=>deleteRecord(row)}>Hapus</button></>}</>}</td></tr>)}
+          {rows.map(row=><tr key={row.id}>{resources[section].columns.map(c=><td key={c}>{c==="price_per_person"||c==="price_per_day"?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(row[c]||0):c==="account_status"?<span className="admin-status">{row[c] || "—"}</span>:row[c] ?? "—"}</td>)}<td className="admin-row-actions">{section==="team" ? (row.account_status==="pending" ? <><select aria-label="Pilih role pengguna" value={roleChoices[row.id] || "editor"} onChange={e=>setRoleChoices(current=>({...current,[row.id]:e.target.value}))}><option value="editor">Editor Konten</option><option value="operator_trip">Operator Trip</option><option value="owner">Owner</option></select><button type="button" className="admin-action" disabled={busy} onClick={()=>reviewRegistration(row,"approve")}>Setujui</button><button type="button" className="admin-action danger" disabled={busy} onClick={()=>reviewRegistration(row,"reject")}>Tolak</button></> : row.account_status==="active" && row.role!=="admin" ? <button type="button" className="admin-action danger" disabled={busy} onClick={()=>changeAccountStatus(row,"suspended")}>Nonaktifkan</button> : row.account_status==="suspended" ? <button type="button" className="admin-action" disabled={busy} onClick={()=>changeAccountStatus(row,"active")}>Aktifkan</button> : <span>—</span>) : canEditSection(section) && <><button type="button" className="admin-action" onClick={()=>startEdit(section,row)}>Edit</button>{<><select aria-label="Ubah status" value={row.status} onChange={e=>changeStatus(row,e.target.value)}>{(section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select><button type="button" className="admin-action danger" onClick={()=>deleteRecord(row)}>Hapus</button></>}</>}</td></tr>)}
           {!rows.length && <tr><td colSpan={resources[section].columns.length+1} className="admin-empty">Belum ada data. Tambahkan data pertama melalui tombol di atas.</td></tr>}
         </tbody></table></div>
       </div>}
