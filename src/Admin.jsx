@@ -106,10 +106,25 @@ export default function Admin({ onExit }) {
       if (programError) throw programError;
       setPrograms(programData || []);
       if (target === "overview") {
-        const results = await Promise.all([supabase.from("trip_schedules").select("id", { count: "exact", head: true }), supabase.from("articles").select("id", { count: "exact", head: true }), supabase.from("bookings").select("id", { count: "exact", head: true }), supabase.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "pending"), supabase.from("participants").select("id", { count: "exact", head: true }), supabase.from("payments").select("amount").not("verified_at", "is", null), supabase.from("bookings").select("id,booking_code,booker_name,participant_count,total_amount,booking_status,created_at,trip_schedules(title)").order("created_at", { ascending: false }).limit(5)]);
-        const failed = results.find(item => item.error);
-        if (failed) throw failed.error;
-        setDashboard({ programs: programData?.length || 0, trips: results[0].count || 0, articles: results[1].count || 0, bookings: results[2].count || 0, pending: results[3].count || 0, participants: results[4].count || 0, paid: (results[5].data || []).reduce((sum, item) => sum + Number(item.amount || 0), 0), recentBookings: results[6].data || [] });
+        const results = await Promise.all([
+          supabase.from("trip_schedules").select("id", { count: "exact", head: true }),
+          supabase.from("articles").select("id", { count: "exact", head: true }),
+          supabase.from("bookings").select("id", { count: "exact", head: true }),
+          profile.role === "admin" ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "pending") : Promise.resolve({ count: 0, data: [], error: null }),
+          supabase.from("participants").select("id", { count: "exact", head: true }),
+          supabase.from("payments").select("amount").not("verified_at", "is", null),
+          supabase.from("bookings").select("id,booking_code,booker_name,total_amount,booking_status,created_at,trip_schedules(title)").order("created_at", { ascending: false }).limit(5)
+        ]);
+        setDashboard({
+          programs: programData?.length || 0,
+          trips: results[0].error ? 0 : results[0].count || 0,
+          articles: results[1].error ? 0 : results[1].count || 0,
+          bookings: results[2].error ? 0 : results[2].count || 0,
+          pending: results[3].error ? 0 : results[3].count || 0,
+          participants: results[4].error ? 0 : results[4].count || 0,
+          paid: results[5].error ? 0 : (results[5].data || []).reduce((sum, item) => sum + Number(item.amount || 0), 0),
+          recentBookings: results[6].error ? [] : results[6].data || []
+        });
       } else {
         const config = resources[target];
         const selection = target === "bookings" ? "*,trip_schedules(title,start_date,end_date,meeting_point)" : "*";
