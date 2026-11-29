@@ -56,6 +56,27 @@ function tx(lang,value){return lang==="en"?(uiEN[value]||value):value;}
 function localTrip(trip,lang){return lang==="en"?{...trip,...(tripEN[trip.slug]||{})}:trip;}
 
 const money = (n,lang="id") => new Intl.NumberFormat(lang==="en"?"en-US":"id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+
+function scheduleToTrip(item) {
+  const program = item.programs || {};
+  const programSlug = String(program.slug || program.program_type || "").toLowerCase();
+  const category = programSlug.includes("laut") || programSlug.includes("sea") ? "laut" : programSlug.includes("gunung") || programSlug.includes("mountain") ? "gunung" : programSlug.includes("lembur") || programSlug.includes("local") ? "lembur" : "semua";
+  const itinerary = Array.isArray(item.itinerary) ? item.itinerary.map((entry,index) => Array.isArray(entry) ? [entry[0] || `Agenda ${index+1}`,entry[1] || ""] : [entry.day || entry.title || `Agenda ${index+1}`,entry.description || entry.detail || ""]) : [];
+  const formatDate = value => value ? new Date(value+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "";
+  const start = formatDate(item.start_date), end = formatDate(item.end_date);
+  const date = start ? (end && end!==start ? start+" – "+end : start) : "Tanggal menyusul";
+  const statusLabel = item.status === "full" ? "Kuota penuh" : item.status === "closed" ? "Pendaftaran ditutup" : item.status === "cancelled" ? "Dibatalkan" : item.status === "completed" ? "Selesai" : "Jadwal tersedia";
+  return {
+    id:item.id, slug:item.slug, category, program:program.name || "BABAGI Trip", title:item.title,
+    location:item.meeting_point || "Lokasi / meeting point menyusul", date,
+    duration:item.duration_label || "Durasi menyusul", price:Number(item.price_per_person || 0),
+    status:statusLabel, image:item.cover_image_url || program.cover_image_url || "",
+    short:item.short_description || "", description:item.short_description || "",
+    highlights:itinerary.map(entry=>entry[0]).filter(Boolean), itinerary,
+    includes:Array.isArray(item.inclusions)?item.inclusions:[], excludes:Array.isArray(item.exclusions)?item.exclusions:[]
+  };
+}
+
 function App() {
   const [lang,setLang] = useState(() => new URLSearchParams(window.location.search).get("lang")==="en" ? "en" : "id");
   const switchLanguage = () => { const next=lang==="id"?"en":"id"; setLang(next); const url=new URL(window.location.href); if(next==="en") url.searchParams.set("lang","en"); else url.searchParams.delete("lang"); window.history.pushState({}, "", url); document.documentElement.lang=next; document.title=next==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; };
@@ -107,7 +128,7 @@ function App() {
     loadPublicContent();
     async function loadPublicSchedules() {
       if (!supabase) return;
-      const { data, error } = await supabase.from("trip_schedules").select("id,title,start_date,end_date,duration_label,price_per_person,booking_fee_per_person,quota").eq("status", "published").order("start_date", { ascending: true });
+      const { data, error } = await supabase.from("trip_schedules").select("*,programs(name,slug,cover_image_url)").eq("status", "published").order("start_date", { ascending: true });
       if (active && !error) setPublishedSchedules(data || []);
     }
     loadPublicSchedules();
@@ -135,7 +156,8 @@ function App() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [lang]);
-  const visibleTrips = useMemo(() => filter === "semua" ? trips : trips.filter(t => t.category === filter), [filter]);
+  const websiteTrips = useMemo(() => publishedSchedules.map(scheduleToTrip), [publishedSchedules]);
+  const visibleTrips = useMemo(() => filter === "semua" ? websiteTrips : websiteTrips.filter(t => t.category === filter), [filter,websiteTrips]);
   const paths = { home: "/", fullmoon: "/full-moon-escape", trips: "/open-trip", rent: "/jalur-babagi", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target) => {
     const nextPath = paths[target] || "/";
@@ -226,7 +248,7 @@ function App() {
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa}/>}
     {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go}/>}
-    {page === "detail" && <TripDetail trip={localTrip(selected,lang)} go={go}/>}
+    {page === "detail" && <TripDetail trip={localTrip(websiteTrips.find(t=>t.slug===route.slug) || selected,lang)} go={go}/>}
     {page === "booking" && <BookingForm lang={lang} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantsText,setBookingParticipantsText,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
 
     <Footer go={go}/>
@@ -251,7 +273,7 @@ function Home({go,openTrip,siteContent=[]}) {
       <ProgramCard name="SABA Gunung" sub="Mountain retreat" desc={lang==="en"?"Walk at an easier pace, breathe fresh air, and reconnect with nature.":"Berjalan lebih pelan, menghirup udara segar, dan menyatu dengan alam."} image="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1400&q=88" onClick={()=>go("trips")}/>
       <ProgramCard name="SABA Lembur" sub="Local connection" desc={lang==="en"?"Discover places through local stories, culture, and everyday life.":"Mengenal tempat melalui cerita, budaya, dan kehidupan masyarakat lokal."} image="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1400&q=88" onClick={()=>go("trips")}/>
     </div></div></section>
-    <section className="section-pad container"><SectionHeading eyebrow="Find your next journey" title="Open Trip" description={lang==="en"?"A selection of BABAGI journeys. Find a date that works for you and meet fellow travellers.":"Perjalanan pilihan BABAGI. Temukan jadwal yang cocok dan bergabung bersama teman perjalanan baru."} action={<button className="text-link" onClick={()=>go("trips")}>{tx(lang,"Lihat semua trip")} <ArrowUpRight size={14}/></button>}/><div className="trip-grid">{trips.map(t=><TripCard key={t.slug} trip={localTrip(t,lang)} onClick={()=>openTrip(t)}/>)}</div></section>
+    <section className="section-pad container"><SectionHeading eyebrow="Find your next journey" title="Open Trip" description={lang==="en"?"A selection of BABAGI journeys. Find a date that works for you and meet fellow travellers.":"Perjalanan pilihan BABAGI. Temukan jadwal yang cocok dan bergabung bersama teman perjalanan baru."} action={<button className="text-link" onClick={()=>go("trips")}>{tx(lang,"Lihat semua trip")} <ArrowUpRight size={14}/></button>}/><div className="trip-grid">{websiteTrips.slice(0,3).map(t=><TripCard key={t.id} trip={localTrip(t,lang)} onClick={()=>openTrip(t)}/>)}</div></section>
     <section className="journal-preview section-pad"><div className="container"><SectionHeading eyebrow="BABAGI Journal" title="Stories for the mindful traveller" description="Catatan destinasi, alam, budaya, dan cara menikmati perjalanan dengan lebih sadar." action={<button className="text-link" onClick={()=>go("journal")}>{tx(lang,"Jelajahi Journal")} <ArrowUpRight size={14}/></button>}/><div className="journal-teasers"><article><img src="https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1400&q=88" alt="Lanskap laut"/><span>DESTINASI & ALAM</span><h3>{tx(lang,"Menikmati perjalanan laut dengan ritme yang lebih pelan")}</h3><p>{tx(lang,"Perspektif BABAGI tentang memberi ruang untuk menikmati lanskap pesisir.")}</p><button onClick={()=>go("journal")}>{tx(lang,"Baca artikel")} <ArrowRight size={14}/></button></article><article><img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=88" alt="Danau dan pegunungan"/><span>MINDFUL TRIP</span><h3>{tx(lang,"Perjalanan bukan hanya tentang destinasi")}</h3><p>{tx(lang,"Mengapa pengalaman, ritme, dan kehadiran menjadi bagian dari perjalanan.")}</p><button onClick={()=>go("journal")}>Baca Journal <ArrowRight size={14}/></button></article><article><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=88" alt="Lanskap pedesaan"/><span>BUDAYA & LOKAL</span><h3>{tx(lang,"Mengenal tempat melalui cerita masyarakat lokal")}</h3><p>{tx(lang,"Melihat perjalanan sebagai kesempatan untuk terhubung dengan kehidupan setempat.")}</p><button onClick={()=>go("journal")}>Baca Journal <ArrowRight size={14}/></button></article></div></div></section>
     <section className="manifesto"><div className="container"><div className="eyebrow light">The BABAGI way</div><h2>“{tx(lang,"Tidak harus pergi jauh untuk menemukan sesuatu yang berarti.")}”</h2><p>{tx(lang,"Kami memberi ruang bagi perjalanan yang terencana, pengalaman yang terasa, dan perjumpaan yang tumbuh dengan alami.")}</p></div></section>
     <section className="experience section-pad container" id="approach"><div className="experience-image"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=88" alt="Suasana alam"/></div><div><div className="eyebrow">{lang==="en"?"More than a destination":"Lebih dari sekadar destinasi"}</div><h2>{lang==="en"?"A journey with intention.":"Perjalanan dengan kesadaran."}</h2><p>{tx(lang,"Setiap program BABAGI dirancang dengan pengalaman yang terintegrasi. Aktivitas tidak dipaksakan; peserta tetap punya ruang untuk menikmati perjalanan dengan caranya masing-masing.")}</p><div className="approach-list">{["Nature Blending","Local Connection","Mindful Moments","Shared Experience"].map((x,i)=><div key={x}><span>0{i+1}</span>{x}</div>)}</div><button className="button dark-button" onClick={()=>go("trips")}>{tx(lang,"Temukan program")} <ArrowRight size={16}/></button></div></section>
@@ -347,7 +369,7 @@ function RentPage({vehicles,wa}) {
 function TripListing({filter,setFilter,visibleTrips,openTrip,go}) {
   const {lang}=useLanguage();
   const filters=[["semua",tx(lang,"Semua trip")],["laut","SABA Laut"],["gunung","SABA Gunung"],["lembur","SABA Lembur"]];
-  return <><HeaderSpace/><main className="container listing-page section-pad"><nav className="breadcrumb" aria-label="Breadcrumb"><button onClick={() => go("home")}><span aria-hidden="true">⌂</span> {tx(lang,"Beranda")}</button><span aria-hidden="true">/</span><span>Open Trip</span></nav><div className="eyebrow">Find your next journey</div><h1 className="page-title">{tx(lang,"Open Trip")}</h1><p className="page-lead">{tx(lang,"Pilih perjalanan yang sesuai dengan waktumu. Setiap trip BABAGI dirancang untuk memberi pengalaman yang lebih dari sekadar destinasi.")}</p><div className="filters">{filters.map(([v,l])=><button key={v} className={filter===v?"filter active":"filter"} onClick={()=>setFilter(v)}>{l}</button>)}</div><div className="trip-grid">{visibleTrips.map(t=><TripCard key={t.slug} trip={localTrip(t,lang)} onClick={()=>openTrip(t)}/>)}</div></main></>;
+  return <><HeaderSpace/><main className="container listing-page section-pad"><nav className="breadcrumb" aria-label="Breadcrumb"><button onClick={() => go("home")}><span aria-hidden="true">⌂</span> {tx(lang,"Beranda")}</button><span aria-hidden="true">/</span><span>Open Trip</span></nav><div className="eyebrow">Find your next journey</div><h1 className="page-title">{tx(lang,"Open Trip")}</h1><p className="page-lead">{tx(lang,"Pilih perjalanan yang sesuai dengan waktumu. Setiap trip BABAGI dirancang untuk memberi pengalaman yang lebih dari sekadar destinasi.")}</p><div className="filters">{filters.map(([v,l])=><button key={v} className={filter===v?"filter active":"filter"} onClick={()=>setFilter(v)}>{l}</button>)}</div><div className="trip-grid">{visibleTrips.map(t=><TripCard key={t.id} trip={localTrip(t,lang)} onClick={()=>openTrip(t)}/>)}</div>{!visibleTrips.length && <p className="page-lead">Belum ada jadwal trip yang dipublikasikan. Silakan cek kembali dalam waktu dekat.</p>}</main></>;
 }
 function TripDetail({trip,go}) {
   const {lang}=useLanguage();
