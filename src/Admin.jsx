@@ -232,6 +232,9 @@ export default function Admin({ onExit }) {
 
   const authorized = profile && ["admin", "editor", "operator_trip"].includes(profile.role);
   const roleLabel = ({ admin: "Admin", editor: "Editor Konten", operator_trip: "Operator Trip" })[profile?.role] || profile?.role;
+  const canAccessSection = (target) => profile?.role === "admin"
+    || (profile?.role === "editor" && ["website", "programs", "articles"].includes(target))
+    || (profile?.role === "operator_trip" && ["programs", "trips", "bookings", "rent"].includes(target));
   const canEditSection = (target) => profile?.role === "admin"
     || (profile?.role === "editor" && ["website", "programs", "articles"].includes(target))
     || (profile?.role === "operator_trip" && ["trips", "bookings", "rent"].includes(target));
@@ -251,7 +254,7 @@ export default function Admin({ onExit }) {
 
   return <main className="admin-shell">
     <aside className="admin-sidebar"><a className="admin-mark" href="/">BABAGI <span>CMS</span></a><div className="admin-side-label">WORKSPACE</div>
-      {sections.filter(item=>!item.roles || item.roles.includes(profile.role)).map(item=><button key={item.id} className={section===item.id?"active":""} onClick={()=>{setSection(item.id);setShowForm(false);setNotice("");}}><item.icon size={17}/>{item.label}</button>)}
+      {sections.filter(item=>canAccessSection(item.id)).map(item=><button key={item.id} className={section===item.id?"active":""} onClick={()=>{setSection(item.id);setShowForm(false);setNotice("");}}><item.icon size={17}/>{item.label}</button>)}
       <div className="admin-side-bottom"><ShieldCheck size={16}/><span>{profile.full_name || session.user.email}<small>{roleLabel}</small></span></div>
       <button className="admin-logout" onClick={signOut}><LogOut size={16}/>Keluar</button>
     </aside>
@@ -261,7 +264,7 @@ export default function Admin({ onExit }) {
       {section==="overview" ? <div className="admin-overview">
         <div className="admin-welcome"><div className="admin-kicker">CONTENT & TRIP OPERATIONS</div><h2>Selamat bekerja, {profile.full_name || "BABAGI"}.</h2><p>{profile.role==="admin"?"Kelola seluruh sistem, pengguna, konten, dan operasional BABAGI.":profile.role==="editor"?"Kelola halaman website, program, media, dan BABAGI Journal.":"Kelola jadwal perjalanan, booking, peserta, dan transport BABAGI."}</p></div>
         <div className="admin-stat-grid"><div><span>Program</span><strong>{programs.length}</strong></div><div><span>Jadwal Trip</span><strong>Database aktif</strong></div><div><span>Artikel Journal</span><strong>CMS aktif</strong></div><div><span>Booking & Peserta</span><strong>Modul privat</strong></div></div>
-        <div className="admin-quick-grid">{sections.filter(x=>x.id!=="overview" && (!x.roles || x.roles.includes(profile.role)) && (x.id==="team" ? profile.role==="admin" : (profile.role==="admin" || (profile.role==="editor" && ["website","programs","articles"].includes(x.id)) || (profile.role==="operator_trip" && ["trips","bookings","rent"].includes(x.id))))).map(x=><button key={x.id} onClick={()=>setSection(x.id)}><x.icon/><span>Kelola {x.label}</span><b>→</b></button>)}</div>
+        <div className="admin-quick-grid">{sections.filter(x=>x.id!=="overview" && canAccessSection(x.id)).map(x=><button key={x.id} onClick={()=>setSection(x.id)}><x.icon/><span>Kelola {x.label}</span><b>→</b></button>)}</div>
         <p className="admin-hint">Data booking, peserta, dan pembayaran hanya dapat diakses oleh tim BABAGI yang memiliki izin CMS.</p>
       </div> : section==="bookings" ? <div className="admin-content">
         <div className="admin-content-head"><div><h2>Booking masuk</h2><p>{rows.length} booking tersimpan · data privat</p></div><button className="admin-primary compact" onClick={()=>loadRows("bookings")} disabled={busy}><RefreshCw size={16}/>Muat ulang</button></div>
