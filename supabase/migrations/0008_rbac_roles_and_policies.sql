@@ -5,26 +5,26 @@
 alter type public.app_role add value if not exists 'operator_trip';
 
 create or replace function public.current_user_role()
-returns public.app_role
+returns text
 language sql stable security definer
 set search_path = public
 as $$
-  select role from public.profiles where id = auth.uid()
+  select role::text from public.profiles where id = auth.uid()
 $$;
 
 create or replace function public.current_user_is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(public.current_user_role() = 'admin'::public.app_role, false);
+  select coalesce(public.current_user_role() = 'admin', false);
 $$;
 
 create or replace function public.current_user_can_edit_content()
 returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(public.current_user_role() in ('admin'::public.app_role, 'editor'::public.app_role), false);
+  select coalesce(public.current_user_role() in ('admin', 'editor'), false);
 $$;
 
 create or replace function public.current_user_can_operate_trips()
 returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(public.current_user_role() in ('admin'::public.app_role, 'operator_trip'::public.app_role), false);
+  select coalesce(public.current_user_role() in ('admin', 'operator_trip'), false);
 $$;
 
 -- Remove existing policies from the protected tables so old broad policies
@@ -120,7 +120,7 @@ with check (public.current_user_is_admin());
 
 create policy "Operator updates booking workflow" on public.bookings
 for update to authenticated
-using (public.current_user_role() = 'operator_trip'::public.app_role)
+using (public.current_user_role() = 'operator_trip')
 with check (public.current_user_role() = 'operator_trip'::public.app_role);
 
 create or replace function public.guard_operator_booking_update()
