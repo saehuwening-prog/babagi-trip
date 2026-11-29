@@ -233,3 +233,28 @@ using (
   and (storage.foldername(name))[1] = 'trip-covers'
   and public.current_user_role() = 'operator_trip'
 );
+
+-- Automatically create a least-privilege CMS profile for newly-created Auth users.
+-- Admin can later assign Editor Konten or Operator Trip from the CMS team screen.
+create or replace function public.handle_new_cms_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, full_name, role)
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), split_part(coalesce(new.email, 'user'), '@', 1)),
+    'editor'::public.app_role
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_cms_profile on auth.users;
+create trigger on_auth_user_created_cms_profile
+after insert on auth.users
+for each row execute function public.handle_new_cms_user();
