@@ -693,3 +693,95 @@
   .admin-editor,.admin-role-manager{padding:15px}
   .admin-top-actions button,.admin-back-button{min-height:36px}
 }
+
+
+/* BABAGI CMS — coherent product UI system (preserve existing brand colors) */
+.admin-shell{
+  font-family:"DM Sans",Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:14px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.admin-shell button,.admin-shell input,.admin-shell select,.admin-shell textarea{font:inherit}
+.admin-main{min-width:0}
+.admin-topbar h1{font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-.65px}
+.admin-content-head h2{font-size:21px;line-height:1.3;font-weight:700;letter-spacing:-.4px}
+.admin-editor-head h3,.admin-panel-head h3,.admin-section-caption h3{font-size:17px;line-height:1.4;font-weight:700;letter-spacing:-.25px}
+.admin-sidebar>button{font-size:13px;font-weight:600;min-height:44px}
+.admin-kicker,.admin-section-caption span,.admin-panel-head span,.admin-stat-grid span{font-size:10px;letter-spacing:.8px;font-weight:700}
+.admin-table{font-size:12px}
+.admin-table th{font-size:10px;letter-spacing:.55px;font-weight:700;padding:13px 14px}
+.admin-table td{font-size:12px;line-height:1.5;padding:14px}
+.admin-table td small{font-size:11px}
+.admin-primary,.admin-primary.compact{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:40px;padding:10px 15px;border-radius:8px;
+  font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;
+}
+.admin-action{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;padding:8px 12px;border-radius:8px;
+  font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap;
+}
+.admin-row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.admin-row-actions select,.admin-user-actions select,.admin-team-toolbar select{
+  min-height:36px;padding:7px 10px;border:1px solid #dfe7df;border-radius:8px;
+  background:#fff;color:#304638;font-size:11px;font-weight:600;
+}
+.admin-user-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:300px}
+.admin-user-actions select{min-width:145px;max-width:180px}
+.admin-status,.trip-status-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:25px;padding:4px 10px;border:1px solid #dce8d9;
+  border-radius:999px;background:#eef5eb;color:#38563e;
+  font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap;
+}
+.admin-status.status-active,.trip-status-badge.status-siap_berangkat,.trip-status-badge.status-selesai{
+  background:#edf5e9;border-color:#d7e6d0;color:#456b43;
+}
+.admin-status.status-pending,.trip-status-badge.status-persiapan{
+  background:#f4f5ed;border-color:#e2e6d7;color:#68744f;
+}
+.admin-status.status-suspended,.admin-status.status-rejected{
+  background:#f5efeb;border-color:#eadbd2;color:#8a5d4c;
+}
+.trip-status-badge.status-berlangsung{background:#e8f1e8;border-color:#d2e2d2;color:#315c3b}
+.trip-ops-status-card{align-items:center;min-height:82px}
+.trip-ops-status-card span:first-child{font-size:10px;letter-spacing:.75px}
+.trip-ops-status-card .trip-status-badge{font-size:12px;min-height:30px;padding:6px 12px}
+.trip-ops-status-card select{min-width:210px;min-height:40px;font-size:12px;font-weight:600}
+.trip-ops-tabs button{min-height:36px;padding:9px 13px;font-size:12px;font-weight:650}
+.trip-ops-metrics span{font-size:10px;font-weight:700}
+.trip-ops-metrics strong{font-size:20px;line-height:1.25}
+.trip-ops-section h4{font-size:16px;font-weight:700}
+.trip-team-heading p,.trip-team-empty p{font-size:13px;line-height:1.6}
+.trip-team-empty strong{font-size:14px}
+.trip-assignment-form label{font-size:12px;font-weight:650}
+.trip-assignment-form select{min-height:40px;font-size:12px}
+.trip-assignment-row strong{font-size:13px}
+.trip-assignment-row small{font-size:11px}
+.trip-assignment-row .admin-action{min-height:34px}
+.admin-editor label,.admin-role-create label,.admin-role-permissions>label{font-size:12px;font-weight:650}
+.admin-editor input,.admin-editor select,.admin-editor textarea,
+.admin-role-create input,.admin-role-create select,.admin-role-permissions select{
+  min-height:40px;font-size:13px;padding:9px 12px;
+}
+.admin-alert,.admin-notice{font-size:12px;line-height:1.55}
+.admin-empty,.admin-empty-state{font-size:13px}
+.admin-booking-kpis span,.admin-team-summary span{font-size:10px}
+.admin-booking-kpis strong,.admin-team-summary strong{font-size:21px}
+.admin-dashboard-stats>div>span{font-size:12px}
+.admin-dashboard-stats strong{font-size:28px}
+.admin-dashboard-stats small{font-size:11px}
+.admin-back-button{min-height:38px;font-size:12px;font-weight:650}
+@media(max-width:800px){
+  .admin-topbar h1{font-size:23px}
+  .admin-user-actions{min-width:260px}
+}
+@media(max-width:560px){
+  .admin-shell{font-size:13px}
+  .admin-user-actions{min-width:0;flex-direction:column;align-items:stretch}
+  .admin-user-actions select{max-width:none;width:100%}
+  .admin-row-actions{align-items:stretch}
+  .admin-row-actions>*{max-width:100%}
+}
