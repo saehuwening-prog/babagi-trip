@@ -221,7 +221,7 @@ function App() {
     </header>
 
     {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent}/>}
-    {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip}/>}
+    {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "journal" && <JournalPage go={go} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa}/>}
@@ -257,9 +257,11 @@ function Home({go,openTrip,siteContent=[]}) {
     <section className="booking-banner"><div className="container booking-banner-inner"><div><div className="eyebrow">{lang==="en"?"Let’s plan your journey":"Rencanakan perjalananmu"}</div><h2>{tx(lang,"Perjalanan berikutnya dimulai dari sini.")}</h2><p>{tx(lang,"Punya pertanyaan atau ingin bergabung dengan salah satu perjalanan BABAGI?")}</p></div><button className="button dark-button" onClick={()=>go("booking")}>{tx(lang,"Tanya & booking")} <ArrowUpRight size={16}/></button></div></section>
   </>;
 }
-function FullMoonPage({go}) {
+function FullMoonPage({go,siteContent=[]}) {
   const {lang}=useLanguage();
   const isEN=lang==="en";
+  const content = Object.fromEntries(siteContent.filter(item=>item.page==="fullmoon").map(item=>[item.content_key,item]));
+  const editable = (key,fallback) => content[key]?.content || fallback;
   return <>
     <HeaderSpace/>
     <main className="fullmoon-page">
@@ -268,23 +270,23 @@ function FullMoonPage({go}) {
         <div className="fullmoon-hero-shade"/>
         <div className="container fullmoon-hero-content">
           <div className="eyebrow light">BABAGI SIGNATURE JOURNEY</div>
-          <h1>Full Moon<br/><em>Escape.</em></h1>
-          <p>{isEN?"One mindful trip each month, guided by the full moon. A moment to slow down, reconnect with nature, and experience a place more deeply.":"Satu Mindful Trip setiap bulan, mengikuti momentum bulan purnama. Waktu untuk melambat, terhubung kembali dengan alam, dan mengalami sebuah tempat dengan lebih utuh."}</p>
+          <h1>{editable("fullmoon_hero_title","Full Moon Escape.")}</h1>
+          <p>{editable("fullmoon_hero_description",isEN?"One mindful trip each month, guided by the full moon. A moment to slow down, reconnect with nature, and experience a place more deeply.":"Satu Mindful Trip setiap bulan, mengikuti momentum bulan purnama. Waktu untuk melambat, terhubung kembali dengan alam, dan mengalami sebuah tempat dengan lebih utuh.")}</p>
           <button className="button light-button" onClick={()=>go("trips")}>{isEN?"Explore upcoming trips":"Lihat jadwal perjalanan"} <ArrowRight size={16}/></button>
         </div>
         <span className="fullmoon-hero-caption">A MOMENT TO PAUSE · A JOURNEY TO RECONNECT</span>
       </section>
       <section className="container fullmoon-intro section-pad">
-        <div><div className="eyebrow">THE IDEA</div><h2>{isEN?"Follow the moon.":"Mengikuti bulan."}<br/><em>{isEN?"Find your rhythm.":"Menemukan ritme."}</em></h2></div>
-        <div><p>{isEN?"Full Moon Escape is BABAGI’s signature monthly journey. The full moon becomes a moment to step away from routine, make room for reflection, and enjoy the natural world at a more balanced pace.":"Full Moon Escape adalah perjalanan bulanan khas BABAGI. Momentum bulan purnama menjadi penanda untuk sejenak keluar dari rutinitas, memberi ruang untuk refleksi, dan menikmati alam dengan ritme yang lebih seimbang."}</p><p>{isEN?"Each edition may take a different form and landscape, while keeping the same intention: a thoughtful journey with room to experience, not rush.":"Setiap edisi dapat hadir dengan lanskap dan pengalaman yang berbeda, dengan niat yang sama: perjalanan yang direncanakan dengan baik, memberi ruang untuk mengalami, bukan terburu-buru."}</p></div>
+        <div><div className="eyebrow">THE IDEA</div><h2>{editable("fullmoon_intro_title",isEN?"Follow the moon. Find your rhythm.":"Mengikuti bulan. Menemukan ritme.")}</h2></div>
+        <div><p>{editable("fullmoon_intro_description",isEN?"Full Moon Escape is BABAGI’s signature monthly journey. The full moon becomes a moment to step away from routine, make room for reflection, and enjoy the natural world at a more balanced pace.":"Full Moon Escape adalah perjalanan bulanan khas BABAGI. Momentum bulan purnama menjadi penanda untuk sejenak keluar dari rutinitas, memberi ruang untuk refleksi, dan menikmati alam dengan ritme yang lebih seimbang.")}</p><p>{editable("fullmoon_intro_description_2",isEN?"Each edition may take a different form and landscape, while keeping the same intention: a thoughtful journey with room to experience, not rush.":"Setiap edisi dapat hadir dengan lanskap dan pengalaman yang berbeda, dengan niat yang sama: perjalanan yang direncanakan dengan baik, memberi ruang untuk mengalami, bukan terburu-buru.")}</p></div>
       </section>
-      <section className="fullmoon-landscapes section-pad"><div className="container"><div className="eyebrow">THREE LANDSCAPES</div><h2>{isEN?"One journey. Different ways to reconnect.":"Satu perjalanan. Tiga cara untuk terhubung kembali."}</h2><div className="fullmoon-landscape-grid">
+      <section className="fullmoon-landscapes section-pad"><div className="container"><div className="eyebrow">THREE LANDSCAPES</div><h2>{editable("fullmoon_landscape_title",isEN?"One journey. Different ways to reconnect.":"Satu perjalanan. Tiga cara untuk terhubung kembali.")}</h2><div className="fullmoon-landscape-grid">
         <article><img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1000&q=85" alt="Lanskap laut"/><div><span>01 · SABA LAUT</span><h3>{isEN?"The Sea":"Laut"}</h3><p>{isEN?"Feel the coastal rhythm, enjoy the open horizon, and make space to pause.":"Menikmati ritme pesisir, bentang cakrawala, dan waktu untuk berhenti sejenak."}</p></div></article>
         <article><img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=85" alt="Lanskap pegunungan"/><div><span>02 · SABA GUNUNG</span><h3>{isEN?"The Mountains":"Gunung"}</h3><p>{isEN?"Walk, breathe, and reconnect with nature at an unhurried pace.":"Berjalan, menghirup udara segar, dan menyatu dengan alam tanpa terburu-buru."}</p></div></article>
         <article><img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1000&q=85" alt="Lanskap perdesaan"/><div><span>03 · SABA LEMBUR</span><h3>{isEN?"The Local":"Lembur"}</h3><p>{isEN?"Discover local stories, culture, and everyday life through meaningful encounters.":"Mengenal cerita lokal, budaya, dan keseharian melalui perjumpaan yang bermakna."}</p></div></article>
       </div></div></section>
-      <section className="container fullmoon-practice section-pad"><div className="fullmoon-practice-image"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=88" alt="Cahaya pagi di alam"/></div><div><div className="eyebrow">BABAGI EXPERIENCE</div><h2>{isEN?"Be present along the way.":"Hadir dalam setiap perjalanan."}</h2><p>{isEN?"The journey is not only about reaching a destination. It is also about how we experience the place, the people, and the moments in between.":"Perjalanan bukan hanya tentang tiba di destinasi. Perjalanan juga tentang bagaimana kita mengalami tempat, berjumpa dengan orang-orang, dan memberi perhatian pada momen-momen di antaranya."}</p><ul><li>Nature Blending</li><li>Mindful Moments</li><li>Local Connection</li><li>Shared Experience</li></ul></div></section>
-      <section className="fullmoon-cta"><div className="container"><div className="eyebrow light">YOUR NEXT FULL MOON JOURNEY</div><h2>{isEN?"Make room for a different kind of journey.":"Beri ruang untuk perjalanan yang berbeda."}</h2><p>{isEN?"See the upcoming BABAGI journeys and find the next moment to join.":"Lihat jadwal perjalanan BABAGI berikutnya dan temukan momen untuk bergabung."}</p><button className="button light-button" onClick={()=>go("trips")}>{isEN?"See upcoming trips":"Lihat jadwal trip"} <ArrowRight size={16}/></button></div></section>
+      <section className="container fullmoon-practice section-pad"><div className="fullmoon-practice-image"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=88" alt="Cahaya pagi di alam"/></div><div><div className="eyebrow">BABAGI EXPERIENCE</div><h2>{editable("fullmoon_practice_title",isEN?"Be present along the way.":"Hadir dalam setiap perjalanan.")}</h2><p>{editable("fullmoon_practice_description",isEN?"The journey is not only about reaching a destination. It is also about how we experience the place, the people, and the moments in between.":"Perjalanan bukan hanya tentang tiba di destinasi. Perjalanan juga tentang bagaimana kita mengalami tempat, berjumpa dengan orang-orang, dan memberi perhatian pada momen-momen di antaranya.")}</p><ul><li>Nature Blending</li><li>Mindful Moments</li><li>Local Connection</li><li>Shared Experience</li></ul></div></section>
+      <section className="fullmoon-cta"><div className="container"><div className="eyebrow light">YOUR NEXT FULL MOON JOURNEY</div><h2>{editable("fullmoon_cta_title",isEN?"Make room for a different kind of journey.":"Beri ruang untuk perjalanan yang berbeda.")}</h2><p>{editable("fullmoon_cta_description",isEN?"See the upcoming BABAGI journeys and find the next moment to join.":"Lihat jadwal perjalanan BABAGI berikutnya dan temukan momen untuk bergabung.")}</p><button className="button light-button" onClick={()=>go("trips")}>{isEN?"See upcoming trips":"Lihat jadwal trip"} <ArrowRight size={16}/></button></div></section>
     </main>
   </>;
 }
