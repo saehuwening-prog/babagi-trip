@@ -118,10 +118,12 @@ on conflict (role_id,permission_id) do update set allowed=true;
 update public.profiles p
 set primary_role_id = r.id
 from public.cms_roles r
-where (p.role::text = 'admin' and r.role_key = 'owner')
-   or (p.role::text = 'editor' and r.role_key = 'editor')
-   or (p.role::text = 'operator_trip' and r.role_key = 'operator_trip')
-  and p.primary_role_id is null;
+where p.primary_role_id is null
+  and (
+    (p.role::text = 'admin' and r.role_key = 'owner')
+    or (p.role::text = 'editor' and r.role_key = 'editor')
+    or (p.role::text = 'operator_trip' and r.role_key = 'operator_trip')
+  );
 
 -- Existing profiles are trusted and remain active. New registrations are pending.
 create or replace function public.current_user_role()
