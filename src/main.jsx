@@ -59,7 +59,7 @@ const money = (n,lang="id") => new Intl.NumberFormat(lang==="en"?"en-US":"id-ID"
 
 function scheduleToTrip(item) {
   const program = item.programs || {};
-  const programSlug = String(program.slug || program.program_type || "").toLowerCase();
+  const programSlug = String((program.slug || "")+" "+(program.program_type || "")+" "+(program.name || "")).toLowerCase();
   const category = programSlug.includes("laut") || programSlug.includes("sea") ? "laut" : programSlug.includes("gunung") || programSlug.includes("mountain") ? "gunung" : programSlug.includes("lembur") || programSlug.includes("local") ? "lembur" : "semua";
   const itinerary = Array.isArray(item.itinerary) ? item.itinerary.map((entry,index) => Array.isArray(entry) ? [entry[0] || `Agenda ${index+1}`,entry[1] || ""] : [entry.day || entry.title || `Agenda ${index+1}`,entry.description || entry.detail || ""]) : [];
   const formatDate = value => value ? new Date(value+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "";
