@@ -526,5 +526,15 @@
 .trip-note-entry{padding:13px 0;border-bottom:1px solid #edf1ec}
 .trip-note-entry small{color:#859187;font-size:10px}
 .trip-note-entry p{margin:7px 0 0;color:#394b3e;font-size:12px;line-height:1.65;white-space:pre-wrap}
-.trip-team-panel{scroll-margin-top:20px}
+/* Trip Operations is a full-width workspace, not a two-column editor form. */
+.trip-team-panel{display:block;grid-template-columns:none;scroll-margin-top:20px;min-width:0}
+.trip-team-panel>.trip-ops-tabs{display:flex;flex-wrap:wrap;overflow:visible;width:100%;min-width:0}
+.trip-team-panel>.trip-ops-tabs button{white-space:nowrap}
+.trip-team-panel>.trip-ops-section{display:block;width:100%;min-width:0}
+.trip-team-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.trip-team-heading h4{margin-bottom:5px}
+.trip-team-heading p{margin:0;color:#819087;font-size:12px;line-height:1.6}
+.trip-team-empty{margin-top:16px;padding:16px;border:1px solid #e7ece4;border-radius:9px;background:#f8faf6;color:#405545}
+.trip-team-empty strong{font-size:13px}
+.trip-team-empty p{margin:6px 0 0;color:#718075;font-size:12px;line-height:1.6}
 @media(max-width:700px){.trip-ops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trip-report-form{grid-template-columns:1fr}.trip-report-form label{grid-column:auto}.trip-ops-status-card{align-items:flex-start;flex-direction:column}}
