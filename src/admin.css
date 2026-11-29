@@ -421,3 +421,46 @@
   .admin-welcome h2{font-size:24px}
   .admin-editor,.admin-role-manager{padding:17px}
 }
+
+/* Operational dashboard, booking workspace, and team directory */
+.admin-section-caption{display:flex;justify-content:space-between;align-items:end;margin:25px 0 12px}
+.admin-section-caption span,.admin-panel-head span{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#819084}
+.admin-section-caption h3,.admin-panel-head h3{margin:5px 0 0;font-size:18px;letter-spacing:-.4px;color:#24382b}
+.admin-section-caption>small{font-size:11px;color:#879389}
+.admin-dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px}
+.admin-dashboard-stats>div{min-height:125px;position:relative}
+.admin-dashboard-stats>div>span{display:flex;align-items:center;gap:8px;letter-spacing:.3px;text-transform:none;font-size:12px}
+.admin-dashboard-stats strong{font-size:30px;margin-top:17px}
+.admin-dashboard-stats small{display:block;margin-top:5px;color:#8a968c;font-size:11px}
+.admin-dashboard-columns{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:15px;margin:0 0 16px}
+.admin-panel{padding:20px;border:1px solid #e4eae3;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(25,45,32,.035);min-width:0}
+.admin-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:15px;border-bottom:1px solid #edf1ec}
+.admin-panel-head h3{font-size:17px}
+.admin-recent-row{display:flex;align-items:center;gap:13px;padding:14px 2px;border-bottom:1px solid #f0f3ef}
+.admin-recent-row:last-child{border-bottom:0}
+.admin-recent-main{display:grid;gap:4px;min-width:0}
+.admin-recent-main strong{font-size:12px;color:#2c4032}
+.admin-recent-main small,.admin-recent-meta small{font-size:10px;color:#879389}
+.admin-recent-meta{margin-left:auto;display:grid;gap:4px;text-align:right;white-space:nowrap}
+.admin-recent-meta b{font-size:11px;color:#344c39}
+.admin-empty-state{display:grid;justify-items:center;gap:7px;padding:32px 12px;color:#8a968c;font-size:12px}
+.admin-empty-state strong{color:#4b5e50}
+.admin-mini-metric{display:flex;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid #edf1ec;color:#708174;font-size:11px}
+.admin-mini-metric strong{margin-left:auto;color:#2b4132;font-size:13px;text-align:right}
+.admin-panel-side>.admin-primary{margin-top:17px}
+.admin-booking-kpis,.admin-team-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 0 15px}
+.admin-booking-kpis>div,.admin-team-summary>div{padding:15px 17px;border:1px solid #e5ebe4;border-radius:10px;background:#fff}
+.admin-booking-kpis span,.admin-team-summary span{display:block;color:#819085;font-size:10px;font-weight:700;letter-spacing:.3px}
+.admin-booking-kpis strong,.admin-team-summary strong{display:block;margin-top:8px;color:#263b2d;font-size:21px;letter-spacing:-.4px}
+.admin-booking-toolbar,.admin-team-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px}
+.admin-booking-toolbar input{flex:1;min-width:180px;max-width:520px;padding:11px 13px;border:1px solid #dfe7df;border-radius:8px;background:#fff;font:12px "DM Sans",sans-serif}
+.admin-booking-toolbar select,.admin-team-toolbar select{min-height:40px;padding:9px 12px;border:1px solid #dfe7df;border-radius:8px;background:#fff;color:#405346;font:12px "DM Sans",sans-serif}
+.admin-team-toolbar>div{display:grid;gap:4px}
+.admin-team-toolbar strong{font-size:13px;color:#2b4032}
+.admin-team-toolbar small{font-size:11px;color:#849187}
+.admin-role-manager{margin-top:18px}
+.admin-role-manager .admin-role-create{background:#fbfcfa;border-radius:10px;padding:15px;margin-top:16px}
+.admin-role-permissions{margin-top:4px}
+.admin-role-permissions>label{font-size:12px}
+@media(max-width:1050px){.admin-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dashboard-columns{grid-template-columns:1fr}}
+@media(max-width:650px){.admin-section-caption{align-items:flex-start;flex-direction:column;gap:5px}.admin-booking-kpis,.admin-team-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-booking-toolbar,.admin-team-toolbar{align-items:stretch;flex-direction:column}.admin-booking-toolbar input{max-width:none}.admin-booking-toolbar select,.admin-team-toolbar select{width:100%}}
