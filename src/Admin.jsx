@@ -67,6 +67,11 @@ export default function Admin({ onExit }) {
   const [bookingSearch, setBookingSearch] = useState("");
   const [bookingStatusFilter, setBookingStatusFilter] = useState("all");
   const [teamStatusFilter, setTeamStatusFilter] = useState("all");
+  const [selectedTrip, setSelectedTrip] = useState(null);
+  const [tripAssignments, setTripAssignments] = useState([]);
+  const [assignableMembers, setAssignableMembers] = useState([]);
+  const [assignmentMemberId, setAssignmentMemberId] = useState("");
+  const [assignmentBusy, setAssignmentBusy] = useState(false);
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -162,6 +167,48 @@ export default function Admin({ onExit }) {
       setBookingParticipants(pr.data || []); setBookingPayments(pay.data || []);
     } catch (err) { setError(err.message || "Detail booking gagal dimuat."); }
     finally { setDetailBusy(false); }
+  }
+
+
+  async function openTripTeam(trip) {
+    setSelectedTrip(trip); setAssignmentBusy(true); setError(""); setNotice("");
+    try {
+      const [assignmentRes, membersRes] = await Promise.all([
+        supabase.from("cms_trip_assignments").select("id,profile_id,assignment_role,assigned_at,notes").eq("trip_schedule_id", trip.id).order("assigned_at", { ascending: true }),
+        supabase.rpc("list_trip_assignable_members")
+      ]);
+      if (assignmentRes.error) throw assignmentRes.error;
+      if (membersRes.error) throw membersRes.error;
+      setTripAssignments(assignmentRes.data || []);
+      setAssignableMembers(membersRes.data || []);
+      const assigned = new Set((assignmentRes.data || []).map(x=>x.profile_id));
+      setAssignmentMemberId((membersRes.data || []).find(x=>!assigned.has(x.profile_id))?.profile_id || "");
+    } catch (err) { setError(err.message || "Tim trip gagal dimuat. Pastikan migration 0014 sudah dijalankan."); }
+    finally { setAssignmentBusy(false); }
+  }
+
+  async function addTripAssignment(event) {
+    event.preventDefault();
+    const member=assignableMembers.find(x=>x.profile_id===assignmentMemberId);
+    if (!selectedTrip || !member) return;
+    setAssignmentBusy(true); setError(""); setNotice("");
+    const { error: insertError } = await supabase.from("cms_trip_assignments").insert({
+      trip_schedule_id:selectedTrip.id, profile_id:member.profile_id,
+      assignment_role:member.role_key, assigned_by:session.user.id
+    });
+    if (insertError) setError(insertError.message);
+    else { setNotice(member.full_name + " ditugaskan ke " + selectedTrip.title + "."); await openTripTeam(selectedTrip); }
+    setAssignmentBusy(false);
+  }
+
+  async function removeTripAssignment(assignment) {
+    const member=assignableMembers.find(x=>x.profile_id===assignment.profile_id);
+    if (!window.confirm("Hapus penugasan " + (member?.full_name || "anggota ini") + " dari trip?")) return;
+    setAssignmentBusy(true); setError(""); setNotice("");
+    const { error: deleteError } = await supabase.from("cms_trip_assignments").delete().eq("id",assignment.id);
+    if (deleteError) setError(deleteError.message);
+    else { setNotice("Penugasan berhasil dihapus."); await openTripTeam(selectedTrip); }
+    setAssignmentBusy(false);
   }
 
   async function signIn(event) {
@@ -422,9 +469,21 @@ export default function Admin({ onExit }) {
           <button className="admin-primary" disabled={busy || !canEditSection(section)}>{busy?"Menyimpan…":"Simpan data"}</button>
         </form>}
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{resources[section].columns.map(c=><th key={c}>{c.replaceAll("_"," ")}</th>)}<th>Aksi</th></tr></thead><tbody>
-          {(section==="team" ? filteredTeam : rows).map(row=><tr key={row.id}>{resources[section].columns.map(c=><td key={c}>{c==="price_per_person"||c==="price_per_day"?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(row[c]||0):c==="account_status"?<span className={`admin-status status-${row[c] || "unknown"}`}>{({pending:"Menunggu",active:"Aktif",suspended:"Nonaktif",rejected:"Ditolak"})[row[c]] || row[c] || "—"}</span>:c==="role"?(cmsRoles.find(r=>r.id===row.primary_role_id)?.role_name || row.role || "—"):row[c] ?? "—"}</td>)}<td className="admin-row-actions">{section==="team" ? (row.account_status==="pending" ? <><select aria-label="Pilih jabatan pengguna" value={roleChoices[row.id] || "editor"} onChange={e=>setRoleChoices(current=>({...current,[row.id]:e.target.value}))}>{cmsRoles.filter(r=>r.role_key!=="owner" || profile.role==="admin").map(r=><option key={r.id} value={r.role_key}>{r.role_name}</option>)}</select><button type="button" className="admin-action" disabled={busy} onClick={()=>reviewRegistration(row,"approve")}>Setujui</button><button type="button" className="admin-action danger" disabled={busy} onClick={()=>reviewRegistration(row,"reject")}>Tolak</button></> : row.account_status==="active" && row.role!=="admin" ? <button type="button" className="admin-action danger" disabled={busy} onClick={()=>changeAccountStatus(row,"suspended")}>Nonaktifkan</button> : row.account_status==="suspended" ? <button type="button" className="admin-action" disabled={busy} onClick={()=>changeAccountStatus(row,"active")}>Aktifkan</button> : <span>—</span>) : canEditSection(section) && <><button type="button" className="admin-action" onClick={()=>startEdit(section,row)}>Edit</button>{<><select aria-label="Ubah status" value={row.status} onChange={e=>changeStatus(row,e.target.value)}>{(section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select><button type="button" className="admin-action danger" onClick={()=>deleteRecord(row)}>Hapus</button></>}</>}</td></tr>)}
+          {(section==="team" ? filteredTeam : rows).map(row=><tr key={row.id}>{resources[section].columns.map(c=><td key={c}>{c==="price_per_person"||c==="price_per_day"?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(row[c]||0):c==="account_status"?<span className={`admin-status status-${row[c] || "unknown"}`}>{({pending:"Menunggu",active:"Aktif",suspended:"Nonaktif",rejected:"Ditolak"})[row[c]] || row[c] || "—"}</span>:c==="role"?(cmsRoles.find(r=>r.id===row.primary_role_id)?.role_name || row.role || "—"):row[c] ?? "—"}</td>)}<td className="admin-row-actions">{section==="team" ? (row.account_status==="pending" ? <><select aria-label="Pilih jabatan pengguna" value={roleChoices[row.id] || "editor"} onChange={e=>setRoleChoices(current=>({...current,[row.id]:e.target.value}))}>{cmsRoles.filter(r=>r.role_key!=="owner" || profile.role==="admin").map(r=><option key={r.id} value={r.role_key}>{r.role_name}</option>)}</select><button type="button" className="admin-action" disabled={busy} onClick={()=>reviewRegistration(row,"approve")}>Setujui</button><button type="button" className="admin-action danger" disabled={busy} onClick={()=>reviewRegistration(row,"reject")}>Tolak</button></> : row.account_status==="active" && row.role!=="admin" ? <button type="button" className="admin-action danger" disabled={busy} onClick={()=>changeAccountStatus(row,"suspended")}>Nonaktifkan</button> : row.account_status==="suspended" ? <button type="button" className="admin-action" disabled={busy} onClick={()=>changeAccountStatus(row,"active")}>Aktifkan</button> : <span>—</span>) : canEditSection(section) && <><button type="button" className="admin-action" onClick={()=>startEdit(section,row)}>Edit</button>{<><select aria-label="Ubah status" value={row.status} onChange={e=>changeStatus(row,e.target.value)}>{(section==="trips"?["draft","published","full","closed","cancelled","completed"]:["draft","published","archived"]).map(v=><option key={v}>{v}</option>)}</select>{section==="trips" && <button type="button" className="admin-action" onClick={()=>openTripTeam(row)}>Kelola tim</button>}<button type="button" className="admin-action danger" onClick={()=>deleteRecord(row)}>Hapus</button></>}</>}</td></tr>)}
           {!(section==="team" ? filteredTeam : rows).length && <tr><td colSpan={resources[section].columns.length+1} className="admin-empty">Belum ada data. Tambahkan data pertama melalui tombol di atas.</td></tr>}
         </tbody></table></div>
+        {section==="trips" && selectedTrip && <section className="admin-editor trip-team-panel">
+          <div className="admin-editor-head"><div><span className="admin-kicker">TRIP OPERATIONS</span><h3>Tim perjalanan — {selectedTrip.title}</h3><p>Penugasan Trip Leader dan Teman Perjalanan untuk jadwal ini.</p></div><button type="button" className="admin-action" onClick={()=>setSelectedTrip(null)}>Tutup</button></div>
+          {assignmentBusy && <p>Memuat penugasan…</p>}
+          <form className="trip-assignment-form" onSubmit={addTripAssignment}>
+            <label>Anggota aktif<select value={assignmentMemberId} onChange={e=>setAssignmentMemberId(e.target.value)} required><option value="">Pilih anggota tim</option>{assignableMembers.filter(m=>!tripAssignments.some(a=>a.profile_id===m.profile_id)).map(m=><option key={m.profile_id} value={m.profile_id}>{m.full_name} · {m.role_name}</option>)}</select></label>
+            <button className="admin-primary compact" disabled={assignmentBusy || !assignmentMemberId}><Plus size={15}/>Tugaskan ke trip</button>
+          </form>
+          <div className="trip-assignment-list">
+            {tripAssignments.map(a=>{const member=assignableMembers.find(m=>m.profile_id===a.profile_id);return <div className="trip-assignment-row" key={a.id}><div><strong>{member?.full_name || "Anggota tim"}</strong><small>{member?.role_name || a.assignment_role}</small></div><span className="admin-status">{a.assignment_role==="trip_leader"?"Trip Leader":a.assignment_role==="travel_companion"?"Teman Perjalanan":a.assignment_role}</span><button type="button" className="admin-action danger" disabled={assignmentBusy} onClick={()=>removeTripAssignment(a)}>Lepas</button></div>;})}
+            {!tripAssignments.length && !assignmentBusy && <div className="admin-empty">Belum ada anggota yang ditugaskan ke trip ini.</div>}
+          </div>
+        </section>}
       </div>}
     </section>
   </main>;
