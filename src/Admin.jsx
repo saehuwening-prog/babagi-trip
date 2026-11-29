@@ -49,6 +49,7 @@ export default function Admin({ onExit }) {
   const [selectedRoleId, setSelectedRoleId] = useState("");
   const [newRole, setNewRole] = useState({ role_key: "", role_name: "", description: "", parent_role_id: "", hierarchy_level: 20 });
   const [section, setSection] = useState("overview");
+  const [sectionHistory, setSectionHistory] = useState([]);
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [form, setForm] = useState(null);
@@ -112,6 +113,26 @@ export default function Admin({ onExit }) {
     loadProfile();
     return () => { active = false; };
   }, [session]);
+
+  function navigateSection(target) {
+    if (!target || target === section) return;
+    setSectionHistory(history => [...history, section]);
+    setSection(target);
+    setShowForm(false);
+    setSelectedTrip(null);
+    setError("");
+    setNotice("");
+  }
+
+  function goBack() {
+    const previous = sectionHistory[sectionHistory.length - 1] || "overview";
+    setSectionHistory(history => history.slice(0, -1));
+    setSection(previous);
+    setShowForm(false);
+    setSelectedTrip(null);
+    setError("");
+    setNotice("");
+  }
 
   async function loadRows(target = section) {
     if (!session || !profile || (target === "team" ? profile.role !== "admin" : !["admin", "editor", "operator_trip"].includes(profile.role))) return;
@@ -463,19 +484,19 @@ export default function Admin({ onExit }) {
 
   return <main className="admin-shell">
     <aside className="admin-sidebar"><a className="admin-mark" href="/">BABAGI <span>CMS</span></a><div className="admin-side-label">WORKSPACE</div>
-      {sections.filter(item=>canAccessSection(item.id)).map(item=><button key={item.id} className={section===item.id?"active":""} onClick={()=>{setSection(item.id);setShowForm(false);setNotice("");}}><item.icon size={17}/>{item.label}</button>)}
+      {sections.filter(item=>canAccessSection(item.id)).map(item=><button key={item.id} className={section===item.id?"active":""} onClick={()=>navigateSection(item.id)}><item.icon size={17}/>{item.label}</button>)}
       <div className="admin-side-bottom"><ShieldCheck size={16}/><span>{profile.full_name || session.user.email}<small>{roleLabel}</small></span></div>
       <button className="admin-logout" onClick={signOut}><LogOut size={16}/>Keluar</button>
     </aside>
     <section className="admin-main">
-      <header className="admin-topbar"><div><span> BABAGI / CMS </span><h1>{sections.find(x=>x.id===section)?.label}</h1></div><div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a><button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button></div></header>
+      <header className="admin-topbar"><div className="admin-topbar-title"><button type="button" className="admin-back-button" onClick={goBack} disabled={section==="overview"&&!sectionHistory.length}><span aria-hidden="true">←</span> Kembali</button><div><span> BABAGI / CMS </span><h1>{sections.find(x=>x.id===section)?.label}</h1></div></div><div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a><button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button></div></header>
       {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
       {section==="overview" ? <div className="admin-overview">
         <div className="admin-welcome"><div className="admin-kicker">BABAGI / OPERATION CONTROL</div><h2>Selamat bekerja, {profile.full_name || "Tim BABAGI"}.</h2><p>Pantau aktivitas perjalanan, pemesanan, konten, dan tim dalam satu ruang kerja.</p><button className="admin-primary compact" onClick={()=>loadRows("overview")} disabled={busy}><RefreshCw size={15}/> Perbarui ringkasan</button></div>
         <div className="admin-section-caption"><div><span>OVERVIEW</span><h3>Ringkasan operasional</h3></div><small>Data yang tampil mengikuti hak akses akun aktif</small></div>
         <div className="admin-stat-grid admin-dashboard-stats"><div><span>Program</span><strong>{dashboard.programs}</strong><small>Program tersimpan</small></div><div><span>Jadwal Trip</span><strong>{dashboard.trips}</strong><small>Total jadwal</small></div><div><span>Booking</span><strong>{dashboard.bookings}</strong><small>{dashboard.participants} peserta terdaftar</small></div><div><span>Menunggu Persetujuan</span><strong>{dashboard.pending}</strong><small>Akun CMS baru</small></div></div>
-        <div className="admin-dashboard-columns"><section className="admin-panel"><div className="admin-panel-head"><div><span>AKTIVITAS TERBARU</span><h3>Booking terbaru</h3></div><button className="admin-action" onClick={()=>setSection("bookings")}>Lihat semua →</button></div>{dashboard.recentBookings.length ? <div className="admin-recent-list">{dashboard.recentBookings.map(item=><div className="admin-recent-row" key={item.id}><div className="admin-recent-main"><strong>{item.booker_name || item.booking_code}</strong><small>{item.trip_schedules?.title || "Trip belum ditentukan"} · {item.booking_code}</small></div><div className="admin-recent-meta"><b>Rp {formatIDR(item.total_amount)}</b><small>{item.booking_status}</small></div></div>)}</div> : <div className="admin-empty-state"><strong>Belum ada booking</strong><span>Booking terbaru akan tampil di sini.</span></div>}</section><section className="admin-panel admin-panel-side"><div className="admin-panel-head"><div><span>CONTENT & FINANCE</span><h3>Ikhtisar</h3></div></div><div className="admin-mini-metric"><span>Artikel Journal</span><strong>{dashboard.articles}</strong></div><div className="admin-mini-metric"><span>Nilai pembayaran terverifikasi</span><strong>Rp {formatIDR(dashboard.paid)}</strong></div><div className="admin-mini-metric"><span>Total peserta</span><strong>{dashboard.participants}</strong></div><button className="admin-primary compact" onClick={()=>setSection("bookings")}>Buka Booking & Peserta</button></section></div>
-        <div className="admin-quick-grid">{sections.filter(x=>x.id!=="overview" && canAccessSection(x.id)).map(x=><button key={x.id} onClick={()=>setSection(x.id)}><x.icon/><span>Kelola {x.label}</span><b>→</b></button>)}</div>
+        <div className="admin-dashboard-columns"><section className="admin-panel"><div className="admin-panel-head"><div><span>AKTIVITAS TERBARU</span><h3>Booking terbaru</h3></div><button className="admin-action" onClick={()=>navigateSection("bookings")}>Lihat semua →</button></div>{dashboard.recentBookings.length ? <div className="admin-recent-list">{dashboard.recentBookings.map(item=><div className="admin-recent-row" key={item.id}><div className="admin-recent-main"><strong>{item.booker_name || item.booking_code}</strong><small>{item.trip_schedules?.title || "Trip belum ditentukan"} · {item.booking_code}</small></div><div className="admin-recent-meta"><b>Rp {formatIDR(item.total_amount)}</b><small>{item.booking_status}</small></div></div>)}</div> : <div className="admin-empty-state"><strong>Belum ada booking</strong><span>Booking terbaru akan tampil di sini.</span></div>}</section><section className="admin-panel admin-panel-side"><div className="admin-panel-head"><div><span>CONTENT & FINANCE</span><h3>Ikhtisar</h3></div></div><div className="admin-mini-metric"><span>Artikel Journal</span><strong>{dashboard.articles}</strong></div><div className="admin-mini-metric"><span>Nilai pembayaran terverifikasi</span><strong>Rp {formatIDR(dashboard.paid)}</strong></div><div className="admin-mini-metric"><span>Total peserta</span><strong>{dashboard.participants}</strong></div><button className="admin-primary compact" onClick={()=>setSection("bookings")}>Buka Booking & Peserta</button></section></div>
+        <div className="admin-quick-grid">{sections.filter(x=>x.id!=="overview" && canAccessSection(x.id)).map(x=><button key={x.id} onClick={()=>navigateSection(x.id)}><x.icon/><span>Kelola {x.label}</span><b>→</b></button>)}</div>
         <p className="admin-hint">Data booking, peserta, dan pembayaran hanya dapat diakses oleh tim BABAGI yang memiliki izin CMS.</p>
       </div> : section==="bookings" ? <div className="admin-content">
         <div className="admin-content-head"><div><h2>Booking masuk</h2><p>{filteredBookings.length} dari {rows.length} booking · data privat</p></div><button className="admin-primary compact" onClick={()=>loadRows("bookings")} disabled={busy}><RefreshCw size={16}/>Muat ulang</button></div>
