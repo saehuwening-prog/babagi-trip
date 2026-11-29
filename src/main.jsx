@@ -263,6 +263,7 @@ function FullMoonPage({go,siteContent=[]}) {
   const isEN=lang==="en";
   const content = Object.fromEntries(siteContent.filter(item=>item.page==="fullmoon").map(item=>[item.content_key,item]));
   const editable = (key,fallback) => content[key]?.content || fallback;
+  const image = (key,fallback) => content[key]?.image_url || fallback;
   return <>
     <HeaderSpace/>
     <main className="fullmoon-page">
