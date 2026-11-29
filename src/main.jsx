@@ -242,7 +242,7 @@ function App() {
       </div>
     </header>
 
-    {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent}/>}
+    {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "journal" && <JournalPage go={go} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
@@ -256,7 +256,7 @@ function App() {
 }
 
 function HeaderSpace(){ return <div className="header-space"/>; }
-function Home({go,openTrip,siteContent=[]}) {
+function Home({go,openTrip,siteContent=[],websiteTrips=[]}) {
   const {lang}=useLanguage();
   const content = Object.fromEntries(siteContent.filter(item=>item.page==="home").map(item=>[item.content_key,item]));
   const editable = (key,fallback) => content[key]?.content || fallback;
