@@ -172,8 +172,9 @@ export default function Admin({ onExit }) {
     const { error: deleteError } = await supabase.from("cms_role_permissions").delete().eq("role_id", selectedRoleId);
     if (deleteError) { setError(deleteError.message); setBusy(false); return; }
     const payload = selected.map(permission_id => ({ role_id: selectedRoleId, permission_id, allowed: true }));
-    if (payload.length) { const { error: saveError } = await supabase.from("cms_role_permissions").insert(payload); if (saveError) setError(saveError.message); }
-    if (!error) setNotice("Hak akses jabatan berhasil disimpan.");
+    let saveFailed = false;
+    if (payload.length) { const { error: saveError } = await supabase.from("cms_role_permissions").insert(payload); if (saveError) { setError(saveError.message); saveFailed = true; } }
+    if (!saveFailed) setNotice("Hak akses jabatan berhasil disimpan.");
     await loadRows("team"); setBusy(false);
   }
 
