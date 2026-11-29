@@ -43,6 +43,11 @@ export default function Admin({ onExit }) {
   const [fullName, setFullName] = useState("");
   const [authMode, setAuthMode] = useState("signin");
   const [roleChoices, setRoleChoices] = useState({});
+  const [cmsRoles, setCmsRoles] = useState([]);
+  const [cmsPermissions, setCmsPermissions] = useState([]);
+  const [rolePermissionRows, setRolePermissionRows] = useState([]);
+  const [selectedRoleId, setSelectedRoleId] = useState("");
+  const [newRole, setNewRole] = useState({ role_key: "", role_name: "", description: "", parent_role_id: "", hierarchy_level: 20 });
   const [section, setSection] = useState("overview");
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -102,6 +107,18 @@ export default function Admin({ onExit }) {
         const { data, error: queryError } = await supabase.from(config.table).select(selection).order("created_at", { ascending: false });
         if (queryError) throw queryError;
         setRows(data || []);
+        if (target === "team") {
+          const [rolesRes, permsRes, rolePermsRes] = await Promise.all([
+            supabase.from("cms_roles").select("*").order("hierarchy_level", { ascending: false }),
+            supabase.from("cms_permissions").select("*").order("module_key").order("action_key"),
+            supabase.from("cms_role_permissions").select("role_id,permission_id,allowed")
+          ]);
+          if (rolesRes.error) throw rolesRes.error;
+          if (permsRes.error) throw permsRes.error;
+          if (rolePermsRes.error) throw rolePermsRes.error;
+          setCmsRoles(rolesRes.data || []); setCmsPermissions(permsRes.data || []); setRolePermissionRows(rolePermsRes.data || []);
+          if (!selectedRoleId && rolesRes.data?.length) setSelectedRoleId(rolesRes.data[0].id);
+        }
       }
     } catch (err) { setError(err.message || "Gagal memuat data."); }
     finally { setBusy(false); }
@@ -136,6 +153,32 @@ export default function Admin({ onExit }) {
     if (authError) setError(authError.message);
     else { setNotice(data.session ? "Pendaftaran diterima. Akun menunggu persetujuan Admin Office sebelum dapat digunakan." : "Pendaftaran diterima. Periksa email untuk konfirmasi, lalu tunggu persetujuan Admin Office."); setAuthMode("signin"); setPassword(""); }
     setBusy(false);
+  }
+
+  async function createCmsRole(event) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    const key = newRole.role_key.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    if (!key || !newRole.role_name.trim()) { setError("Kode dan nama jabatan wajib diisi."); setBusy(false); return; }
+    const { data, error: insertError } = await supabase.from("cms_roles").insert({ role_key: key, role_name: newRole.role_name.trim(), description: newRole.description.trim() || null, parent_role_id: newRole.parent_role_id || null, hierarchy_level: Number(newRole.hierarchy_level || 0), is_system: false }).select().single();
+    if (insertError) setError(insertError.message);
+    else { setNotice("Jabatan baru berhasil dibuat."); setNewRole({ role_key: "", role_name: "", description: "", parent_role_id: "", hierarchy_level: 20 }); await loadRows("team"); setSelectedRoleId(data.id); }
+    setBusy(false);
+  }
+
+  async function saveRolePermissions() {
+    if (!selectedRoleId) return;
+    setBusy(true); setError(""); setNotice("");
+    const selected = rolePermissionRows.filter(x => x.role_id === selectedRoleId && x.allowed).map(x => x.permission_id);
+    const { error: deleteError } = await supabase.from("cms_role_permissions").delete().eq("role_id", selectedRoleId);
+    if (deleteError) { setError(deleteError.message); setBusy(false); return; }
+    const payload = selected.map(permission_id => ({ role_id: selectedRoleId, permission_id, allowed: true }));
+    if (payload.length) { const { error: saveError } = await supabase.from("cms_role_permissions").insert(payload); if (saveError) setError(saveError.message); }
+    if (!error) setNotice("Hak akses jabatan berhasil disimpan.");
+    await loadRows("team"); setBusy(false);
+  }
+
+  function toggleRolePermission(permissionId, allowed) {
+    setRolePermissionRows(current => [...current.filter(x => !(x.role_id === selectedRoleId && x.permission_id === permissionId)), ...(allowed ? [{ role_id: selectedRoleId, permission_id: permissionId, allowed: true }] : [])]);
   }
 
   async function reviewRegistration(row, decision) {
@@ -318,7 +361,23 @@ export default function Admin({ onExit }) {
       </div> : <div className="admin-content">
         <div className="admin-content-head"><div><h2>{resources[section].title}</h2><p>{rows.length} data tersimpan</p></div>{section!=="team" && canEditSection(section) && <button className="admin-primary compact" onClick={()=>startCreate(section)}><Plus size={16}/>Tambah {resources[section].title}</button>}</div>
         {section==="team" && <div className="admin-hint"><strong>Persetujuan akun CMS.</strong> Pendaftar baru berstatus pending dan belum dapat masuk. Pilih role yang sesuai sebelum menyetujui. Saat ini persetujuan dan perubahan status akun hanya dapat dilakukan oleh Owner/Admin karena kebijakan akses lama masih menjadi pengaman utama.</div>}
-        {section==="website" && <div className="admin-hint"><strong>Panduan kode konten:</strong> Home: home_hero_title, home_hero_description, home_intro_description, home_hero_image, home_program_eyebrow, home_program_title, home_program_description, home_mosaic_large_image, home_mosaic_top_image, home_mosaic_bottom_image, home_program_sea_image, home_program_mountain_image, home_program_lembur_image, home_trip_eyebrow, home_trip_title, home_trip_description, home_journal_eyebrow, home_journal_title, home_journal_description, home_manifesto_title, home_manifesto_description, home_approach_title, home_approach_description, home_approach_image, home_booking_title, home_booking_description. Full Moon: fullmoon_hero_title, fullmoon_hero_description, fullmoon_intro_title, fullmoon_intro_description, fullmoon_landscape_title, fullmoon_practice_title, fullmoon_practice_description, fullmoon_cta_title, fullmoon_cta_description; gambar gunakan akhiran _image. Open Trip: open_trip_title, open_trip_description, open_trip_hero_image. JALUR: jalur_hero_title, jalur_hero_description, jalur_hero_caption, jalur_hero_image, jalur_intro_title, jalur_intro_description. Booking: booking_title, booking_description. Journal: journal_title, journal_description, journal_hero_image. Isi kode konten persis, pilih halaman sesuai, lalu atur status Published. Untuk menghapus, gunakan tombol Hapus; konten publik akan hilang setelah data dimuat ulang.</div>}
+        {section==="team" && <section className="admin-role-manager">
+          <h3>Struktur organisasi & hak akses</h3>
+          <p>Jabatan dapat ditambahkan dengan menentukan atasan dan tingkat hierarki. Hak akses di bawah ini merupakan katalog konfigurasi; pembatasan akses database tetap mengikuti kebijakan aktif.</p>
+          <form className="admin-role-create" onSubmit={createCmsRole}>
+            <label>Kode jabatan<input value={newRole.role_key} onChange={e=>setNewRole({...newRole,role_key:e.target.value})} placeholder="contoh: trip_coordinator" required/></label>
+            <label>Nama jabatan<input value={newRole.role_name} onChange={e=>setNewRole({...newRole,role_name:e.target.value})} placeholder="Nama jabatan" required/></label>
+            <label>Atasan<select value={newRole.parent_role_id} onChange={e=>setNewRole({...newRole,parent_role_id:e.target.value})}><option value="">Tidak ditentukan</option>{cmsRoles.map(r=><option key={r.id} value={r.id}>{r.role_name}</option>)}</select></label>
+            <label>Tingkat hierarki<input type="number" value={newRole.hierarchy_level} onChange={e=>setNewRole({...newRole,hierarchy_level:e.target.value})}/></label>
+            <label className="role-description">Deskripsi<input value={newRole.description} onChange={e=>setNewRole({...newRole,description:e.target.value})} placeholder="Tanggung jawab jabatan"/></label>
+            <button className="admin-primary" disabled={busy}><Plus size={16}/>Tambah jabatan</button>
+          </form>
+          <div className="admin-role-permissions">
+            <label>Pilih jabatan untuk mengatur hak akses<select value={selectedRoleId} onChange={e=>setSelectedRoleId(e.target.value)}>{cmsRoles.map(r=><option key={r.id} value={r.id}>{r.role_name}</option>)}</select></label>
+            {cmsPermissions.length ? <div className="admin-permission-grid">{cmsPermissions.map(p=><label key={p.id}><input type="checkbox" checked={rolePermissionRows.some(x=>x.role_id===selectedRoleId && x.permission_id===p.id && x.allowed)} onChange={e=>toggleRolePermission(p.id,e.target.checked)}/><span><strong>{p.permission_key}</strong><small>{p.description || p.module_key}</small></span></label>)}</div> : <p>Daftar izin belum tersedia.</p>}
+            <button type="button" className="admin-primary" disabled={busy || !selectedRoleId} onClick={saveRolePermissions}>Simpan hak akses</button>
+          </div>
+        </section>}{section==="website" && <div className="admin-hint"><strong>Panduan kode konten:</strong> Home: home_hero_title, home_hero_description, home_intro_description, home_hero_image, home_program_eyebrow, home_program_title, home_program_description, home_mosaic_large_image, home_mosaic_top_image, home_mosaic_bottom_image, home_program_sea_image, home_program_mountain_image, home_program_lembur_image, home_trip_eyebrow, home_trip_title, home_trip_description, home_journal_eyebrow, home_journal_title, home_journal_description, home_manifesto_title, home_manifesto_description, home_approach_title, home_approach_description, home_approach_image, home_booking_title, home_booking_description. Full Moon: fullmoon_hero_title, fullmoon_hero_description, fullmoon_intro_title, fullmoon_intro_description, fullmoon_landscape_title, fullmoon_practice_title, fullmoon_practice_description, fullmoon_cta_title, fullmoon_cta_description; gambar gunakan akhiran _image. Open Trip: open_trip_title, open_trip_description, open_trip_hero_image. JALUR: jalur_hero_title, jalur_hero_description, jalur_hero_caption, jalur_hero_image, jalur_intro_title, jalur_intro_description. Booking: booking_title, booking_description. Journal: journal_title, journal_description, journal_hero_image. Isi kode konten persis, pilih halaman sesuai, lalu atur status Published. Untuk menghapus, gunakan tombol Hapus; konten publik akan hilang setelah data dimuat ulang.</div>}
         {showForm && <form className="admin-editor" onSubmit={saveRecord}><div className="admin-editor-head"><h3>{editingId ? "Edit" : "Tambah"} {resources[section].title}</h3><button type="button" onClick={()=>setShowForm(false)}><X size={18}/></button></div>
           {Object.entries(form).map(([key,value])=><label key={key}>{({page:"Halaman",content_key:"Kode konten (unik)",label:"Nama elemen",content:"Teks / isi konten",image_url:"URL gambar",region:"Wilayah tarif",vehicle_name:"Jenis kendaraan",capacity:"Kapasitas penumpang",price_per_day:"Harga per hari (IDR)",min_days:"Minimal durasi (hari)",inclusions:"Termasuk / keterangan",is_active:"Tampilkan di website",slug:"Slug",name:"Nama program",tagline:"Tagline",description:"Deskripsi",program_type:"Tipe program",is_flagship:"Program utama",status:"Status",program_id:"Program induk",title:"Judul trip",start_date:"Tanggal mulai",end_date:"Tanggal selesai",meeting_point:"Meeting point",duration_label:"Durasi",price_per_person:"Harga per peserta (IDR)",booking_fee_per_person:"Booking fee per peserta (IDR)",quota:"Kuota peserta",short_description:"Deskripsi singkat",itinerary_text:"Itinerary — satu agenda per baris, format: Hari 1 | Deskripsi",inclusions_text:"Termasuk — satu item per baris",exclusions_text:"Tidak termasuk — satu item per baris",excerpt:"Ringkasan artikel",body_markdown:"Isi artikel (Markdown)",cover_image_url:"URL gambar cover",thumbnail_image_url:"Foto thumbnail Open Trip",hero_image_url:"Foto hero detail trip",category:"Kategori",seo_title:"SEO title",seo_description:"SEO description"})[key] || key}
             {key==="program_id" ? <select required value={value} onChange={e=>setForm({...form,[key]:e.target.value})}><option value="">Pilih program</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
