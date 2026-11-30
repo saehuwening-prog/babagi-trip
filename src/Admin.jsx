@@ -298,6 +298,16 @@ export default function Admin({ onExit }) {
     setBusy(false);
   }
 
+  async function sendPasswordReset(event) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`
+    });
+    if (resetError) setError(resetError.message);
+    else setNotice("Jika alamat email terdaftar, tautan pemulihan akan dikirim. Periksa inbox dan folder spam.");
+    setBusy(false);
+  }
+
   async function signUp(event) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() } } });
@@ -515,16 +525,16 @@ export default function Admin({ onExit }) {
 
   if (!isSupabaseConfigured) return <main className="admin-shell"><div className="admin-login"><h1>CMS BABAGI</h1><p>Konfigurasi Supabase belum tersedia.</p></div></main>;
   if (loading || (session && !profile && !error)) return <main className="admin-shell"><div className="admin-login">Memeriksa sesi admin…</div></main>;
-  if (!session) return <main className="admin-shell"><form className="admin-login" onSubmit={authMode === "signup" ? signUp : signIn}>
+  if (!session) return <main className="admin-shell"><form className="admin-login" onSubmit={authMode === "signup" ? signUp : authMode === "forgot" ? sendPasswordReset : signIn}>
     <a className="admin-back" href="/">← Kembali ke website</a><div className="admin-mark">BABAGI <span>CMS</span></div>
-    <div className="admin-kicker">CONTENT MANAGEMENT SYSTEM</div><h1>{authMode === "signup" ? "Daftar akun." : "Selamat datang."}</h1><p>{authMode === "signup" ? "Buat akun CMS BABAGI. Akun baru hanya dapat digunakan setelah disetujui Admin Office." : "Masuk untuk mengelola program, jadwal perjalanan, dan BABAGI Journal."}</p>
+    <div className="admin-kicker">CONTENT MANAGEMENT SYSTEM</div><h1>{authMode === "signup" ? "Daftar akun." : authMode === "forgot" ? "Pulihkan password." : "Selamat datang."}</h1><p>{authMode === "signup" ? "Buat akun CMS BABAGI. Akun baru hanya dapat digunakan setelah disetujui Admin Office." : authMode === "forgot" ? "Masukkan email akun CMS. Kami akan mengirim tautan untuk membuat password baru." : "Masuk untuk mengelola program, jadwal perjalanan, dan BABAGI Journal."}</p>
     {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
     {authMode === "signup" && <label>Nama lengkap<input type="text" autoComplete="name" required value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Nama lengkap"/></label>}
     <label>Email<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@babagi.id"/></label>
-    <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password akun admin"/></label>
-    <button className="admin-primary" disabled={busy}><LogIn size={16}/>{busy?"Memproses…":authMode === "signup" ? "Daftar akun" : "Masuk CMS"}</button>
-    <button type="button" className="admin-auth-switch" onClick={()=>{setAuthMode(authMode === "signup" ? "signin" : "signup");setError("");setNotice("");}}>{authMode === "signup" ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar di sini"}</button>
-    <small>Pendaftaran terbuka, tetapi seluruh akun baru menunggu persetujuan Admin Office sebelum memperoleh akses CMS.</small>
+    {authMode !== "forgot" && <label>Password<input type="password" autoComplete={authMode === "signup" ? "new-password" : "current-password"} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password akun admin"/></label>}
+    <button className="admin-primary" disabled={busy}><LogIn size={16}/>{busy?"Memproses…":authMode === "signup" ? "Daftar akun" : authMode === "forgot" ? "Kirim tautan pemulihan" : "Masuk CMS"}</button>
+    {authMode === "forgot" ? <button type="button" className="admin-auth-switch" onClick={()=>{setAuthMode("signin");setError("");setNotice("");}}>Kembali ke login</button> : <><button type="button" className="admin-auth-switch" onClick={()=>{setAuthMode(authMode === "signup" ? "signin" : "signup");setError("");setNotice("");}}>{authMode === "signup" ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar di sini"}</button>{authMode === "signin" && <button type="button" className="admin-auth-switch" onClick={()=>{setAuthMode("forgot");setError("");setNotice("");}}>Lupa password?</button>}</>}
+    {authMode === "signup" && <small>Pendaftaran terbuka, tetapi seluruh akun baru menunggu persetujuan Admin Office sebelum memperoleh akses CMS.</small>}
   </form></main>;
   if (!authorized) return <main className="admin-shell"><div className="admin-login"><div className="admin-mark">BABAGI <span>CMS</span></div><h1>{profile?.account_status === "pending" ? "Menunggu persetujuan." : "Akses belum tersedia."}</h1><p>{profile?.account_status === "pending" ? "Pendaftaran akun sudah tercatat. Admin Office akan meninjau dan menetapkan akses sebelum akun ini dapat masuk ke CMS." : error || "Akun ini belum memiliki akses CMS."}</p><button className="admin-primary" onClick={signOut}>Keluar</button></div></main>;
 
