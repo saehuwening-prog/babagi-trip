@@ -1436,3 +1436,145 @@
 .nt-management-section .admin-table-wrap,.new-trip-cms>.admin-table-wrap{border:1px solid #edf0ec;border-radius:10px;overflow:auto}
 @media(max-width:900px){.nt-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.nt-dashboard-stats{grid-template-columns:1fr 1fr;gap:8px}.nt-dashboard-stat{padding:13px;min-height:96px}.nt-dashboard-stat strong{font-size:23px}.nt-dashboard-section-head{align-items:flex-start}}
+
+
+/* BABAGI CMS V1.0 — minimal App Shell and dynamic navigation */
+.admin-shell{
+  min-height:100vh;
+  display:flex;
+  background:#F5F7F4;
+  color:#263A30;
+}
+.admin-sidebar{
+  width:258px;
+  min-width:258px;
+  height:100vh;
+  min-height:100vh;
+  position:sticky;
+  top:0;
+  display:flex;
+  flex-direction:column;
+  padding:24px 16px 18px;
+  background:#173529;
+  color:#F5F7F4;
+  overflow:hidden;
+}
+.admin-sidebar .admin-mark{
+  display:block;
+  padding:5px 14px 28px;
+  color:#fff;
+  text-decoration:none;
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:3.5px;
+}
+.admin-sidebar .admin-mark span{color:#C8D8CB}
+.admin-sidebar-nav{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:0 2px 12px;
+}
+.admin-nav-group{margin:0 0 13px}
+.admin-sidebar .admin-nav-group-toggle{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:34px;
+  padding:7px 12px;
+  margin:0 0 3px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:#AFC1B2;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.2px;
+  cursor:pointer;
+}
+.admin-nav-group-toggle svg{transition:transform .18s ease}
+.admin-nav-group-toggle svg.expanded{transform:rotate(180deg)}
+.admin-sidebar .admin-nav-group-toggle:hover{background:#ffffff0d;color:#fff;transform:none}
+.admin-nav-group-items{display:grid;gap:3px}
+.admin-sidebar .admin-nav-group-items>button{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  width:100%;
+  min-height:43px;
+  padding:10px 13px;
+  margin:0;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#D5E0D7;
+  text-align:left;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+}
+.admin-nav-group-items>button span{overflow:hidden;text-overflow:ellipsis}
+.admin-sidebar .admin-nav-group-items>button.active{
+  background:#31523E;
+  color:#fff;
+  box-shadow:inset 3px 0 0 #A8C59D;
+}
+.admin-sidebar .admin-nav-group-items>button:hover{background:#294535;color:#fff;transform:none}
+.admin-side-bottom{
+  flex:none;
+  margin:8px 4px 0;
+  padding:16px 8px 12px;
+  border-top:1px solid #ffffff24;
+  color:#fff;
+}
+.admin-sidebar .admin-logout{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:42px;
+  margin:4px 4px 0;
+  padding:10px;
+  border:0;
+  border-top:1px solid #ffffff20;
+  background:transparent;
+  color:#D5E0D7;
+  text-align:left;
+  font-size:13px;
+  cursor:pointer;
+}
+.admin-sidebar .admin-logout:hover{color:#fff;background:#ffffff0b}
+.admin-main{flex:1;min-width:0;width:calc(100% - 258px)}
+.admin-topbar-title{display:flex;align-items:center;gap:16px}
+.admin-mobile-menu{display:none;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid #E2E9E1;border-radius:9px;background:#fff;color:#263A30}
+@media(max-width:800px){
+  .admin-sidebar{width:238px;min-width:238px}
+  .admin-main{width:calc(100% - 238px)}
+}
+@media(max-width:640px){
+  .admin-shell{display:block;position:relative}
+  .admin-sidebar{
+    position:fixed;
+    z-index:100;
+    top:0;
+    bottom:0;
+    left:0;
+    width:min(290px,84vw);
+    min-width:0;
+    height:100dvh;
+    transform:translateX(-105%);
+    transition:transform .22s ease;
+    box-shadow:12px 0 32px #10201820;
+  }
+  .admin-shell.sidebar-open .admin-sidebar{transform:translateX(0)}
+  .admin-main{width:100%;padding:0 16px 40px}
+  .admin-mobile-menu{display:inline-flex;flex:none}
+  .admin-topbar{align-items:center;flex-direction:row;gap:12px}
+  .admin-topbar-title{min-width:0;gap:10px}
+  .admin-topbar-title>div{min-width:0}
+  .admin-topbar h1{font-size:22px}
+  .admin-top-actions{gap:6px}
+  .admin-top-actions a{display:none}
+  .admin-top-actions button{padding:8px}
+}
