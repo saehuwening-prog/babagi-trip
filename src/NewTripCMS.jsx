@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
 import { Plus, Save, Eye, ChevronDown, ChevronUp, Trash2, UploadCloud, ArrowLeft, RefreshCw } from "lucide-react";
+import TripDetailDashboard from "./TripDetailDashboard";
 
 const blankSchedule = () => ({
   id: null, start_date: "", end_date: "", duration_label: "", meeting_point: "",
@@ -60,6 +61,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const [notice, setNotice] = useState(hasRecovery ? "Isian sebelumnya berhasil dipulihkan dari penyimpanan browser. Periksa kembali sebelum menyimpan." : "");
   const [listLoading, setListLoading] = useState(true);
   const [listMode, setListMode] = useState(true);
+  const [selectedSchedule, setSelectedSchedule] = useState(null);
   const [slugTouched, setSlugTouched] = useState(false);
 
   const completion = useMemo(() => ({
@@ -335,6 +337,8 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const calendarSchedules = scheduleRows.filter(x=>x.start_date===selectedCalendarDate || x.end_date===selectedCalendarDate);
   const calendarTripDates = new Set(scheduleRows.flatMap(x=>[x.start_date,x.end_date]).filter(Boolean));
 
+  if (selectedSchedule) return <TripDetailDashboard schedule={selectedSchedule} product={scheduleProduct(selectedSchedule)} onBack={()=>setSelectedSchedule(null)} onEdit={p=>{setSelectedSchedule(null);if(p)editProduct(p);}} />;
+
   if (listMode) return <div className="admin-content new-trip-cms nt-management-dashboard">
     <div className="admin-content-head"><div><span className="nt-page-eyebrow">TRIP MANAGEMENT</span><h2>Manajemen Trip</h2><p>Kelola program BABAGI, produk trip, dan seluruh jadwal keberangkatan dalam satu tempat.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
     {error && <div className="admin-alert">{error}</div>}
@@ -374,7 +378,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
         <section className="nt-management-section nt-schedules-panel">
           <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">DEPARTURE SCHEDULES</span><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal terhubung maupun jadwal lama tetap dipertahankan.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
           <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Trip</th><th>Tanggal</th><th>Harga / Peserta</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td>{x.trip_product_id ? <button className="admin-action" onClick={()=>{const p=scheduleProduct(x);if(p)editProduct(p);}}>Edit Trip</button> : <span>Data lama</span>} {onManageTeam && <button className="admin-action" onClick={()=>onManageTeam(x)}>Kelola tim</button>}</td></tr>)}
+            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td>{x.trip_product_id ? <button className="admin-primary compact" onClick={()=>setSelectedSchedule(x)}>Detail Trip</button> {scheduleProduct(x) && <button className="admin-action" onClick={()=>editProduct(scheduleProduct(x))}>Edit</button>} : <span>Data lama</span>} {onManageTeam && <button className="admin-action" onClick={()=>onManageTeam(x)}>Kelola tim</button>}</td></tr>)}
             {!scheduleRows.length && <tr><td colSpan="6" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
           </tbody></table></div>
         </section>
