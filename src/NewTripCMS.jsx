@@ -54,7 +54,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(hasRecovery ? "Isian sebelumnya berhasil dipulihkan dari penyimpanan browser. Periksa kembali sebelum menyimpan." : "");
   const [listLoading, setListLoading] = useState(true);
-  const [listMode, setListMode] = useState(true);
+  const [listMode, setListMode] = useState(() => !hasRecovery);
   const [slugTouched, setSlugTouched] = useState(false);
 
   const completion = useMemo(() => ({
