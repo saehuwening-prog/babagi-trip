@@ -19,23 +19,42 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return respond({ error: "Method tidak diizinkan." }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return respond({ error: "Konfigurasi layanan akun belum lengkap di server." }, 500);
+  // Use current Supabase named API keys. Legacy *_ANON_KEY and *_SERVICE_ROLE_KEY are deprecated.
+  const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (!supabaseUrl || !publishableKeysRaw || !secretKeysRaw) {
+    console.error("CMS_CREATE_USER_KEYS_MISSING", {
+      hasUrl: Boolean(supabaseUrl),
+      hasPublishableKeys: Boolean(publishableKeysRaw),
+      hasSecretKeys: Boolean(secretKeysRaw),
+    });
+    return respond({ error: "Konfigurasi API key Supabase belum lengkap di server." }, 500);
+  }
+
+  let publishableKey: string;
+  let secretKey: string;
+  try {
+    publishableKey = JSON.parse(publishableKeysRaw).default;
+    secretKey = JSON.parse(secretKeysRaw).default;
+  } catch (error) {
+    console.error("CMS_CREATE_USER_KEYS_PARSE_FAILED", error);
+    return respond({ error: "Format API key Supabase tidak valid." }, 500);
+  }
+  if (!publishableKey || !secretKey) {
+    return respond({ error: "Default publishable/secret API key Supabase tidak ditemukan." }, 500);
   }
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return respond({ error: "Sesi admin tidak ditemukan." }, 401);
 
-  const callerClient = createClient(supabaseUrl, anonKey, {
+  const callerClient = createClient(supabaseUrl, publishableKey, {
     global: { headers: { Authorization: authHeader } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: callerData, error: callerError } = await callerClient.auth.getUser();
   if (callerError || !callerData.user) return respond({ error: "Sesi login tidak valid atau sudah berakhir." }, 401);
 
-  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+  const adminClient = createClient(supabaseUrl, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
