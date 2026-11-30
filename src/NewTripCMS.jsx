@@ -30,14 +30,29 @@ const sections = [
 ];
 
 export default function NewTripCMS({ user, onBack, onSaved }) {
+  const recoveryKey = `babagi-new-trip-recovery:${user?.id || "anonymous"}`;
+  const [hasRecovery] = useState(() => {
+    try {
+      return Boolean(JSON.parse(window.localStorage.getItem(recoveryKey) || "null")?.form);
+    } catch {
+      return false;
+    }
+  });
   const [programs, setPrograms] = useState([]);
   const [products, setProducts] = useState([]);
-  const [form, setForm] = useState(blankProduct);
+  const [form, setForm] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(recoveryKey) || "null");
+      return saved?.form ? { ...blankProduct(), ...saved.form } : blankProduct();
+    } catch {
+      return blankProduct();
+    }
+  });
   const [expanded, setExpanded] = useState("identity");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState("");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(hasRecovery ? "Isian sebelumnya berhasil dipulihkan dari penyimpanan browser. Periksa kembali sebelum menyimpan." : "");
   const [listLoading, setListLoading] = useState(true);
   const [listMode, setListMode] = useState(true);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -65,6 +80,24 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
   }
 
   useEffect(() => { loadData(); }, []);
+
+  // Keep an in-progress form recoverable if the browser reloads or the tab is closed.
+  // This is browser-only storage; it does not write anything to Supabase.
+  useEffect(() => {
+    try {
+      if (listMode) {
+        window.localStorage.removeItem(recoveryKey);
+        return;
+      }
+      window.localStorage.setItem(recoveryKey, JSON.stringify({
+        form,
+        slugTouched,
+        savedAt: new Date().toISOString()
+      }));
+    } catch (storageError) {
+      console.warn("New Trip recovery storage is unavailable:", storageError);
+    }
+  }, [form, slugTouched, listMode, recoveryKey]);
 
   function update(key, value) {
     setForm(current => ({ ...current, [key]: value }));
