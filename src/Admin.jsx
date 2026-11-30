@@ -66,7 +66,7 @@ export default function Admin({ onExit }) {
   const [bookingParticipants, setBookingParticipants] = useState([]);
   const [bookingPayments, setBookingPayments] = useState([]);
   const [detailBusy, setDetailBusy] = useState(false);
-  const [dashboard, setDashboard] = useState({ programs: 0, trips: 0, articles: 0, bookings: 0, pending: 0, participants: 0, paid: 0, recentBookings: [] });
+  const [dashboard, setDashboard] = useState({ programs: 0, trips: 0, articles: 0, bookings: 0, pending: 0, participants: 0, paid: 0, recentBookings: [], featuredTrips: [], featuredPrograms: [], featuredArticles: [] });
   const [bookingSearch, setBookingSearch] = useState("");
   const [bookingStatusFilter, setBookingStatusFilter] = useState("all");
   const [teamStatusFilter, setTeamStatusFilter] = useState("all");
@@ -151,7 +151,10 @@ export default function Admin({ onExit }) {
           profile.role === "admin" ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "pending") : Promise.resolve({ count: 0, data: [], error: null }),
           supabase.from("participants").select("id", { count: "exact", head: true }),
           supabase.from("payments").select("amount").not("verified_at", "is", null),
-          supabase.from("bookings").select("id,booking_code,booker_name,total_amount,booking_status,created_at,trip_schedules(title)").order("created_at", { ascending: false }).limit(5)
+          supabase.from("bookings").select("id,booking_code,booker_name,total_amount,booking_status,created_at,trip_schedules(title)").order("created_at", { ascending: false }).limit(5),
+          supabase.from("trip_schedules").select("id,title,slug,start_date,end_date,status,cover_image_url,thumbnail_image_url,price_per_person,quota").order("start_date", { ascending: true }).limit(4),
+          supabase.from("programs").select("id,name,slug,tagline,status,program_type,is_flagship").order("created_at", { ascending: false }).limit(4),
+          supabase.from("articles").select("id,title,slug,excerpt,status,cover_image_url,category,created_at").order("created_at", { ascending: false }).limit(4)
         ]);
         setDashboard({
           programs: programData?.length || 0,
@@ -161,7 +164,10 @@ export default function Admin({ onExit }) {
           pending: results[3].error ? 0 : results[3].count || 0,
           participants: results[4].error ? 0 : results[4].count || 0,
           paid: results[5].error ? 0 : (results[5].data || []).reduce((sum, item) => sum + Number(item.amount || 0), 0),
-          recentBookings: results[6].error ? [] : results[6].data || []
+          recentBookings: results[6].error ? [] : results[6].data || [],
+          featuredTrips: results[7].error ? [] : results[7].data || [],
+          featuredPrograms: results[8].error ? [] : results[8].data || [],
+          featuredArticles: results[9].error ? [] : results[9].data || []
         });
       } else {
         const config = resources[target];
@@ -520,6 +526,18 @@ export default function Admin({ onExit }) {
     setBusy(false);
   }
 
+  async function publishDashboardItem(kind, row) {
+    const tableByKind = { trips: "trip_schedules", programs: "programs", articles: "articles" };
+    const table = tableByKind[kind];
+    if (!table || !row?.id) return;
+    setBusy(true); setError(""); setNotice("");
+    const { error: updateError } = await supabase.from(table).update({ status: "published" }).eq("id", row.id);
+    if (updateError) { setError(updateError.message || "Konten gagal dipublikasikan."); setBusy(false); return; }
+    setNotice(`${kind === "trips" ? "Jadwal trip" : kind === "programs" ? "Program" : "Journal"} berhasil dipublikasikan ke website.`);
+    await loadRows("overview");
+    setBusy(false);
+  }
+
   async function changeBookingStatus(row, booking_status) {
     setBusy(true); setError(""); setNotice("");
     const { error: updateError } = await supabase.from("bookings").update({ booking_status }).eq("id", row.id);
@@ -571,6 +589,24 @@ export default function Admin({ onExit }) {
         <div className="admin-welcome"><div className="admin-kicker">BABAGI / OPERATION CONTROL</div><h2>Selamat bekerja, {profile.full_name || "Tim BABAGI"}.</h2><p>Pantau aktivitas perjalanan, pemesanan, konten, dan tim dalam satu ruang kerja.</p><button className="admin-primary compact" onClick={()=>loadRows("overview")} disabled={busy}><RefreshCw size={15}/> Perbarui ringkasan</button></div>
         <div className="admin-section-caption"><div><span>OVERVIEW</span><h3>Ringkasan operasional</h3></div><small>Data yang tampil mengikuti hak akses akun aktif</small></div>
         <div className="admin-stat-grid admin-dashboard-stats"><div><span>Program</span><strong>{dashboard.programs}</strong><small>Program tersimpan</small></div><div><span>Jadwal Trip</span><strong>{dashboard.trips}</strong><small>Total jadwal</small></div><div><span>Booking</span><strong>{dashboard.bookings}</strong><small>{dashboard.participants} peserta terdaftar</small></div><div><span>Menunggu Persetujuan</span><strong>{dashboard.pending}</strong><small>Akun CMS baru</small></div></div>
+        <section className="admin-publish-section">
+          <div className="admin-panel-head"><div><span>WEBSITE CONTENT CONTROL</span><h3>Konten untuk website</h3><p>Periksa tampilan trip, program, dan journal sebelum ditayangkan.</p></div></div>
+          <div className="admin-publish-group">
+            <div className="admin-publish-group-head"><div><span>TRIP SCHEDULE</span><h4>Jadwal trip aktif</h4></div><button className="admin-action" onClick={()=>navigateSection("trips")}>Kelola jadwal →</button></div>
+            {dashboard.featuredTrips.length ? <div className="admin-content-cards">{dashboard.featuredTrips.map(item=><article className="admin-content-card admin-trip-card" key={item.id}>
+              <div className="admin-content-thumb">{(item.thumbnail_image_url || item.cover_image_url) ? <img src={item.thumbnail_image_url || item.cover_image_url} alt={item.title}/> : <div className="admin-thumb-placeholder"><CalendarDays size={25}/><span>Foto trip belum tersedia</span></div>}<span className={`admin-status status-${item.status}`}>{item.status === "published" ? "Tayang" : item.status === "full" ? "Penuh" : item.status === "draft" ? "Draft" : item.status}</span></div>
+              <div className="admin-content-card-body"><h5>{item.title}</h5><p>{item.start_date ? new Date(`${item.start_date}T00:00:00`).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}) : "Tanggal belum diatur"}{item.end_date ? ` – ${new Date(`${item.end_date}T00:00:00`).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}` : ""}</p><strong>Rp {formatIDR(item.price_per_person)} <small>/ orang</small></strong><div className="admin-content-card-actions">{item.status === "published" ? <span className="admin-published-label">Sudah tayang di website</span> : <button className="admin-primary compact" disabled={busy || item.status === "full"} onClick={()=>publishDashboardItem("trips",item)}>Publish to web</button>}<button className="admin-action" onClick={()=>navigateSection("trips")}>Edit</button></div></div>
+            </article>)}</div> : <div className="admin-empty-state"><strong>Belum ada jadwal trip</strong><span>Jadwal yang dibuat akan muncul di sini.</span></div>}
+          </div>
+          <div className="admin-publish-lower">
+            <div className="admin-publish-group"><div className="admin-publish-group-head"><div><span>EXPERIENCE PROGRAMS</span><h4>Program BABAGI</h4></div><button className="admin-action" onClick={()=>navigateSection("programs")}>Kelola →</button></div>
+              {dashboard.featuredPrograms.length ? <div className="admin-compact-content-list">{dashboard.featuredPrograms.map(item=><div className="admin-compact-content-row" key={item.id}><div><strong>{item.name}</strong><small>{item.tagline || item.program_type?.replaceAll("_"," ") || "Program BABAGI"}</small></div><span className={`admin-status status-${item.status}`}>{item.status === "published" ? "Tayang" : "Draft"}</span>{item.status === "published" ? <span className="admin-published-label">Live</span> : <button className="admin-action admin-publish-small" disabled={busy} onClick={()=>publishDashboardItem("programs",item)}>Publish to web</button>}</div>)}</div> : <div className="admin-empty-state"><strong>Belum ada program</strong><span>Program BABAGI akan muncul di sini.</span></div>}
+            </div>
+            <div className="admin-publish-group"><div className="admin-publish-group-head"><div><span>JOURNAL & STORIES</span><h4>Journal terbaru</h4></div><button className="admin-action" onClick={()=>navigateSection("articles")}>Kelola →</button></div>
+              {dashboard.featuredArticles.length ? <div className="admin-journal-list">{dashboard.featuredArticles.map(item=><article className="admin-journal-card" key={item.id}><div className="admin-journal-thumb">{item.cover_image_url ? <img src={item.cover_image_url} alt={item.title}/> : <BookOpen size={22}/>}</div><div className="admin-journal-copy"><strong>{item.title}</strong><small>{item.category || "Journal"} · {item.status === "published" ? "Tayang" : "Draft"}</small><div>{item.status === "published" ? <span className="admin-published-label">Sudah tayang</span> : <button className="admin-action admin-publish-small" disabled={busy} onClick={()=>publishDashboardItem("articles",item)}>Publish to web</button>}</div></div></article>)}</div> : <div className="admin-empty-state"><strong>Belum ada journal</strong><span>Artikel journal akan muncul di sini.</span></div>}
+            </div>
+          </div>
+        </section>
         <div className="admin-dashboard-columns"><section className="admin-panel"><div className="admin-panel-head"><div><span>AKTIVITAS TERBARU</span><h3>Booking terbaru</h3></div><button className="admin-action" onClick={()=>navigateSection("bookings")}>Lihat semua →</button></div>{dashboard.recentBookings.length ? <div className="admin-recent-list">{dashboard.recentBookings.map(item=><div className="admin-recent-row" key={item.id}><div className="admin-recent-main"><strong>{item.booker_name || item.booking_code}</strong><small>{item.trip_schedules?.title || "Trip belum ditentukan"} · {item.booking_code}</small></div><div className="admin-recent-meta"><b>Rp {formatIDR(item.total_amount)}</b><small>{item.booking_status}</small></div></div>)}</div> : <div className="admin-empty-state"><strong>Belum ada booking</strong><span>Booking terbaru akan tampil di sini.</span></div>}</section><section className="admin-panel admin-panel-side"><div className="admin-panel-head"><div><span>CONTENT & FINANCE</span><h3>Ikhtisar</h3></div></div><div className="admin-mini-metric"><span>Artikel Journal</span><strong>{dashboard.articles}</strong></div><div className="admin-mini-metric"><span>Nilai pembayaran terverifikasi</span><strong>Rp {formatIDR(dashboard.paid)}</strong></div><div className="admin-mini-metric"><span>Total peserta</span><strong>{dashboard.participants}</strong></div><button className="admin-primary compact" onClick={()=>setSection("bookings")}>Buka Booking & Peserta</button></section></div>
         <div className="admin-quick-grid">{sections.filter(x=>x.id!=="overview" && canAccessSection(x.id)).map(x=><button key={x.id} onClick={()=>navigateSection(x.id)}><x.icon/><span>Kelola {x.label}</span><b>→</b></button>)}</div>
         <p className="admin-hint">Data booking, peserta, dan pembayaran hanya dapat diakses oleh tim BABAGI yang memiliki izin CMS.</p>
