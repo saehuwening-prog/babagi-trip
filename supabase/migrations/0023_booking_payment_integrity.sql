@@ -157,7 +157,7 @@ begin
     where b.id = v_new_booking_id;
   end if;
 
-  return coalesce(new, old);
+  return null;
 end;
 $function$;
 
