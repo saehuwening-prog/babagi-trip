@@ -221,7 +221,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
 
       const schedulePayload = form.schedules.map((s, index) => ({
         ...(s.id ? { id: s.id } : {}),
-        trip_product_id: createdId, program_id: form.program_id,
+        trip_product_id: createdId,
         slug: s.id ? undefined : `${form.slug}-${index + 1}-${crypto.randomUUID().slice(0, 6)}`,
         title: cleanText(form.title), start_date: s.start_date || null, end_date: s.end_date || null,
         meeting_point: cleanText(s.meeting_point) || cleanText(form.meeting_point) || null,
