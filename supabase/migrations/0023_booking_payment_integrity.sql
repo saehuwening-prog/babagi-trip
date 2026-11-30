@@ -177,6 +177,12 @@ security definer
 set search_path = public, pg_temp
 as $function$
 begin
+  -- Trusted migration/maintenance sessions run as the postgres session role.
+  -- Browser/API callers use the authenticator session and remain permission-scoped.
+  if session_user = 'postgres' then
+    return new;
+  end if;
+
   if not public.current_user_is_owner()
      and not public.current_user_has_permission('trips.manage') then
 
