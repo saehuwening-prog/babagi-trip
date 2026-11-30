@@ -1418,3 +1418,21 @@
  .nt-form-meta{flex-wrap:wrap}
  .nt-form-actions{position:sticky;bottom:0;background:#f4f5ef;padding:12px 0;border-top:1px solid #dfe4d9}
 }
+
+
+/* Trip management dashboard */
+.nt-dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+.nt-dashboard-stat{background:#fff;border:1px solid #e5e9e4;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-height:112px}
+.nt-dashboard-stat span{font-size:12px;color:#718078;font-weight:600}
+.nt-dashboard-stat strong{font-size:28px;line-height:1.15;color:#183328;font-weight:700}
+.nt-dashboard-stat small{font-size:11px;color:#89958e}
+.nt-dashboard-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 12px}
+.nt-dashboard-section-head .nt-list-section-title{margin:0}
+.nt-dashboard-section-head p{font-size:12px;color:#7c8981;margin:5px 0 0}
+.nt-dashboard-count{font-size:12px;color:#52665b;background:#edf2ed;border-radius:20px;padding:6px 11px;white-space:nowrap}
+.nt-recovery-banner{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nt-management-section{background:#fff;border:1px solid #e5e9e4;border-radius:12px;padding:18px;margin:18px 0 24px}
+.nt-management-section>.admin-content-head{margin-bottom:12px}
+.nt-management-section .admin-table-wrap,.new-trip-cms>.admin-table-wrap{border:1px solid #edf0ec;border-radius:10px;overflow:auto}
+@media(max-width:900px){.nt-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.nt-dashboard-stats{grid-template-columns:1fr 1fr;gap:8px}.nt-dashboard-stat{padding:13px;min-height:96px}.nt-dashboard-stat strong{font-size:23px}.nt-dashboard-section-head{align-items:flex-start}}
