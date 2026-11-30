@@ -75,7 +75,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     setListLoading(true); setError("");
     const [programResult, productResult, scheduleResult] = await Promise.all([
       supabase.from("programs").select("id,name,slug,tagline,description,program_type,is_flagship,status").order("name"),
-      supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,programs(name)").order("updated_at", { ascending: false }),
+      supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,thumbnail_image_url,hero_image_url,programs(name)").order("updated_at", { ascending: false }),
       supabase.from("trip_schedules").select("id,title,start_date,end_date,price_per_person,booking_fee_per_person,quota,status,trip_product_id").order("start_date", { ascending: true })
     ]);
     if (programResult.error) setError(programResult.error.message);
@@ -324,48 +324,79 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     }
   }
 
-  if (listMode) return <div className="admin-content new-trip-cms">
-    <div className="admin-content-head"><div><h2>Manajemen Trip</h2><p>Kelola program BABAGI, produk trip, dan seluruh jadwal keberangkatan dalam satu tempat.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
+
+  const todayKey = new Date().toISOString().slice(0,10);
+  const [calendarMonth,setCalendarMonth] = useState(() => new Date(new Date().getFullYear(),new Date().getMonth(),1));
+  const [selectedCalendarDate,setSelectedCalendarDate] = useState(todayKey);
+  const monthStart = new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1);
+  const monthDays = new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate();
+  const upcomingSchedules = [...scheduleRows].filter(x=>x.start_date && x.start_date>=todayKey && !["cancelled","completed"].includes(x.status)).sort((a,b)=>a.start_date.localeCompare(b.start_date));
+  const scheduleProduct = item => products.find(p=>p.id===item.trip_product_id);
+  const calendarSchedules = scheduleRows.filter(x=>x.start_date===selectedCalendarDate || x.end_date===selectedCalendarDate);
+  const calendarTripDates = new Set(scheduleRows.flatMap(x=>[x.start_date,x.end_date]).filter(Boolean));
+
+  if (listMode) return <div className="admin-content new-trip-cms nt-management-dashboard">
+    <div className="admin-content-head"><div><span className="nt-page-eyebrow">TRIP MANAGEMENT</span><h2>Manajemen Trip</h2><p>Kelola program BABAGI, produk trip, dan seluruh jadwal keberangkatan dalam satu tempat.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
     {error && <div className="admin-alert">{error}</div>}
     {hasRecovery && <div className="admin-notice nt-recovery-banner"><span>Ada isian New Trip yang belum disimpan dari sesi sebelumnya.</span><button type="button" className="admin-action" onClick={()=>{setListMode(false);setNotice("Isian sebelumnya dipulihkan. Periksa kembali sebelum menyimpan.");}}>Pulihkan isian</button></div>}
-    <div className="nt-dashboard-stats">
-      <div className="nt-dashboard-stat"><span>Total Program</span><strong>{programs.length}</strong><small>Program BABAGI</small></div>
-      <div className="nt-dashboard-stat"><span>Total Produk Trip</span><strong>{products.length}</strong><small>Open Trip & Private Trip</small></div>
-      <div className="nt-dashboard-stat"><span>Trip Published</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tampil di website</small></div>
-      <div className="nt-dashboard-stat"><span>Jadwal Mendatang</span><strong>{scheduleRows.filter(s=>s.start_date && s.start_date >= new Date().toISOString().slice(0,10) && !["cancelled","completed"].includes(s.status)).length}</strong><small>Keberangkatan berikutnya</small></div>
-    </div>
-    <section className="nt-management-section">
-      <div className="admin-content-head"><div><h3>Program BABAGI</h3><p>Program induk yang menjadi kategori untuk setiap trip.</p></div><button className="admin-primary compact" onClick={startProgramCreate}><Plus size={15}/> Tambah Program</button></div>
-      {programForm && <form className="admin-editor nt-program-editor" onSubmit={saveProgram}>
-        <div className="admin-editor-head"><h3>{programForm.id ? "Edit Program" : "Program Baru"}</h3><button type="button" className="admin-action" onClick={()=>setProgramForm(null)}>Tutup</button></div>
-        <div className="nt-grid">
-          <label className="nt-field">Nama Program<input value={programForm.name} onChange={e=>setProgramForm(p=>({...p,name:e.target.value,slug:p.id?p.slug:slugify(e.target.value)}))} required/></label>
-          <label className="nt-field">Slug Program<input value={programForm.slug} onChange={e=>setProgramForm(p=>({...p,slug:slugify(e.target.value)}))} required/></label>
-          <label className="nt-field">Tagline<input value={programForm.tagline || ""} onChange={e=>setProgramForm(p=>({...p,tagline:e.target.value}))}/></label>
-          <label className="nt-field">Tipe Program<select value={programForm.program_type} onChange={e=>setProgramForm(p=>({...p,program_type:e.target.value}))}><option value="experience_family">Experience Family</option><option value="open_trip">Open Trip</option><option value="private_trip">Private Trip</option><option value="other">Lainnya</option></select></label>
-          <label className="nt-field nt-wide">Deskripsi<textarea rows="3" value={programForm.description || ""} onChange={e=>setProgramForm(p=>({...p,description:e.target.value}))}/></label>
-          <label className="nt-field">Status<select value={programForm.status} onChange={e=>setProgramForm(p=>({...p,status:e.target.value}))}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-          <label className="nt-field nt-checkbox"><input type="checkbox" checked={Boolean(programForm.is_flagship)} onChange={e=>setProgramForm(p=>({...p,is_flagship:e.target.checked}))}/> Program utama (Flagship)</label>
+    <div className="nt-management-layout">
+      <div className="nt-management-main">
+        <div className="nt-dashboard-stats">
+          <div className="nt-dashboard-stat"><span>Total Program</span><strong>{programs.length}</strong><small>Program BABAGI</small></div>
+          <div className="nt-dashboard-stat"><span>Total Produk Trip</span><strong>{products.length}</strong><small>Open Trip & Private Trip</small></div>
+          <div className="nt-dashboard-stat"><span>Trip Published</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tampil di website</small></div>
+          <div className="nt-dashboard-stat"><span>Jadwal Mendatang</span><strong>{upcomingSchedules.length}</strong><small>Keberangkatan berikutnya</small></div>
         </div>
-        <div className="nt-form-actions"><button type="button" className="admin-action" onClick={()=>setProgramForm(null)}>Batal</button><button className="admin-primary" disabled={programBusy}>{programBusy?"Menyimpan…":"Simpan Program"}</button></div>
-      </form>}
-      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Nama Program</th><th>Slug</th><th>Tipe</th><th>Flagship</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-        {programs.map(p=><tr key={p.id}><td><strong>{p.name}</strong><br/><small>{p.tagline || "—"}</small></td><td>{p.slug}</td><td>{(p.program_type || "").replaceAll("_"," ")}</td><td>{p.is_flagship ? "Ya" : "—"}</td><td><span className="admin-status">{p.status}</span></td><td><button type="button" className="admin-action" onClick={()=>startProgramEdit(p)}>Edit</button></td></tr>)}
-        {!programs.length && <tr><td colSpan="6" className="admin-empty">Belum ada Program BABAGI.</td></tr>}
-      </tbody></table></div>
-    </section>
-    {listLoading ? <p>Memuat data trip…</p> : <>
-      <div className="nt-dashboard-section-head"><div><h3 className="nt-list-section-title">Produk Trip</h3><p>Kelola identitas, detail pengalaman, dan seluruh jadwal dari satu produk.</p></div><span className="nt-dashboard-count">{products.length} produk</span></div>
-      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Program</th><th>Jenis</th><th>Status Publikasi</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead><tbody>
-        {products.map(p=><tr key={p.id}><td><strong>{p.title}</strong><br/><small>/{p.slug}</small></td><td>{p.programs?.name || "—"}</td><td>{p.trip_type === "private_trip" ? "Private Trip" : "Open Trip"}</td><td><span className="admin-status">{p.publication_status}</span></td><td>{new Date(p.updated_at).toLocaleString("id-ID")}</td><td><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status !== "draft"}>{p.publication_status === "draft" ? "Edit" : "Edit setelah preview/publish siap"}</button></td></tr>)}
-        {!products.length && <tr><td colSpan="6" className="admin-empty">Belum ada produk trip.</td></tr>}
-      </tbody></table></div>
-      <div className="nt-dashboard-section-head"><div><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal yang sudah terhubung maupun jadwal lama tetap dikelola di sini.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
-      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Tanggal Mulai</th><th>Tanggal Selesai</th><th>Harga / Peserta</th><th>Booking Fee</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-        {scheduleRows.map(s=><tr key={s.id}><td><strong>{s.title || products.find(p=>p.id===s.trip_product_id)?.title || "Trip lama"}</strong></td><td>{s.start_date || "—"}</td><td>{s.end_date || "—"}</td><td>Rp {money(s.price_per_person)}</td><td>Rp {money(s.booking_fee_per_person)}</td><td>{s.quota ?? "—"}</td><td><span className="admin-status">{s.status || "draft"}</span></td><td>{s.trip_product_id ? <button className="admin-action" onClick={()=>{const p=products.find(x=>x.id===s.trip_product_id);if(p)editProduct(p);}}>Edit Trip</button> : <span>Data lama</span>} {onManageTeam && <button className="admin-action" onClick={()=>onManageTeam(s)}>Kelola tim</button>}</td></tr>)}
-        {!scheduleRows.length && <tr><td colSpan="8" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
-      </tbody></table></div>
-    </>}
+        <section className="nt-management-section nt-program-panel">
+          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">EXPERIENCE PROGRAMS</span><h3 className="nt-list-section-title">Program BABAGI</h3><p>Program induk untuk setiap pengalaman perjalanan.</p></div><button className="admin-primary compact" onClick={startProgramCreate}><Plus size={15}/> Tambah Program</button></div>
+          {programForm && <form className="admin-editor nt-program-editor" onSubmit={saveProgram}>
+            <div className="admin-editor-head"><h3>{programForm.id ? "Edit Program" : "Program Baru"}</h3><button type="button" className="admin-action" onClick={()=>setProgramForm(null)}>Tutup</button></div>
+            <div className="nt-grid">
+              <label className="nt-field">Nama Program<input value={programForm.name} onChange={e=>setProgramForm(p=>({...p,name:e.target.value,slug:p.id?p.slug:slugify(e.target.value)}))} required/></label>
+              <label className="nt-field">Slug Program<input value={programForm.slug} onChange={e=>setProgramForm(p=>({...p,slug:slugify(e.target.value)}))} required/></label>
+              <label className="nt-field">Tagline<input value={programForm.tagline || ""} onChange={e=>setProgramForm(p=>({...p,tagline:e.target.value}))}/></label>
+              <label className="nt-field">Tipe Program<select value={programForm.program_type} onChange={e=>setProgramForm(p=>({...p,program_type:e.target.value}))}><option value="experience_family">Experience Family</option><option value="open_trip">Open Trip</option><option value="private_trip">Private Trip</option><option value="other">Lainnya</option></select></label>
+              <label className="nt-field nt-wide">Deskripsi<textarea rows="3" value={programForm.description || ""} onChange={e=>setProgramForm(p=>({...p,description:e.target.value}))}/></label>
+              <label className="nt-field">Status<select value={programForm.status} onChange={e=>setProgramForm(p=>({...p,status:e.target.value}))}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
+              <label className="nt-field nt-checkbox"><input type="checkbox" checked={Boolean(programForm.is_flagship)} onChange={e=>setProgramForm(p=>({...p,is_flagship:e.target.checked}))}/> Program utama (Flagship)</label>
+            </div>
+            <div className="nt-form-actions"><button type="button" className="admin-action" onClick={()=>setProgramForm(null)}>Batal</button><button className="admin-primary" disabled={programBusy}>{programBusy?"Menyimpan…":"Simpan Program"}</button></div>
+          </form>}
+          <div className="nt-program-grid">{programs.map(p=><article className="nt-program-card" key={p.id}><div><strong>{p.name}</strong><small>{p.tagline || "Experience Program"}</small></div><span className={"admin-status status-"+p.status}>{p.status==="published"?"Tayang":p.status}</span><button className="admin-action" onClick={()=>startProgramEdit(p)}>Edit</button></article>)}</div>
+        </section>
+        <section className="nt-management-section nt-products-panel">
+          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">TRIP COLLECTION</span><h3 className="nt-list-section-title">Produk Trip</h3><p>Produk dan pengalaman yang dikelola BABAGI.</p></div><span className="nt-dashboard-count">{products.length} produk</span></div>
+          {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.map(p=><article className="nt-product-card" key={p.id}>
+            <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":"Draft"}</span></div>
+            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status!=="draft"}>{p.publication_status==="draft"?"Edit":"Lihat"}</button></div></div>
+          </article>)}</div>}
+        </section>
+        <section className="nt-management-section nt-schedules-panel">
+          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">DEPARTURE SCHEDULES</span><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal terhubung maupun jadwal lama tetap dipertahankan.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
+          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Trip</th><th>Tanggal</th><th>Harga / Peserta</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td>{x.trip_product_id ? <button className="admin-action" onClick={()=>{const p=scheduleProduct(x);if(p)editProduct(p);}}>Edit Trip</button> : <span>Data lama</span>} {onManageTeam && <button className="admin-action" onClick={()=>onManageTeam(x)}>Kelola tim</button>}</td></tr>)}
+            {!scheduleRows.length && <tr><td colSpan="6" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
+          </tbody></table></div>
+        </section>
+      </div>
+      <aside className="nt-management-aside">
+        <section className="nt-management-widget nt-calendar-widget">
+          <div className="nt-widget-heading"><span>TRIP CALENDAR</span><h3>Kalender perjalanan</h3></div>
+          <div className="nt-calendar-month"><button type="button" aria-label="Bulan sebelumnya" onClick={()=>setCalendarMonth(m=>new Date(m.getFullYear(),m.getMonth()-1,1))}>‹</button><strong>{calendarMonth.toLocaleDateString("id-ID",{month:"long",year:"numeric"})}</strong><button type="button" aria-label="Bulan berikutnya" onClick={()=>setCalendarMonth(m=>new Date(m.getFullYear(),m.getMonth()+1,1))}>›</button></div>
+          <div className="nt-calendar-grid">{["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(d=><span key={d}>{d}</span>)}
+            {Array.from({length:monthStart.getDay()},(_,i)=><i key={"blank"+i}/>)}
+            {Array.from({length:monthDays},(_,i)=>{const key=calendarMonth.getFullYear()+"-"+String(calendarMonth.getMonth()+1).padStart(2,"0")+"-"+String(i+1).padStart(2,"0");const active=calendarTripDates.has(key);return <button type="button" key={key} className={(key===selectedCalendarDate?"selected ":"")+(key===todayKey?"today ":"")+(active?"has-trip":"")} onClick={()=>setSelectedCalendarDate(key)}>{i+1}{active&&<i/>}</button>;})}
+          </div>
+          <div className="nt-calendar-detail"><strong>{new Date(selectedCalendarDate+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</strong>{calendarSchedules.length?calendarSchedules.map(x=><div key={x.id}><b>{x.title || scheduleProduct(x)?.title || "Trip"}</b><small>{x.status || "draft"}</small></div>):<small>Tidak ada keberangkatan pada tanggal ini.</small>}</div>
+          <button className="nt-calendar-today" type="button" onClick={()=>{setCalendarMonth(new Date(new Date().getFullYear(),new Date().getMonth(),1));setSelectedCalendarDate(todayKey);}}>Kembali ke hari ini</button>
+        </section>
+        <section className="nt-management-widget nt-upcoming-widget">
+          <div className="nt-widget-heading"><span>UPCOMING</span><h3>Trip mendatang</h3></div>
+          {upcomingSchedules.slice(0,5).map(x=>{const p=scheduleProduct(x);return <article className="nt-upcoming-card" key={x.id}><div className="nt-upcoming-image">{x.thumbnail_image_url || p?.thumbnail_image_url || p?.hero_image_url ? <img src={x.thumbnail_image_url || p?.thumbnail_image_url || p?.hero_image_url} alt={x.title || p?.title}/> : <span>Trip</span>}</div><div><small>{x.start_date}</small><strong>{x.title || p?.title || "Trip"}</strong><em>{x.status==="published"?"Tayang":x.status || "Draft"}</em></div></article>;})}
+          {!upcomingSchedules.length&&<p className="nt-widget-empty">Belum ada trip mendatang.</p>}
+        </section>
+      </aside>
+    </div>
     <p className="admin-hint">Semua pembuatan dan pengeditan trip dilakukan di halaman ini. Data jadwal lama tetap ditampilkan dan dipertahankan.</p>
   </div>;
 
