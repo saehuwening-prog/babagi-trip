@@ -34,7 +34,7 @@ export default function TripDetailDashboard({schedule, product, onBack, onEdit})
       ]);
       for(const x of [c,a,b,o,r,n])if(x.error)throw x.error;
       setChecklist(c.data||[]);setAssignments(a.data||[]);setBookings(b.data||[]);setOperations(o.data||null);setReport(r.data||null);setNotes(n.data||[]);
-      const bookingIds=(b.data||[]).map(x=>x.id);
+      const bookingIds=(b.data||[]).filter(x=>x.booking_status!=="cancelled").map(x=>x.id);
       if(bookingIds.length){
         const [p,pe]=await Promise.all([
           supabase.from("participants").select("*").in("booking_id",bookingIds),
@@ -58,10 +58,10 @@ export default function TripDetailDashboard({schedule, product, onBack, onEdit})
   const quota=Number(schedule.quota||0);
   const participantCount=participants.length;
   const remaining=Math.max(0,quota-participantCount);
-  const teamRoles=["trip_leader","operator_trip","trip_coordinator","travel_companion","mindful_facilitator"];
+  const teamRoles=["trip_leader","operator_trip","travel_companion","trip_manager"];
   const roleCoverage=teamRoles.filter(role=>assignments.some(a=>a.assignment_role===role)).length;
   const teamPct=Math.round(roleCoverage/teamRoles.length*100);
-  const verifiedPaid=payments.filter(p=>p.verified_at).reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const verifiedPaid=payments.filter(p=>p.verified_at&&p.payment_type!=="refund").reduce((sum,p)=>sum+Number(p.amount||0),0)-payments.filter(p=>p.verified_at&&p.payment_type==="refund").reduce((sum,p)=>sum+Number(p.amount||0),0);
   const confirmed=bookings.filter(b=>b.booking_status==="confirmed").length;
   const reportComplete=Boolean(report?.summary || report?.actual_participant_count!=null);
   const kpi=useMemo(()=>[
