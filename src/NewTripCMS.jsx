@@ -208,7 +208,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
         gallery: form.gallery, itinerary: form.itinerary, highlights: form.highlights,
         inclusions: form.inclusions, exclusions: form.exclusions,
         seo_title: cleanText(form.seo_title) || null, seo_description: cleanText(form.seo_description) || null,
-        publication_status: "draft"
+        publication_status: form.id ? (form.publication_status || "draft") : "draft"
       };
       if (form.id) {
         const { error: updateError } = await supabase.from("trip_products").update(productPayload).eq("id", form.id);
@@ -368,7 +368,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
           <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">TRIP COLLECTION</span><h3 className="nt-list-section-title">Produk Trip</h3><p>Produk dan pengalaman yang dikelola BABAGI.</p></div><span className="nt-dashboard-count">{products.length} produk</span></div>
           {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.map(p=><article className="nt-product-card" key={p.id}>
             <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":"Draft"}</span></div>
-            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status!=="draft"}>{p.publication_status==="draft"?"Edit":"Lihat"}</button></div></div>
+            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>{p.publication_status==="draft"?"Edit":"Lihat"}</button></div></div>
           </article>)}</div>}
         </section>
         <section className="nt-management-section nt-schedules-panel">
