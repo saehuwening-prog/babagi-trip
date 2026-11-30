@@ -84,6 +84,7 @@ export default function Admin({ onExit }) {
   const [dashboard, setDashboard] = useState({ programs: 0, trips: 0, articles: 0, bookings: 0, pending: 0, participants: 0, paid: 0, recentBookings: [], featuredTrips: [], featuredPrograms: [], featuredArticles: [] });
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => dateKey(new Date()));
+  const [dashboardTripDetail, setDashboardTripDetail] = useState(null);
   const [bookingSearch, setBookingSearch] = useState("");
   const [bookingStatusFilter, setBookingStatusFilter] = useState("all");
   const [teamStatusFilter, setTeamStatusFilter] = useState("all");
@@ -170,7 +171,7 @@ export default function Admin({ onExit }) {
           supabase.from("participants").select("id", { count: "exact", head: true }),
           supabase.from("payments").select("amount").not("verified_at", "is", null),
           supabase.from("bookings").select("id,booking_code,booker_name,total_amount,booking_status,created_at,trip_schedules(title)").order("created_at", { ascending: false }).limit(5),
-          supabase.from("trip_schedules").select("id,title,slug,start_date,end_date,status,cover_image_url,thumbnail_image_url,price_per_person,quota").order("start_date", { ascending: true }).limit(4),
+          supabase.from("trip_schedules").select("*").order("start_date", { ascending: true }).limit(4),
           supabase.from("programs").select("id,name,slug,tagline,status,program_type,is_flagship").order("created_at", { ascending: false }).limit(4),
           supabase.from("articles").select("id,title,slug,excerpt,status,cover_image_url,category,created_at").order("created_at", { ascending: false }).limit(4)
         ]);
@@ -643,7 +644,7 @@ export default function Admin({ onExit }) {
             </section>
             <section className="admin-panel admin-overview-trips">
               <div className="admin-panel-head"><div><span>DISCOVER BABAGI</span><h3>Trip & pengalaman</h3></div><button className="admin-action" onClick={()=>navigateSection("trips")}>Lihat semua →</button></div>
-              {dashboard.featuredTrips.length ? <div className="admin-overview-trip-cards">{dashboard.featuredTrips.slice(0,3).map(item=><article className="admin-overview-trip-card" key={item.id}>
+              {dashboard.featuredTrips.length ? <div className="admin-overview-trip-cards">{dashboard.featuredTrips.slice(0,3).map(item=><article className="admin-overview-trip-card" key={item.id} role="button" tabIndex={0} onClick={()=>setDashboardTripDetail(item)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setDashboardTripDetail(item);}}} aria-label={"Lihat detail "+item.title}>
                 <div className="admin-overview-trip-image">{(item.thumbnail_image_url || item.cover_image_url) ? <img src={item.thumbnail_image_url || item.cover_image_url} alt={item.title}/> : <div><CalendarDays size={24}/><span>Foto trip belum tersedia</span></div>}<span className={`admin-status status-${item.status}`}>{item.status==="published"?"Tayang":item.status==="draft"?"Draft":item.status}</span></div>
                 <div className="admin-overview-trip-info"><small>{formatShortDate(item.start_date)}{item.end_date ? ` – ${formatShortDate(item.end_date)}` : ""}</small><strong>{item.title}</strong><div><b>Rp {formatIDR(item.price_per_person)}</b><span>Kuota {item.quota || "—"}</span></div></div>
               </article>)}</div> : <div className="admin-empty-state"><strong>Belum ada jadwal</strong><span>Jadwal trip akan muncul di sini.</span></div>}
@@ -682,6 +683,25 @@ export default function Admin({ onExit }) {
             </section>
           </aside>
         </div>
+        {dashboardTripDetail && <div className="admin-trip-detail-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setDashboardTripDetail(null);}}>
+          <section className="admin-trip-detail-modal" role="dialog" aria-modal="true" aria-labelledby="dashboard-trip-detail-title">
+            <div className="admin-trip-detail-head"><div><span>TRIP DETAIL</span><h2 id="dashboard-trip-detail-title">{dashboardTripDetail.title || "Detail Trip"}</h2></div><button type="button" aria-label="Tutup detail" onClick={()=>setDashboardTripDetail(null)}><X size={18}/></button></div>
+            <div className="admin-trip-detail-hero">{(dashboardTripDetail.cover_image_url || dashboardTripDetail.thumbnail_image_url) ? <img src={dashboardTripDetail.cover_image_url || dashboardTripDetail.thumbnail_image_url} alt={dashboardTripDetail.title}/> : <div><CalendarDays size={28}/><span>Foto trip belum tersedia</span></div>}</div>
+            <div className="admin-trip-detail-stats">
+              <div><small>Tanggal keberangkatan</small><strong>{formatShortDate(dashboardTripDetail.start_date)}{dashboardTripDetail.end_date ? " – "+formatShortDate(dashboardTripDetail.end_date) : ""}</strong></div>
+              <div><small>Harga per peserta</small><strong>Rp {formatIDR(dashboardTripDetail.price_per_person)}</strong></div>
+              <div><small>Kuota</small><strong>{dashboardTripDetail.quota ?? "—"} peserta</strong></div>
+              <div><small>Status</small><strong>{dashboardTripDetail.status==="published"?"Tayang":dashboardTripDetail.status==="draft"?"Draft":dashboardTripDetail.status || "Belum diatur"}</strong></div>
+            </div>
+            <div className="admin-trip-detail-body">
+              {dashboardTripDetail.meeting_point && <div><small>Titik kumpul</small><strong>{dashboardTripDetail.meeting_point}</strong></div>}
+              {dashboardTripDetail.booking_fee_per_person != null && <div><small>Booking fee per peserta</small><strong>Rp {formatIDR(dashboardTripDetail.booking_fee_per_person)}</strong></div>}
+              {(dashboardTripDetail.description || dashboardTripDetail.short_description) && <div className="admin-trip-detail-description"><small>Deskripsi</small><p>{dashboardTripDetail.short_description || dashboardTripDetail.description}</p></div>}
+              {dashboardTripDetail.notes && <div className="admin-trip-detail-description"><small>Catatan</small><p>{dashboardTripDetail.notes}</p></div>}
+            </div>
+            <div className="admin-trip-detail-actions"><button type="button" className="admin-action" onClick={()=>setDashboardTripDetail(null)}>Tutup</button><button type="button" className="admin-primary compact" onClick={()=>{setDashboardTripDetail(null);navigateSection("trips");}}>Buka Manajemen Trip</button></div>
+          </section>
+        </div>}
         <p className="admin-hint">Data booking, peserta, dan pembayaran hanya dapat diakses oleh tim BABAGI yang memiliki izin CMS.</p>
       </div> : section==="trips" ? <NewTripCMS user={session.user} onBack={()=>navigateSection("overview")} onSaved={()=>{setNotice("Draft New Trip tersimpan.");}} onManageTeam={openTripTeam} /> : section==="bookings" ? <div className="admin-content">
         <div className="admin-content-head"><div><h2>Booking masuk</h2><p>{filteredBookings.length} dari {rows.length} booking · data privat</p></div><button className="admin-primary compact" onClick={()=>loadRows("bookings")} disabled={busy}><RefreshCw size={16}/>Muat ulang</button></div>
