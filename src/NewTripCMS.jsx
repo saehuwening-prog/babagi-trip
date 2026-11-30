@@ -41,6 +41,8 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     }
   });
   const [programs, setPrograms] = useState([]);
+  const [programForm, setProgramForm] = useState(null);
+  const [programBusy, setProgramBusy] = useState(false);
   const [products, setProducts] = useState([]);
   const [scheduleRows, setScheduleRows] = useState([]);
   const [form, setForm] = useState(() => {
@@ -72,7 +74,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   async function loadData() {
     setListLoading(true); setError("");
     const [programResult, productResult, scheduleResult] = await Promise.all([
-      supabase.from("programs").select("id,name,slug,status").order("name"),
+      supabase.from("programs").select("id,name,slug,tagline,description,program_type,is_flagship,status").order("name"),
       supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,programs(name)").order("updated_at", { ascending: false }),
       supabase.from("trip_schedules").select("id,title,start_date,end_date,price_per_person,booking_fee_per_person,quota,status,trip_product_id").order("start_date", { ascending: true })
     ]);
@@ -276,9 +278,75 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
 
   function updateList() { loadData(); }
 
+  function startProgramCreate() {
+    setProgramForm({ id: null, name: "", slug: "", tagline: "", description: "", program_type: "experience_family", is_flagship: false, status: "draft" });
+    setError("");
+  }
+
+  function startProgramEdit(program) {
+    setProgramForm({ ...program });
+    setError("");
+  }
+
+  async function saveProgram(event) {
+    event.preventDefault();
+    if (!cleanText(programForm?.name) || !cleanText(programForm?.slug)) {
+      setError("Nama dan slug program wajib diisi.");
+      return;
+    }
+    setProgramBusy(true);
+    setError("");
+    try {
+      const payload = {
+        name: cleanText(programForm.name),
+        slug: slugify(programForm.slug),
+        tagline: cleanText(programForm.tagline) || null,
+        description: cleanText(programForm.description) || null,
+        program_type: programForm.program_type,
+        is_flagship: Boolean(programForm.is_flagship),
+        status: programForm.status
+      };
+      if (payload.is_flagship) {
+        const { error: resetError } = await supabase.from("programs").update({ is_flagship: false }).eq("is_flagship", true);
+        if (resetError) throw resetError;
+      }
+      const query = programForm.id
+        ? supabase.from("programs").update(payload).eq("id", programForm.id)
+        : supabase.from("programs").insert(payload);
+      const { error: saveError } = await query;
+      if (saveError) throw saveError;
+      setProgramForm(null);
+      await loadData();
+    } catch (err) {
+      setError(err.message || "Program gagal disimpan.");
+    } finally {
+      setProgramBusy(false);
+    }
+  }
+
   if (listMode) return <div className="admin-content new-trip-cms">
-    <div className="admin-content-head"><div><h2>Trip CMS</h2><p>Kelola produk trip, jadwal, dan konten yang akan ditampilkan di website.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
+    <div className="admin-content-head"><div><h2>Manajemen Trip</h2><p>Kelola program BABAGI, produk trip, dan seluruh jadwal keberangkatan dalam satu tempat.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
     {error && <div className="admin-alert">{error}</div>}
+    <section className="nt-management-section">
+      <div className="admin-content-head"><div><h3>Program BABAGI</h3><p>Program induk yang menjadi kategori untuk setiap trip.</p></div><button className="admin-primary compact" onClick={startProgramCreate}><Plus size={15}/> Tambah Program</button></div>
+      {programForm && <form className="admin-editor nt-program-editor" onSubmit={saveProgram}>
+        <div className="admin-editor-head"><h3>{programForm.id ? "Edit Program" : "Program Baru"}</h3><button type="button" className="admin-action" onClick={()=>setProgramForm(null)}>Tutup</button></div>
+        <div className="nt-grid">
+          <label className="nt-field">Nama Program<input value={programForm.name} onChange={e=>setProgramForm(p=>({...p,name:e.target.value,slug:p.id?p.slug:slugify(e.target.value)}))} required/></label>
+          <label className="nt-field">Slug Program<input value={programForm.slug} onChange={e=>setProgramForm(p=>({...p,slug:slugify(e.target.value)}))} required/></label>
+          <label className="nt-field">Tagline<input value={programForm.tagline || ""} onChange={e=>setProgramForm(p=>({...p,tagline:e.target.value}))}/></label>
+          <label className="nt-field">Tipe Program<select value={programForm.program_type} onChange={e=>setProgramForm(p=>({...p,program_type:e.target.value}))}><option value="experience_family">Experience Family</option><option value="open_trip">Open Trip</option><option value="private_trip">Private Trip</option><option value="other">Lainnya</option></select></label>
+          <label className="nt-field nt-wide">Deskripsi<textarea rows="3" value={programForm.description || ""} onChange={e=>setProgramForm(p=>({...p,description:e.target.value}))}/></label>
+          <label className="nt-field">Status<select value={programForm.status} onChange={e=>setProgramForm(p=>({...p,status:e.target.value}))}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
+          <label className="nt-field nt-checkbox"><input type="checkbox" checked={Boolean(programForm.is_flagship)} onChange={e=>setProgramForm(p=>({...p,is_flagship:e.target.checked}))}/> Program utama (Flagship)</label>
+        </div>
+        <div className="nt-form-actions"><button type="button" className="admin-action" onClick={()=>setProgramForm(null)}>Batal</button><button className="admin-primary" disabled={programBusy}>{programBusy?"Menyimpan…":"Simpan Program"}</button></div>
+      </form>}
+      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Nama Program</th><th>Slug</th><th>Tipe</th><th>Flagship</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+        {programs.map(p=><tr key={p.id}><td><strong>{p.name}</strong><br/><small>{p.tagline || "—"}</small></td><td>{p.slug}</td><td>{(p.program_type || "").replaceAll("_"," ")}</td><td>{p.is_flagship ? "Ya" : "—"}</td><td><span className="admin-status">{p.status}</span></td><td><button type="button" className="admin-action" onClick={()=>startProgramEdit(p)}>Edit</button></td></tr>)}
+        {!programs.length && <tr><td colSpan="6" className="admin-empty">Belum ada Program BABAGI.</td></tr>}
+      </tbody></table></div>
+    </section>
     {listLoading ? <p>Memuat data trip…</p> : <>
       <h3 className="nt-list-section-title">Produk Trip</h3>
       <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Program</th><th>Jenis</th><th>Status Publikasi</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead><tbody>
