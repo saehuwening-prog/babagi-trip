@@ -26,7 +26,7 @@ const navGroups = [
 
 const emptyForms = {
   programs: { slug: "", name: "", tagline: "", description: "", program_type: "experience_family", is_flagship: false, status: "draft" },
-  trips: { program_id: "", slug: "", title: "", start_date: "", end_date: "", meeting_point: "", duration_label: "", price_per_person: 0, booking_fee_per_person: 0, quota: 15, status: "draft", short_description: "", cover_image_url: "", thumbnail_image_url: "", hero_image_url: "", itinerary_text: "", inclusions_text: "", exclusions_text: "" },
+  trips: { slug: "", title: "", start_date: "", end_date: "", meeting_point: "", duration_label: "", price_per_person: 0, booking_fee_per_person: 0, quota: 15, status: "draft", short_description: "", cover_image_url: "", thumbnail_image_url: "", hero_image_url: "", itinerary_text: "", inclusions_text: "", exclusions_text: "" },
   articles: { slug: "", title: "", excerpt: "", body_markdown: "", cover_image_url: "", category: "", status: "draft", seo_title: "", seo_description: "" },
   rent: { region: "Bandung", vehicle_name: "", capacity: 4, price_per_day: 0, min_days: 1, inclusions: "Mobil, driver, BBM, parkir, dan tol dalam kota", is_active: true },
   website: { page: "home", content_key: "", label: "", content: "", image_url: "", status: "published" },
@@ -493,17 +493,7 @@ export default function Admin({ onExit }) {
       if (section === "rent") ["capacity","price_per_day","min_days"].forEach(k => payload[k] = Number(payload[k] || 0));
       if (section === "website") { payload.content_key = payload.content_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_"); if (!payload.content_key) throw new Error("Kode konten wajib diisi."); }
       if (section === "team" && !editingId) throw new Error("Akun Auth harus dibuat terlebih dahulu. Di sini Admin hanya menetapkan nama dan role akun yang sudah terdaftar.");
-      if (section === "trips") {
-        if (!payload.program_id && programs[0]) payload.program_id = programs[0].id;
-        if (!payload.program_id) throw new Error("Buat atau pilih Program terlebih dahulu.");
-        payload.start_date = payload.start_date || null;
-        payload.end_date = payload.end_date || null;
-        ["price_per_person", "booking_fee_per_person", "quota"].forEach(k => payload[k] = Number(payload[k] || 0));
-        payload.itinerary = (payload.itinerary_text || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, index) => { const parts = line.split("|"); return [parts.shift().trim() || `Agenda ${index + 1}`, parts.join("|").trim()]; });
-        payload.inclusions = (payload.inclusions_text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-        payload.exclusions = (payload.exclusions_text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-        delete payload.itinerary_text; delete payload.inclusions_text; delete payload.exclusions_text;
-      }
+      if (section === "trips") throw new Error("Pengelolaan jadwal dilakukan melalui Manajemen Trip. Gunakan New Trip CMS.");
       if (section === "programs" && payload.is_flagship) {
         const { error: resetError } = await supabase.from("programs").update({ is_flagship: false }).eq("is_flagship", true);
         if (resetError) throw resetError;
