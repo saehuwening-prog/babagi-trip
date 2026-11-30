@@ -31,7 +31,7 @@ const sections = [
   ["seo", "06", "SEO & Publikasi", "Metadata pencarian dan status penyimpanan trip."]
 ];
 
-export default function NewTripCMS({ user, onBack, onSaved }) {
+export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const recoveryKey = `babagi-new-trip-recovery:${user?.id || "anonymous"}`;
   const [hasRecovery] = useState(() => {
     try {
@@ -42,6 +42,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
   });
   const [programs, setPrograms] = useState([]);
   const [products, setProducts] = useState([]);
+  const [scheduleRows, setScheduleRows] = useState([]);
   const [form, setForm] = useState(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(recoveryKey) || "null");
@@ -70,14 +71,17 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
 
   async function loadData() {
     setListLoading(true); setError("");
-    const [programResult, productResult] = await Promise.all([
+    const [programResult, productResult, scheduleResult] = await Promise.all([
       supabase.from("programs").select("id,name,slug,status").order("name"),
-      supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,programs(name)").order("updated_at", { ascending: false })
+      supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,programs(name)").order("updated_at", { ascending: false }),
+      supabase.from("trip_schedules").select("id,title,start_date,end_date,price_per_person,booking_fee_per_person,quota,status,trip_product_id").order("start_date", { ascending: true })
     ]);
     if (programResult.error) setError(programResult.error.message);
     else setPrograms(programResult.data || []);
     if (productResult.error) setError(productResult.error.message);
     else setProducts(productResult.data || []);
+    if (scheduleResult.error) setError(scheduleResult.error.message);
+    else setScheduleRows(scheduleResult.data || []);
     setListLoading(false);
   }
 
@@ -275,11 +279,19 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
   if (listMode) return <div className="admin-content new-trip-cms">
     <div className="admin-content-head"><div><h2>Trip CMS</h2><p>Kelola produk trip, jadwal, dan konten yang akan ditampilkan di website.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
     {error && <div className="admin-alert">{error}</div>}
-    {listLoading ? <p>Memuat data trip…</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Program</th><th>Jenis</th><th>Status</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead><tbody>
-      {products.map(p=><tr key={p.id}><td><strong>{p.title}</strong><br/><small>/{p.slug}</small></td><td>{p.programs?.name || "—"}</td><td>{p.trip_type === "private_trip" ? "Private Trip" : "Open Trip"}</td><td><span className="admin-status">{p.publication_status}</span></td><td>{new Date(p.updated_at).toLocaleString("id-ID")}</td><td><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status !== "draft"}>{p.publication_status === "draft" ? "Edit" : "Edit setelah preview/publish siap"}</button></td></tr>)}
-      {!products.length && <tr><td colSpan="6" className="admin-empty">Belum ada New Trip. Mulai dengan tombol New Trip.</td></tr>}
-    </tbody></table></div>}
-    <p className="admin-hint">Semua data baru disimpan sebagai Draft. Halaman publik belum berubah sampai proses preview dan publish tersedia.</p>
+    {listLoading ? <p>Memuat data trip…</p> : <>
+      <h3 className="nt-list-section-title">Produk Trip</h3>
+      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Program</th><th>Jenis</th><th>Status Publikasi</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead><tbody>
+        {products.map(p=><tr key={p.id}><td><strong>{p.title}</strong><br/><small>/{p.slug}</small></td><td>{p.programs?.name || "—"}</td><td>{p.trip_type === "private_trip" ? "Private Trip" : "Open Trip"}</td><td><span className="admin-status">{p.publication_status}</span></td><td>{new Date(p.updated_at).toLocaleString("id-ID")}</td><td><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status !== "draft"}>{p.publication_status === "draft" ? "Edit" : "Edit setelah preview/publish siap"}</button></td></tr>)}
+        {!products.length && <tr><td colSpan="6" className="admin-empty">Belum ada produk trip.</td></tr>}
+      </tbody></table></div>
+      <h3 className="nt-list-section-title">Jadwal Keberangkatan</h3>
+      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Tanggal Mulai</th><th>Tanggal Selesai</th><th>Harga / Peserta</th><th>Booking Fee</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+        {scheduleRows.map(s=><tr key={s.id}><td><strong>{s.title || products.find(p=>p.id===s.trip_product_id)?.title || "Trip lama"}</strong></td><td>{s.start_date || "—"}</td><td>{s.end_date || "—"}</td><td>Rp {money(s.price_per_person)}</td><td>Rp {money(s.booking_fee_per_person)}</td><td>{s.quota ?? "—"}</td><td><span className="admin-status">{s.status || "draft"}</span></td><td>{s.trip_product_id ? <button className="admin-action" onClick={()=>{const p=products.find(x=>x.id===s.trip_product_id);if(p)editProduct(p);}}>Edit Trip</button> : <span>Data lama</span>} {onManageTeam && <button className="admin-action" onClick={()=>onManageTeam(s)}>Kelola tim</button>}</td></tr>)}
+        {!scheduleRows.length && <tr><td colSpan="8" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
+      </tbody></table></div>
+    </>}
+    <p className="admin-hint">Semua pembuatan dan pengeditan trip dilakukan di halaman ini. Data jadwal lama tetap ditampilkan dan dipertahankan.</p>
   </div>;
 
   const field = (label, key, type = "text", required = false, hint = "") => <label className="nt-field">{label}{hint && <small>{hint}</small>}{type === "textarea" ? <textarea rows="4" value={form[key] || ""} onChange={e=>update(key,e.target.value)} required={required}/> : <input type={type} value={form[key] ?? ""} onChange={e=>update(key,e.target.value)} required={required}/>}</label>;
