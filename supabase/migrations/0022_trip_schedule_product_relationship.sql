@@ -1,55 +1,115 @@
--- BABAGI CMS V1.0 — enforce Product Trip -> Schedule relationship.
--- Data backfill was completed and verified before this migration:
---   orphan schedules = 0
---   program/product mismatches = 0
---   all existing bookings still reference their original schedules.
+-- BABAGI CMS V1.0 — canonical Product Trip -> Schedule relationship.
+-- Migration 0022 was applied to Supabase project babagi-platform.
 --
--- trip_schedules.program_id is intentionally retained as a deprecated
--- compatibility column for the public website until its consumers are migrated.
--- It is no longer written by the New Trip CMS.
+-- Canonical relationship:
+--   programs -> trip_products -> trip_schedules
+-- Booking remains schedule-level through bookings.trip_schedule_id.
+--
+-- trip_schedules.program_id is retained as a deprecated compatibility field.
+-- It is derived from trip_schedules.trip_product_id and must not be treated
+-- as the canonical schedule-to-program relationship.
 
-begin;
+DO $preflight$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.trip_schedules s
+    LEFT JOIN public.trip_products p ON p.id = s.trip_product_id
+    WHERE s.trip_product_id IS NULL OR p.id IS NULL
+  ) THEN
+    RAISE EXCEPTION 'Migration 0022 blocked: trip_schedules contains a missing or invalid trip_product_id';
+  END IF;
+END
+$preflight$;
 
-do $$
-declare
-  orphan_count bigint;
-  mismatch_count bigint;
-begin
-  select count(*)
-    into orphan_count
-  from public.trip_schedules
-  where trip_product_id is null;
+-- Product is the source of truth. Align the legacy compatibility field
+-- before enforcing the canonical relationship.
+UPDATE public.trip_schedules s
+SET program_id = p.program_id
+FROM public.trip_products p
+WHERE p.id = s.trip_product_id
+  AND s.program_id IS DISTINCT FROM p.program_id;
 
-  if orphan_count > 0 then
-    raise exception
-      'Migration 0022 aborted: % trip_schedules rows have no trip_product_id.',
-      orphan_count;
-  end if;
+ALTER TABLE public.trip_schedules
+  ALTER COLUMN trip_product_id SET NOT NULL;
 
-  select count(*)
-    into mismatch_count
-  from public.trip_schedules s
-  join public.trip_products p
-    on p.id = s.trip_product_id
-  where s.program_id is distinct from p.program_id;
+-- Keep program_id temporarily for compatibility with older readers,
+-- but always derive it from trip_product_id on schedule writes.
+CREATE OR REPLACE FUNCTION public.sync_trip_schedule_program_compat()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $function$
+BEGIN
+  IF NEW.trip_product_id IS NULL THEN
+    RAISE EXCEPTION 'trip_product_id is required for every trip schedule'
+      USING ERRCODE = '23502';
+  END IF;
 
-  if mismatch_count > 0 then
-    raise exception
-      'Migration 0022 aborted: % schedules have a program/product mismatch.',
-      mismatch_count;
-  end if;
-end;
-$$;
+  SELECT p.program_id
+    INTO NEW.program_id
+  FROM public.trip_products p
+  WHERE p.id = NEW.trip_product_id;
 
--- The Product Trip is now mandatory for every departure schedule.
-alter table public.trip_schedules
-  alter column trip_product_id set not null;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'trip_product_id % does not reference an existing trip product', NEW.trip_product_id
+      USING ERRCODE = '23503';
+  END IF;
 
--- Keep this column temporarily for legacy public-site compatibility only.
-comment on column public.trip_schedules.program_id is
-  'DEPRECATED in BABAGI CMS V1.0. Source of truth is trip_products.program_id via trip_schedules.trip_product_id. Retain until all public-site consumers are migrated.';
+  RETURN NEW;
+END;
+$function$;
 
-create index if not exists trip_schedules_product_idx
-  on public.trip_schedules (trip_product_id, start_date);
+DROP TRIGGER IF EXISTS trip_schedules_sync_program_compat
+  ON public.trip_schedules;
 
-commit;
+CREATE TRIGGER trip_schedules_sync_program_compat
+BEFORE INSERT OR UPDATE ON public.trip_schedules
+FOR EACH ROW
+EXECUTE FUNCTION public.sync_trip_schedule_program_compat();
+
+-- If a product is reassigned to another program, keep legacy schedule reads
+-- synchronized in the same transaction.
+CREATE OR REPLACE FUNCTION public.sync_trip_schedules_program_compat_from_product()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $function$
+BEGIN
+  IF NEW.program_id IS DISTINCT FROM OLD.program_id THEN
+    UPDATE public.trip_schedules
+    SET program_id = NEW.program_id
+    WHERE trip_product_id = NEW.id
+      AND program_id IS DISTINCT FROM NEW.program_id;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trip_products_sync_schedule_program_compat
+  ON public.trip_products;
+
+CREATE TRIGGER trip_products_sync_schedule_program_compat
+AFTER UPDATE OF program_id ON public.trip_products
+FOR EACH ROW
+EXECUTE FUNCTION public.sync_trip_schedules_program_compat_from_product();
+
+-- Enforce that the compatibility program_id belongs to the selected product.
+-- Deferred validation allows the product-update trigger above to synchronize
+-- its schedules before transaction commit.
+ALTER TABLE public.trip_products
+  ADD CONSTRAINT trip_products_id_program_id_key UNIQUE (id, program_id);
+
+ALTER TABLE public.trip_schedules
+  ADD CONSTRAINT trip_schedules_product_program_match_fkey
+  FOREIGN KEY (trip_product_id, program_id)
+  REFERENCES public.trip_products (id, program_id)
+  ON DELETE RESTRICT
+  DEFERRABLE INITIALLY DEFERRED;
+
+COMMENT ON COLUMN public.trip_schedules.trip_product_id IS
+  'Required canonical relationship to trip_products; source of truth for schedule product.';
+
+COMMENT ON COLUMN public.trip_schedules.program_id IS
+  'Legacy compatibility field. Automatically derived from trip_product_id; do not use as the canonical schedule relationship.';
