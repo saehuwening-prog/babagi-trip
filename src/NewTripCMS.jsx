@@ -59,7 +59,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(hasRecovery ? "Isian sebelumnya berhasil dipulihkan dari penyimpanan browser. Periksa kembali sebelum menyimpan." : "");
   const [listLoading, setListLoading] = useState(true);
-  const [listMode, setListMode] = useState(() => !hasRecovery);
+  const [listMode, setListMode] = useState(true);
   const [slugTouched, setSlugTouched] = useState(false);
 
   const completion = useMemo(() => ({
@@ -327,6 +327,13 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   if (listMode) return <div className="admin-content new-trip-cms">
     <div className="admin-content-head"><div><h2>Manajemen Trip</h2><p>Kelola program BABAGI, produk trip, dan seluruh jadwal keberangkatan dalam satu tempat.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
     {error && <div className="admin-alert">{error}</div>}
+    {hasRecovery && <div className="admin-notice nt-recovery-banner"><span>Ada isian New Trip yang belum disimpan dari sesi sebelumnya.</span><button type="button" className="admin-action" onClick={()=>{setListMode(false);setNotice("Isian sebelumnya dipulihkan. Periksa kembali sebelum menyimpan.");}}>Pulihkan isian</button></div>}
+    <div className="nt-dashboard-stats">
+      <div className="nt-dashboard-stat"><span>Total Program</span><strong>{programs.length}</strong><small>Program BABAGI</small></div>
+      <div className="nt-dashboard-stat"><span>Total Produk Trip</span><strong>{products.length}</strong><small>Open Trip & Private Trip</small></div>
+      <div className="nt-dashboard-stat"><span>Trip Published</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tampil di website</small></div>
+      <div className="nt-dashboard-stat"><span>Jadwal Mendatang</span><strong>{scheduleRows.filter(s=>s.start_date && s.start_date >= new Date().toISOString().slice(0,10) && !["cancelled","completed"].includes(s.status)).length}</strong><small>Keberangkatan berikutnya</small></div>
+    </div>
     <section className="nt-management-section">
       <div className="admin-content-head"><div><h3>Program BABAGI</h3><p>Program induk yang menjadi kategori untuk setiap trip.</p></div><button className="admin-primary compact" onClick={startProgramCreate}><Plus size={15}/> Tambah Program</button></div>
       {programForm && <form className="admin-editor nt-program-editor" onSubmit={saveProgram}>
@@ -348,12 +355,12 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
       </tbody></table></div>
     </section>
     {listLoading ? <p>Memuat data trip…</p> : <>
-      <h3 className="nt-list-section-title">Produk Trip</h3>
+      <div className="nt-dashboard-section-head"><div><h3 className="nt-list-section-title">Produk Trip</h3><p>Kelola identitas, detail pengalaman, dan seluruh jadwal dari satu produk.</p></div><span className="nt-dashboard-count">{products.length} produk</span></div>
       <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Program</th><th>Jenis</th><th>Status Publikasi</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead><tbody>
         {products.map(p=><tr key={p.id}><td><strong>{p.title}</strong><br/><small>/{p.slug}</small></td><td>{p.programs?.name || "—"}</td><td>{p.trip_type === "private_trip" ? "Private Trip" : "Open Trip"}</td><td><span className="admin-status">{p.publication_status}</span></td><td>{new Date(p.updated_at).toLocaleString("id-ID")}</td><td><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status !== "draft"}>{p.publication_status === "draft" ? "Edit" : "Edit setelah preview/publish siap"}</button></td></tr>)}
         {!products.length && <tr><td colSpan="6" className="admin-empty">Belum ada produk trip.</td></tr>}
       </tbody></table></div>
-      <h3 className="nt-list-section-title">Jadwal Keberangkatan</h3>
+      <div className="nt-dashboard-section-head"><div><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal yang sudah terhubung maupun jadwal lama tetap dikelola di sini.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
       <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Tanggal Mulai</th><th>Tanggal Selesai</th><th>Harga / Peserta</th><th>Booking Fee</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
         {scheduleRows.map(s=><tr key={s.id}><td><strong>{s.title || products.find(p=>p.id===s.trip_product_id)?.title || "Trip lama"}</strong></td><td>{s.start_date || "—"}</td><td>{s.end_date || "—"}</td><td>Rp {money(s.price_per_person)}</td><td>Rp {money(s.booking_fee_per_person)}</td><td>{s.quota ?? "—"}</td><td><span className="admin-status">{s.status || "draft"}</span></td><td>{s.trip_product_id ? <button className="admin-action" onClick={()=>{const p=products.find(x=>x.id===s.trip_product_id);if(p)editProduct(p);}}>Edit Trip</button> : <span>Data lama</span>} {onManageTeam && <button className="admin-action" onClick={()=>onManageTeam(s)}>Kelola tim</button>}</td></tr>)}
         {!scheduleRows.length && <tr><td colSpan="8" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
