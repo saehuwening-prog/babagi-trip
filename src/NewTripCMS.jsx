@@ -62,6 +62,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const [listLoading, setListLoading] = useState(true);
   const [listMode, setListMode] = useState(true);
   const [selectedSchedule, setSelectedSchedule] = useState(null);
+  const [managementTab, setManagementTab] = useState("schedules");
   const [slugTouched, setSlugTouched] = useState(false);
 
   const completion = useMemo(() => ({
@@ -351,6 +352,30 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
           <div className="nt-dashboard-stat"><span>Trip Published</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tampil di website</small></div>
           <div className="nt-dashboard-stat"><span>Jadwal Mendatang</span><strong>{upcomingSchedules.length}</strong><small>Keberangkatan berikutnya</small></div>
         </div>
+        <div className="nt-management-tabs" role="tablist" aria-label="Area manajemen trip">
+          <button type="button" className={managementTab==="schedules"?"active":""} onClick={()=>setManagementTab("schedules")}>Jadwal Trip</button>
+          <button type="button" className={managementTab==="products"?"active":""} onClick={()=>setManagementTab("products")}>Produk Trip</button>
+          <button type="button" className={managementTab==="programs"?"active":""} onClick={()=>setManagementTab("programs")}>Program BABAGI</button>
+        </div>
+        {managementTab==="schedules" && (
+        <section className="nt-management-section nt-schedules-panel">
+          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">DEPARTURE SCHEDULES</span><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal terhubung maupun jadwal lama tetap dipertahankan.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
+          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Trip</th><th>Tanggal</th><th>Harga / Peserta</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td>{x.trip_product_id ? <button className="admin-primary compact" onClick={()=>setSelectedSchedule(x)}>Detail Trip</button> {scheduleProduct(x) && <button className="admin-action" onClick={()=>editProduct(scheduleProduct(x))}>Edit</button>} : <span>Data lama</span>} {onManageTeam && <button className="admin-action" onClick={()=>onManageTeam(x)}>Kelola tim</button>}</td></tr>)}
+            {!scheduleRows.length && <tr><td colSpan="6" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
+          </tbody></table></div>
+        </section>
+        )}
+        {managementTab==="products" && (
+        <section className="nt-management-section nt-products-panel">
+          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">TRIP COLLECTION</span><h3 className="nt-list-section-title">Produk Trip</h3><p>Produk dan pengalaman yang dikelola BABAGI.</p></div><span className="nt-dashboard-count">{products.length} produk</span></div>
+          {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.map(p=><article className="nt-product-card" key={p.id}>
+            <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":"Draft"}</span></div>
+            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>{p.publication_status==="draft"?"Edit":"Lihat"}</button></div></div>
+          </article>)}</div>}
+        </section>
+        )}
+        {managementTab==="programs" && (
         <section className="nt-management-section nt-program-panel">
           <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">EXPERIENCE PROGRAMS</span><h3 className="nt-list-section-title">Program BABAGI</h3><p>Program induk untuk setiap pengalaman perjalanan.</p></div><button className="admin-primary compact" onClick={startProgramCreate}><Plus size={15}/> Tambah Program</button></div>
           {programForm && <form className="admin-editor nt-program-editor" onSubmit={saveProgram}>
@@ -368,20 +393,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
           </form>}
           <div className="nt-program-grid">{programs.map(p=><article className="nt-program-card" key={p.id}><div><strong>{p.name}</strong><small>{p.tagline || "Experience Program"}</small></div><span className={"admin-status status-"+p.status}>{p.status==="published"?"Tayang":p.status}</span><button className="admin-action" onClick={()=>startProgramEdit(p)}>Edit</button></article>)}</div>
         </section>
-        <section className="nt-management-section nt-products-panel">
-          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">TRIP COLLECTION</span><h3 className="nt-list-section-title">Produk Trip</h3><p>Produk dan pengalaman yang dikelola BABAGI.</p></div><span className="nt-dashboard-count">{products.length} produk</span></div>
-          {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.map(p=><article className="nt-product-card" key={p.id}>
-            <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":"Draft"}</span></div>
-            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>{p.publication_status==="draft"?"Edit":"Lihat"}</button></div></div>
-          </article>)}</div>}
-        </section>
-        <section className="nt-management-section nt-schedules-panel">
-          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">DEPARTURE SCHEDULES</span><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal terhubung maupun jadwal lama tetap dipertahankan.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
-          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Trip</th><th>Tanggal</th><th>Harga / Peserta</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td>{x.trip_product_id ? <button className="admin-primary compact" onClick={()=>setSelectedSchedule(x)}>Detail Trip</button> {scheduleProduct(x) && <button className="admin-action" onClick={()=>editProduct(scheduleProduct(x))}>Edit</button>} : <span>Data lama</span>} {onManageTeam && <button className="admin-action" onClick={()=>onManageTeam(x)}>Kelola tim</button>}</td></tr>)}
-            {!scheduleRows.length && <tr><td colSpan="6" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
-          </tbody></table></div>
-        </section>
+        )}
       </div>
       <aside className="nt-management-aside">
         <section className="nt-management-widget nt-calendar-widget">
