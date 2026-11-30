@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
-import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList, UserCog, CarFront, Globe } from "lucide-react";
+import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList, UserCog, CarFront, Globe, Menu, ChevronDown } from "lucide-react";
 import "./admin.css";
 import NewTripCMS from "./NewTripCMS";
 
@@ -12,6 +12,16 @@ const sections = [
   { id: "bookings", label: "Booking & Peserta", icon: ClipboardList },
   { id: "rent", label: "JALUR BABAGI", icon: CarFront },
   { id: "team", label: "Pengguna & Role", icon: UserCog, roles: ["admin"] },
+];
+
+
+const navGroups = [
+  { id: "overview", label: "OVERVIEW", items: ["overview"] },
+  { id: "trip", label: "TRIP MANAGEMENT", items: ["trips"] },
+  { id: "reservation", label: "RESERVATION", items: ["bookings"] },
+  { id: "content", label: "CONTENT & BRAND", items: ["website", "articles"] },
+  { id: "operations", label: "OPERATIONS", items: ["rent"] },
+  { id: "system", label: "SYSTEM", items: ["team"] },
 ];
 
 const emptyForms = {
@@ -51,6 +61,8 @@ export default function Admin({ onExit }) {
   const [selectedRoleId, setSelectedRoleId] = useState("");
   const [newRole, setNewRole] = useState({ role_key: "", role_name: "", description: "", parent_role_id: "", hierarchy_level: 20 });
   const [section, setSection] = useState("overview");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expandedNavGroups, setExpandedNavGroups] = useState({ overview: true, trip: true, reservation: true, content: true, operations: true, system: true });
   const [sectionHistory, setSectionHistory] = useState([]);
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -117,6 +129,7 @@ export default function Admin({ onExit }) {
   }, [session]);
 
   function navigateSection(target) {
+    setSidebarOpen(false);
     if (!target || target === section) return;
     setSectionHistory(history => [...history, section]);
     setSection(target);
@@ -576,14 +589,38 @@ export default function Admin({ onExit }) {
   </form></main>;
   if (!authorized) return <main className="admin-shell"><div className="admin-login"><div className="admin-mark">BABAGI <span>CMS</span></div><h1>{profile?.account_status === "pending" ? "Menunggu persetujuan." : "Akses belum tersedia."}</h1><p>{profile?.account_status === "pending" ? "Pendaftaran akun sudah tercatat. Admin Office akan meninjau dan menetapkan akses sebelum akun ini dapat masuk ke CMS." : error || "Akun ini belum memiliki akses CMS."}</p><button className="admin-primary" onClick={signOut}>Keluar</button></div></main>;
 
-  return <main className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-mark" href="/">BABAGI <span>CMS</span></a><div className="admin-side-label">WORKSPACE</div>
-      {sections.filter(item=>canAccessSection(item.id)).map(item=><button key={item.id} className={section===item.id?"active":""} onClick={()=>navigateSection(item.id)}><item.icon size={17}/>{item.label}</button>)}
+  return <main className={`admin-shell ${sidebarOpen ? "sidebar-open" : ""}`}>
+    <aside className="admin-sidebar">
+      <a className="admin-mark" href="/">BABAGI <span>CMS</span></a>
+      <nav className="admin-sidebar-nav" aria-label="Navigasi CMS">
+        {navGroups.map(group => {
+          const visibleItems = group.items
+            .map(id => sections.find(item => item.id === id))
+            .filter(item => item && canAccessSection(item.id));
+          if (!visibleItems.length) return null;
+          const expanded = Boolean(expandedNavGroups[group.id]);
+          return <div className="admin-nav-group" key={group.id}>
+            <button type="button" className="admin-nav-group-toggle" aria-expanded={expanded} onClick={() => setExpandedNavGroups(current => ({ ...current, [group.id]: !current[group.id] }))}>
+              <span>{group.label}</span><ChevronDown size={14} className={expanded ? "expanded" : ""}/>
+            </button>
+            {expanded && <div className="admin-nav-group-items">
+              {visibleItems.map(item => <button type="button" key={item.id} className={section === item.id ? "active" : ""} onClick={() => navigateSection(item.id)}><item.icon size={17}/><span>{item.label}</span></button>)}
+            </div>}
+          </div>;
+        })}
+      </nav>
       <div className="admin-side-bottom"><ShieldCheck size={16}/><span>{profile.full_name || session.user.email}<small>{roleLabel}</small></span></div>
-      <button className="admin-logout" onClick={signOut}><LogOut size={16}/>Keluar</button>
+      <button type="button" className="admin-logout" onClick={signOut}><LogOut size={16}/>Keluar</button>
     </aside>
     <section className="admin-main">
-      <header className="admin-topbar"><div className="admin-topbar-title"><button type="button" className="admin-back-button" onClick={goBack} disabled={section==="overview"&&!sectionHistory.length}><span aria-hidden="true">←</span> Kembali</button><div><span> BABAGI / CMS </span><h1>{sections.find(x=>x.id===section)?.label}</h1></div></div><div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div></header>
+      <header className="admin-topbar">
+        <div className="admin-topbar-title">
+          <button type="button" className="admin-mobile-menu" aria-label="Buka navigasi" onClick={() => setSidebarOpen(open => !open)}>{sidebarOpen ? <X size={20}/> : <Menu size={20}/>}</button>
+          <button type="button" className="admin-back-button" onClick={goBack} disabled={section==="overview"&&!sectionHistory.length}><span aria-hidden="true">←</span> Kembali</button>
+          <div><span>BABAGI / CMS</span><h1>{sections.find(x=>x.id===section)?.label}</h1></div>
+        </div>
+        <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
+      </header>
       {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
       {section==="overview" ? <div className="admin-overview">
         <div className="admin-welcome"><div className="admin-kicker">BABAGI / OPERATION CONTROL</div><h2>Selamat bekerja, {profile.full_name || "Tim BABAGI"}.</h2><p>Pantau aktivitas perjalanan, pemesanan, konten, dan tim dalam satu ruang kerja.</p><button className="admin-primary compact" onClick={()=>loadRows("overview")} disabled={busy}><RefreshCw size={15}/> Perbarui ringkasan</button></div>
