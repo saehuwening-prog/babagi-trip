@@ -16,6 +16,16 @@ begin;
 -- 1. Booking hold and balance integrity
 -- ---------------------------------------------------------------------------
 
+-- Keep the existing schedule-level configuration aligned with the locked
+-- global policy. The booking RPC enforces this as a fixed 24-hour duration.
+alter table public.trip_schedules
+  alter column booking_hold_minutes set default 1440;
+update public.trip_schedules
+set booking_hold_minutes = 1440
+where booking_hold_minutes is distinct from 1440;
+comment on column public.trip_schedules.booking_hold_minutes is
+  'Compatibility setting aligned to the BABAGI booking hold policy: 1440 minutes (24 hours).';
+
 alter table public.bookings
   add column if not exists hold_expires_at timestamptz;
 
@@ -219,6 +229,24 @@ drop trigger if exists payments_guard_transaction_integrity on public.payments;
 create trigger payments_guard_transaction_integrity
 before update on public.payments
 for each row execute function public.guard_payment_transaction_integrity();
+
+create or replace function public.reject_payment_transaction_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  raise exception 'Transaksi pembayaran tidak dapat dihapus. Gunakan transaksi refund atau koreksi.';
+end;
+$function$;
+
+drop trigger if exists payments_reject_delete on public.payments;
+create trigger payments_reject_delete
+before delete on public.payments
+for each row execute function public.reject_payment_transaction_delete();
+
+revoke delete on public.payments from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 3. Trusted payment recording
