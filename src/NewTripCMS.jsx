@@ -76,8 +76,16 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
     setForm(current => ({ ...current, schedules: [...current.schedules, blankSchedule()] }));
     setExpanded("schedule");
   }
-  function removeSchedule(index) {
+  async function removeSchedule(index) {
     if (form.schedules.length === 1) return;
+    const target = form.schedules[index];
+    if (target.id) {
+      if (!window.confirm("Hapus jadwal keberangkatan ini?")) return;
+      setBusy(true); setError("");
+      const { error: deleteError } = await supabase.from("trip_schedules").delete().eq("id", target.id);
+      if (deleteError) { setError(deleteError.message); setBusy(false); return; }
+      setBusy(false);
+    }
     setForm(current => ({ ...current, schedules: current.schedules.filter((_, i) => i !== index) }));
   }
   function resetForm() {
@@ -225,7 +233,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
   function updateList() { loadData(); }
 
   if (listMode) return <div className="admin-content new-trip-cms">
-    <div className="admin-content-head"><div><h2>Trip CMS</h2><p>Kelola produk trip, jadwal, dan konten yang akan ditampilkan di website.</p></div><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div>
+    <div className="admin-content-head"><div><h2>Trip CMS</h2><p>Kelola produk trip, jadwal, dan konten yang akan ditampilkan di website.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
     {error && <div className="admin-alert">{error}</div>}
     {listLoading ? <p>Memuat data trip…</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Program</th><th>Jenis</th><th>Status</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead><tbody>
       {products.map(p=><tr key={p.id}><td><strong>{p.title}</strong><br/><small>/{p.slug}</small></td><td>{p.programs?.name || "—"}</td><td>{p.trip_type === "private_trip" ? "Private Trip" : "Open Trip"}</td><td><span className="admin-status">{p.publication_status}</span></td><td>{new Date(p.updated_at).toLocaleString("id-ID")}</td><td><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status !== "draft"}>{p.publication_status === "draft" ? "Edit" : "Edit setelah preview/publish siap"}</button></td></tr>)}
