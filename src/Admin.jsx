@@ -199,7 +199,7 @@ export default function Admin({ onExit }) {
     finally { setBusy(false); }
   }
 
-  useEffect(() => { if (profile && ["admin", "editor"].includes(profile.role)) loadRows(section); }, [profile, section]);
+  useEffect(() => { if (profile && ["admin", "editor"].includes(profile.role) && section !== "new-trip") loadRows(section); }, [profile, section]);
 
   async function openBooking(row) {
     setActiveBooking(row); setDetailBusy(true); setError("");
@@ -585,7 +585,7 @@ export default function Admin({ onExit }) {
       <button className="admin-logout" onClick={signOut}><LogOut size={16}/>Keluar</button>
     </aside>
     <section className="admin-main">
-      <header className="admin-topbar"><div className="admin-topbar-title"><button type="button" className="admin-back-button" onClick={goBack} disabled={section==="overview"&&!sectionHistory.length}><span aria-hidden="true">←</span> Kembali</button><div><span> BABAGI / CMS </span><h1>{sections.find(x=>x.id===section)?.label}</h1></div></div><div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a><button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button></div></header>
+      <header className="admin-topbar"><div className="admin-topbar-title"><button type="button" className="admin-back-button" onClick={goBack} disabled={section==="overview"&&!sectionHistory.length}><span aria-hidden="true">←</span> Kembali</button><div><span> BABAGI / CMS </span><h1>{sections.find(x=>x.id===section)?.label}</h1></div></div><div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="new-trip" && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div></header>
       {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
       {section==="overview" ? <div className="admin-overview">
         <div className="admin-welcome"><div className="admin-kicker">BABAGI / OPERATION CONTROL</div><h2>Selamat bekerja, {profile.full_name || "Tim BABAGI"}.</h2><p>Pantau aktivitas perjalanan, pemesanan, konten, dan tim dalam satu ruang kerja.</p><button className="admin-primary compact" onClick={()=>loadRows("overview")} disabled={busy}><RefreshCw size={15}/> Perbarui ringkasan</button></div>
