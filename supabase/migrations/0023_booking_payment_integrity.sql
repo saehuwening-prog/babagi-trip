@@ -29,22 +29,6 @@ comment on column public.trip_schedules.booking_hold_minutes is
 alter table public.bookings
   add column if not exists hold_expires_at timestamptz;
 
--- Existing unpaid booking records receive a one-time 24-hour grace period
--- from their original creation time. The expiry worker will release holds
--- that have already elapsed; no booking rows are deleted.
-update public.bookings
-set hold_expires_at = created_at + interval '24 hours'
-where booking_status in ('pending', 'awaiting_booking_fee')
-  and hold_expires_at is null;
-
-update public.bookings
-set balance_amount = greatest(total_amount - paid_amount, 0)
-where balance_amount is null
-   or balance_amount is distinct from greatest(total_amount - paid_amount, 0);
-
-comment on column public.bookings.hold_expires_at is
-  'Deadline for booking-fee verification. Unpaid booking holds expire 24 hours after creation.';
-
 create or replace function public.guard_scoped_booking_update()
 returns trigger
 language plpgsql
@@ -103,6 +87,24 @@ begin
   return new;
 end;
 $function$;
+
+-- Existing unpaid booking records receive a one-time 24-hour grace period
+-- from their original creation time. The expiry worker will release holds
+-- that have already elapsed; no booking rows are deleted.
+update public.bookings
+set hold_expires_at = created_at + interval '24 hours'
+where booking_status in ('pending', 'awaiting_booking_fee')
+  and hold_expires_at is null;
+
+update public.bookings
+set balance_amount = greatest(total_amount - paid_amount, 0)
+where balance_amount is null
+   or balance_amount is distinct from greatest(total_amount - paid_amount, 0);
+
+comment on column public.bookings.hold_expires_at is
+  'Deadline for booking-fee verification. Unpaid booking holds expire 24 hours after creation.';
+
+
 
 -- All booking creation paths receive a valid balance and hold deadline, not
 -- only the public intake function.
