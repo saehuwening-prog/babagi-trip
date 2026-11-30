@@ -91,7 +91,7 @@ alter table public.trip_products
   add constraint trip_products_working_version_fk
     foreign key (working_version_id) references public.trip_product_versions(id) on delete set null;
 
--- Append-only audit log for every CMS change, including publication and operational changes.
+-- Append-only audit log. Product row changes are captured automatically by a database trigger.
 create table if not exists public.trip_product_change_log (
   id bigint generated always as identity primary key,
   trip_product_id uuid not null references public.trip_products(id) on delete restrict,
@@ -106,6 +106,52 @@ create table if not exists public.trip_product_change_log (
 );
 create index if not exists trip_product_change_log_trip_idx
   on public.trip_product_change_log(trip_product_id, created_at desc);
+
+-- Version snapshots are immutable after insertion.
+create or replace function public.reject_trip_product_version_mutation()
+returns trigger language plpgsql as $
+begin
+  raise exception 'Snapshot versi trip bersifat permanen dan tidak dapat diubah atau dihapus.';
+end;
+$;
+drop trigger if exists trip_product_versions_immutable on public.trip_product_versions;
+create trigger trip_product_versions_immutable
+before update or delete on public.trip_product_versions
+for each row execute function public.reject_trip_product_version_mutation();
+
+-- Automatically capture product creation and edits; actor attribution comes from the
+-- authenticated database session, never from a client-supplied actor_id.
+create or replace function public.audit_trip_product_row()
+returns trigger language plpgsql security definer set search_path=public as $
+begin
+  if tg_op = 'INSERT' then
+    insert into public.trip_product_change_log
+      (trip_product_id, actor_id, action_key, section_key, old_value, new_value)
+    values
+      (new.id, auth.uid(), 'trip.created', 'identitas', null, to_jsonb(new));
+    return new;
+  end if;
+
+  if to_jsonb(new) is distinct from to_jsonb(old) then
+    insert into public.trip_product_change_log
+      (trip_product_id, actor_id, action_key, section_key, old_value, new_value)
+    values
+      (new.id, auth.uid(),
+       case
+         when old.publication_status is distinct from new.publication_status
+           then 'trip.publication_status_changed'
+         else 'trip.updated'
+       end,
+       null, to_jsonb(old), to_jsonb(new));
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists trip_products_audit_row on public.trip_products;
+create trigger trip_products_audit_row
+after insert or update on public.trip_products
+for each row execute function public.audit_trip_product_row();
+
 
 create or replace function public.reject_trip_product_change_log_mutation()
 returns trigger language plpgsql as $$
@@ -135,7 +181,10 @@ drop policy if exists "Authorized users manage trip products" on public.trip_pro
 create policy "Authorized users manage trip products" on public.trip_products
 for all to authenticated
 using (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'))
-with check (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'));
+with check (
+  (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'))
+  and (created_by is null or created_by = auth.uid())
+);
 
 drop policy if exists "Authorized users read trip product versions" on public.trip_product_versions;
 create policy "Authorized users read trip product versions" on public.trip_product_versions
@@ -145,7 +194,10 @@ using (public.current_user_is_owner() or public.current_user_has_permission('tri
 drop policy if exists "Authorized users create trip product versions" on public.trip_product_versions;
 create policy "Authorized users create trip product versions" on public.trip_product_versions
 for insert to authenticated
-with check (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'));
+with check (
+  (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'))
+  and created_by = auth.uid()
+);
 
 drop policy if exists "Authorized users read trip product change log" on public.trip_product_change_log;
 create policy "Authorized users read trip product change log" on public.trip_product_change_log
@@ -155,7 +207,10 @@ using (public.current_user_is_owner() or public.current_user_has_permission('tri
 drop policy if exists "Authorized users append trip product change log" on public.trip_product_change_log;
 create policy "Authorized users append trip product change log" on public.trip_product_change_log
 for insert to authenticated
-with check (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'));
+with check (
+  (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'))
+  and actor_id = auth.uid()
+);
 
 revoke update, delete on public.trip_product_versions from authenticated, anon;
 revoke update, delete on public.trip_product_change_log from authenticated, anon;
@@ -164,5 +219,12 @@ grant select, insert on public.trip_product_change_log to authenticated;
 grant select on public.trip_products to anon, authenticated;
 grant insert, update, delete on public.trip_products to authenticated;
 
--- The operational status is controlled by Admin-level trip managers, not public clients.
--- A future audited RPC will enforce actor attribution when the UI workflow is connected.
+-- Edge Functions use service_role and still require explicit SQL privileges.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.trip_products to service_role;
+grant select, insert on public.trip_product_versions to service_role;
+grant select, insert on public.trip_product_change_log to service_role;
+grant usage, select on sequence public.trip_product_change_log_id_seq to service_role;
+
+-- Schedule-level seat holds, booking cutoff enforcement, and operational audit RPCs
+-- are intentionally deferred to the booking/operations foundation migration.
