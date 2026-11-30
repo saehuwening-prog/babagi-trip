@@ -203,7 +203,7 @@ function App() {
       email: bookingEmail.trim(),
       phone: bookingPhone.trim(),
       tripId: bookingTrip,
-      title: schedule.title,
+      title: schedule.trip_products?.title || schedule.title,
       startDate: schedule.start_date,
       endDate: schedule.end_date,
       names: participantNames,
@@ -415,7 +415,7 @@ function BookingForm({siteContent=[],bookingName,setBookingName,bookingEmail,set
       <label>{tx(lang,"Nama lengkap")}<input value={bookingName} onChange={e=>setBookingName(e.target.value)} required placeholder={tx(lang,"Masukkan nama")}/></label>
       <label>{lang==="en"?"Email address":"Alamat email"}<input type="email" value={bookingEmail} onChange={e=>setBookingEmail(e.target.value)} required placeholder={lang==="en"?"name@example.com":"nama@email.com"}/></label>
       <label>{tx(lang,"Nomor WhatsApp")}<input value={bookingPhone} onChange={e=>setBookingPhone(e.target.value)} required type="tel" placeholder="08xxxxxxxxxx"/></label>
-      <label>{tx(lang,"Pilih perjalanan")}<select value={bookingTrip} onChange={e=>setBookingTrip(e.target.value)} required><option value="">{lang==="en"?"Select an available trip":"Pilih jadwal yang tersedia"}</option>{publishedSchedules.map(item=><option key={item.id} value={item.id}>{item.title} · {item.start_date ? new Date(item.start_date+"T00:00:00").toLocaleDateString(lang==="en"?"en-GB":"id-ID") : (lang==="en"?"Date to be confirmed":"Tanggal menyusul")}</option>)}</select></label>
+      <label>{tx(lang,"Pilih perjalanan")}<select value={bookingTrip} onChange={e=>setBookingTrip(e.target.value)} required><option value="">{lang==="en"?"Select an available trip":"Pilih jadwal yang tersedia"}</option>{publishedSchedules.map(item=><option key={item.id} value={item.id}>{item.trip_products?.title || item.title} · {item.start_date ? new Date(item.start_date+"T00:00:00").toLocaleDateString(lang==="en"?"en-GB":"id-ID") : (lang==="en"?"Date to be confirmed":"Tanggal menyusul")}</option>)}</select></label>
       {selectedSchedule && <div className="booking-schedule-summary"><strong>{selectedSchedule.title}</strong><span>{money(selectedSchedule.price_per_person,lang)} / {lang==="en"?"person":"peserta"}</span><span>Booking fee: {money(selectedSchedule.booking_fee_per_person,lang)} / {lang==="en"?"person":"peserta"}</span><span>{lang==="en"?"Quota":"Kuota"}: {selectedSchedule.quota}</span></div>}
       <label>{tx(lang,"Jumlah peserta")}<select value={bookingCount} onChange={e=>setBookingCount(e.target.value)}>{[1,2,3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{n} {tx(lang,"peserta")}</option>)}</select></label>
       <div className="booking-field participant-field"><label htmlFor="participant-names">{lang==="en"?"Participant full names":"Nama lengkap setiap peserta"}</label><p className="field-hint">{lang==="en"?`Enter ${bookingCount} full name(s), one per line.`:`Tuliskan ${bookingCount} nama lengkap, satu nama untuk setiap baris.`}</p><textarea id="participant-names" rows={Math.min(Math.max(Number(bookingCount),3),6)} value={bookingParticipantsText} onChange={e=>setBookingParticipantsText(e.target.value)} placeholder={lang==="en"?"Example: Alex Morgan\nJamie Lee":"Contoh: Budi Santoso\nSiti Aminah"} required/></div>
