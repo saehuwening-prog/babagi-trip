@@ -103,7 +103,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
           price_per_person: Number(s.price_per_person || 0),
           booking_fee_per_person: Number(s.booking_fee_per_person || 0),
           quota: Number(s.quota || 0), price_unit: s.price_unit || "per_person",
-          departure_status: s.departure_status || "not_confirmed",
+          departure_status: s.departure_status || "not_confirmed", status: s.status || "draft",
           booking_hold_minutes: Number(s.booking_hold_minutes || 120),
           booking_cutoff_days: Number(s.booking_cutoff_days ?? 1),
           booking_cutoff_time: s.booking_cutoff_time || "18:00"
@@ -179,7 +179,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
         duration_label: s.duration_label.trim() || null,
         price_per_person: Number(s.price_per_person || 0),
         booking_fee_per_person: Number(s.booking_fee_per_person || 0),
-        quota: Number(s.quota || 0), status: "draft",
+        quota: Number(s.quota || 0), status: s.id ? (s.status || "draft") : "draft",
         short_description: form.short_description.trim() || null,
         itinerary: form.itinerary, inclusions: form.inclusions, exclusions: form.exclusions,
         thumbnail_image_url: form.thumbnail_image_url || null,
@@ -228,7 +228,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
     <div className="admin-content-head"><div><h2>Trip CMS</h2><p>Kelola produk trip, jadwal, dan konten yang akan ditampilkan di website.</p></div><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div>
     {error && <div className="admin-alert">{error}</div>}
     {listLoading ? <p>Memuat data trip…</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Program</th><th>Jenis</th><th>Status</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead><tbody>
-      {products.map(p=><tr key={p.id}><td><strong>{p.title}</strong><br/><small>/{p.slug}</small></td><td>{p.programs?.name || "—"}</td><td>{p.trip_type === "private_trip" ? "Private Trip" : "Open Trip"}</td><td><span className="admin-status">{p.publication_status}</span></td><td>{new Date(p.updated_at).toLocaleString("id-ID")}</td><td><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>Edit</button></td></tr>)}
+      {products.map(p=><tr key={p.id}><td><strong>{p.title}</strong><br/><small>/{p.slug}</small></td><td>{p.programs?.name || "—"}</td><td>{p.trip_type === "private_trip" ? "Private Trip" : "Open Trip"}</td><td><span className="admin-status">{p.publication_status}</span></td><td>{new Date(p.updated_at).toLocaleString("id-ID")}</td><td><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status !== "draft"}>{p.publication_status === "draft" ? "Edit" : "Edit setelah preview/publish siap"}</button></td></tr>)}
       {!products.length && <tr><td colSpan="6" className="admin-empty">Belum ada New Trip. Mulai dengan tombol New Trip.</td></tr>}
     </tbody></table></div>}
     <p className="admin-hint">Semua data baru disimpan sebagai Draft. Halaman publik belum berubah sampai proses preview dan publish tersedia.</p>
