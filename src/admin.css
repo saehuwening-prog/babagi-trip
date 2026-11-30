@@ -818,3 +818,366 @@
 .admin-role-manager>p{max-width:850px}
 .admin-team-toolbar-actions button:disabled{opacity:.55;cursor:wait}
 @media(max-width:760px){.admin-team-toolbar{align-items:stretch;flex-direction:column}.admin-team-toolbar-actions{justify-content:stretch}.admin-team-toolbar-actions>*{flex:1}.admin-team-toolbar-actions select{width:100%}}
+
+
+/* =========================================================
+   BABAGI CMS — ERP Modern Minimal UI / Typography Refresh
+   Visual-only layer: no workflow, data, or permission changes.
+   ========================================================= */
+.admin-shell{
+  --cms-ink:#17251e;
+  --cms-muted:#68776d;
+  --cms-line:#e3e9e3;
+  --cms-paper:#f6f8f6;
+  --cms-card:#ffffff;
+  --cms-green:#234333;
+  --cms-green-soft:#edf3ed;
+  font-size:15px;
+  line-height:1.6;
+  background:var(--cms-paper);
+  color:var(--cms-ink);
+}
+.admin-shell :where(p,small,label,span,td,th,button,input,select,textarea){
+  text-rendering:optimizeLegibility;
+}
+.admin-sidebar{
+  width:270px;
+  padding:30px 18px 20px;
+  background:#172a20;
+  box-shadow:8px 0 28px rgba(18,38,26,.055);
+}
+.admin-sidebar .admin-mark{
+  padding:7px 15px 42px;
+  font-size:23px;
+  letter-spacing:3px;
+}
+.admin-side-label{
+  padding:0 15px 12px;
+  font-size:11px;
+  letter-spacing:1.3px;
+}
+.admin-sidebar>button{
+  min-height:49px;
+  margin:4px 0;
+  padding:12px 15px;
+  border-radius:10px;
+  gap:12px;
+  font-size:14px;
+  font-weight:600;
+}
+.admin-sidebar>button svg{width:19px;height:19px}
+.admin-side-bottom{
+  padding:19px 11px 14px;
+  font-size:13px;
+  line-height:1.5;
+}
+.admin-side-bottom small{font-size:11px}
+.admin-logout{font-size:14px!important}
+.admin-main{
+  padding:0 clamp(26px,3.4vw,58px) 72px;
+}
+.admin-topbar{
+  min-height:102px;
+  padding:25px 0;
+}
+.admin-topbar>div:first-child>span{
+  font-size:12px;
+  letter-spacing:.65px;
+  font-weight:600;
+}
+.admin-topbar h1{
+  margin-top:6px;
+  font-size:29px;
+  line-height:1.2;
+  letter-spacing:-.8px;
+}
+.admin-top-actions a{font-size:13px}
+.admin-top-actions button{
+  min-height:44px;
+  padding:10px 15px;
+  border-radius:10px;
+  font-size:13px;
+}
+.admin-overview,.admin-content{max-width:1520px}
+.admin-overview{padding-top:30px}
+.admin-welcome{
+  padding:36px 40px;
+  border:1px solid #dce6dc;
+  border-radius:18px;
+  background:linear-gradient(115deg,#edf3ed 0%,#f8faf7 65%,#e8f0e8 100%);
+}
+.admin-welcome .admin-kicker{
+  font-size:11px;
+  letter-spacing:1.1px;
+}
+.admin-welcome h2{
+  margin:14px 0 9px;
+  font-size:clamp(28px,2.4vw,36px);
+  line-height:1.2;
+  letter-spacing:-1px;
+}
+.admin-welcome p{
+  max-width:700px;
+  font-size:15px;
+  line-height:1.7;
+}
+.admin-stat-grid{
+  gap:16px;
+  margin:22px 0;
+}
+.admin-stat-grid>div{
+  min-height:132px;
+  padding:22px 23px;
+  border:1px solid var(--cms-line);
+  border-radius:15px;
+  box-shadow:0 3px 12px rgba(24,42,31,.025);
+}
+.admin-stat-grid span{
+  color:#65756a;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.25px;
+  text-transform:none;
+}
+.admin-stat-grid strong{
+  margin-top:17px;
+  font-size:32px;
+  line-height:1.15;
+  letter-spacing:-.8px;
+}
+.admin-stat-grid small{
+  margin-top:6px;
+  color:#758278;
+  font-size:13px;
+}
+.admin-section-caption{margin:30px 0 14px}
+.admin-section-caption span,.admin-panel-head span{
+  font-size:11px;
+  letter-spacing:.8px;
+  color:#78877d;
+}
+.admin-section-caption h3,.admin-panel-head h3{
+  margin-top:5px;
+  font-size:20px;
+  line-height:1.35;
+}
+.admin-section-caption small{font-size:13px;color:#738076}
+.admin-dashboard-columns{gap:18px}
+.admin-panel{
+  padding:22px;
+  border:1px solid var(--cms-line);
+  border-radius:15px;
+  background:#fff;
+  box-shadow:0 3px 14px rgba(24,42,31,.025);
+}
+.admin-panel-head{margin-bottom:17px}
+.admin-panel-head h3{font-size:19px}
+.admin-panel-head .admin-action{font-size:13px}
+.admin-recent-row{
+  min-height:68px;
+  padding:14px 4px;
+  border-bottom:1px solid #edf0ed;
+}
+.admin-recent-main strong{font-size:14px;font-weight:650}
+.admin-recent-main small,.admin-recent-meta small{font-size:12px}
+.admin-recent-meta b{font-size:13px}
+.admin-mini-metric{
+  padding:15px 0;
+  border-bottom:1px solid #edf0ed;
+}
+.admin-mini-metric span{font-size:13px;color:#6c7a70}
+.admin-mini-metric strong{font-size:19px;line-height:1.3}
+.admin-quick-grid{gap:14px;margin-top:20px}
+.admin-quick-grid button{
+  min-height:76px;
+  padding:19px;
+  border-radius:13px;
+  font-size:14px;
+}
+.admin-quick-grid button svg{width:21px;height:21px}
+.admin-hint{
+  margin-top:20px;
+  padding:17px 19px;
+  border-radius:12px;
+  font-size:13px;
+  line-height:1.6;
+}
+.admin-content{padding-top:28px}
+.admin-content-head{margin-bottom:20px}
+.admin-content-head h2{font-size:24px;line-height:1.3}
+.admin-content-head p{font-size:14px;color:#6f7d73}
+.admin-primary,.admin-primary.compact{
+  min-height:44px;
+  padding:11px 17px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:700;
+}
+.admin-action{
+  min-height:40px;
+  padding:9px 13px;
+  border-radius:9px;
+  font-size:12px;
+}
+.admin-back-button{min-height:42px;font-size:13px}
+.admin-table{
+  font-size:13px;
+  border-radius:13px;
+  overflow:hidden;
+}
+.admin-table th{
+  padding:15px 16px;
+  background:#f7f9f7;
+  color:#66766b;
+  font-size:11px;
+  letter-spacing:.45px;
+}
+.admin-table td{
+  padding:16px;
+  color:#33463a;
+  font-size:13px;
+  line-height:1.55;
+}
+.admin-table td small{font-size:12px}
+.admin-status,.admin-role-badge,.trip-status-badge{
+  min-height:29px;
+  padding:6px 11px;
+  font-size:11px;
+  font-weight:700;
+}
+.admin-editor,.admin-role-manager{
+  padding:26px;
+  border:1px solid var(--cms-line);
+  border-radius:15px;
+  box-shadow:0 4px 18px rgba(24,42,31,.025);
+}
+.admin-editor-head h3,.admin-role-manager h3{font-size:21px;line-height:1.35}
+.admin-editor-head p,.admin-role-manager>p{font-size:14px;line-height:1.65}
+.admin-editor label,.admin-role-create label,.admin-role-permissions>label{
+  font-size:13px;
+  line-height:1.5;
+  font-weight:650;
+}
+.admin-editor input,.admin-editor select,.admin-editor textarea,
+.admin-role-create input,.admin-role-create select,.admin-role-permissions select{
+  min-height:46px;
+  padding:11px 13px;
+  border:1px solid #dce5dd;
+  border-radius:9px;
+  font-size:14px;
+}
+.admin-editor textarea{min-height:112px}
+.admin-alert,.admin-notice{
+  margin-top:16px;
+  padding:13px 16px;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.6;
+}
+.admin-booking-kpis{gap:14px}
+.admin-booking-kpis>div,.admin-team-summary>div{
+  padding:18px;
+  border:1px solid var(--cms-line);
+  border-radius:13px;
+  background:#fff;
+}
+.admin-booking-kpis span,.admin-team-summary span{
+  font-size:12px;
+  letter-spacing:.2px;
+  text-transform:none;
+}
+.admin-booking-kpis strong,.admin-team-summary strong{font-size:25px}
+.admin-booking-toolbar input,.admin-booking-toolbar select,.admin-team-toolbar select{
+  min-height:43px;
+  padding:10px 13px;
+  border-radius:9px;
+  font-size:13px;
+}
+.admin-team-toolbar{padding:19px 21px;border-radius:14px}
+.admin-team-toolbar>div:first-child strong{font-size:16px}
+.admin-team-toolbar>div:first-child small{font-size:13px}
+.admin-team-toolbar-actions .admin-action,
+.admin-team-toolbar-actions .admin-primary,
+.admin-team-toolbar-actions select{min-height:43px;font-size:13px}
+.admin-role-manager>p{font-size:14px}
+.admin-permission-grid{gap:10px}
+.admin-permission-grid>label{padding:15px;border-radius:10px}
+.admin-permission-grid strong{font-size:13px}
+.admin-permission-grid small{font-size:12px}
+.trip-ops-tabs{gap:7px;padding:14px 0}
+.trip-ops-tabs button{min-height:42px;padding:10px 14px;border-radius:9px;font-size:13px}
+.trip-ops-section{padding:20px 0}
+.trip-ops-section h4{font-size:18px}
+.trip-ops-section>p{font-size:14px;line-height:1.6}
+.trip-ops-status-card{padding:18px;border-radius:13px}
+.trip-ops-status-card span,.trip-ops-metrics span{font-size:11px}
+.trip-ops-status-card strong{font-size:21px}
+.trip-ops-status-card select{min-height:44px;font-size:13px}
+.trip-ops-metrics{gap:12px;margin:15px 0}
+.trip-ops-metrics>div{padding:16px;border-radius:11px}
+.trip-ops-metrics strong{font-size:22px}
+.trip-check-item{padding:15px 13px;gap:12px}
+.trip-check-item strong{font-size:14px}
+.trip-check-item small,.trip-check-item em{font-size:12px}
+.trip-note-form textarea,.trip-report-form textarea,.trip-report-form input{
+  font-size:14px;padding:12px 13px;border-radius:9px
+}
+.trip-report-form label{font-size:13px}
+.trip-note-entry small{font-size:11px}
+.trip-note-entry p{font-size:14px;line-height:1.65}
+.trip-team-heading p,.trip-team-empty p{font-size:14px;line-height:1.65}
+.trip-team-empty strong{font-size:15px}
+.trip-assignment-form select{min-height:44px;font-size:13px}
+.trip-assignment-row{padding:13px 15px}
+.trip-assignment-row strong{font-size:14px}
+.trip-assignment-row small{font-size:12px}
+.admin-login h1{font-size:34px}
+.admin-login p{font-size:14px;line-height:1.65}
+.admin-login label{font-size:13px}
+.admin-login input{min-height:48px;font-size:15px}
+.admin-login .admin-primary{min-height:46px}
+@media(max-width:1050px){
+  .admin-sidebar{width:238px}
+  .admin-main{padding-left:25px;padding-right:25px}
+  .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+  .admin-sidebar{width:100%;height:auto;min-height:0;position:relative;padding:18px}
+  .admin-sidebar .admin-mark{padding:3px 10px 18px}
+  .admin-side-label{padding-bottom:7px}
+  .admin-sidebar>button{display:inline-flex;width:auto;margin:3px;padding:10px 12px}
+  .admin-side-bottom{margin-top:14px}
+  .admin-main{padding:0 18px 45px}
+  .admin-topbar{min-height:84px;padding:18px 0}
+  .admin-topbar h1{font-size:25px}
+  .admin-welcome{padding:25px}
+  .admin-welcome h2{font-size:27px}
+  .admin-dashboard-columns{grid-template-columns:1fr}
+  .admin-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .admin-shell{font-size:14px}
+  .admin-main{padding:0 14px 35px}
+  .admin-topbar{align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .admin-topbar h1{font-size:23px}
+  .admin-top-actions{width:100%;justify-content:space-between}
+  .admin-welcome{padding:21px}
+  .admin-welcome h2{font-size:24px}
+  .admin-welcome p{font-size:14px}
+  .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .admin-stat-grid>div{min-height:108px;padding:15px}
+  .admin-stat-grid strong{font-size:27px}
+  .admin-quick-grid{grid-template-columns:1fr}
+  .admin-panel{padding:16px}
+  .admin-editor,.admin-role-manager{padding:17px}
+  .admin-booking-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-team-toolbar-actions{align-items:stretch}
+}
+@media(prefers-reduced-motion:no-preference){
+  .admin-panel,.admin-stat-grid>div,.admin-quick-grid button{
+    transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease;
+  }
+  .admin-stat-grid>div:hover,.admin-panel:hover{
+    box-shadow:0 9px 26px rgba(24,42,31,.055);
+  }
+}
