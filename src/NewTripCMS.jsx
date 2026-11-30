@@ -18,6 +18,7 @@ const blankProduct = () => ({
 });
 const slugify = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const money = value => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(value || 0));
+const parseMoney = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const parseLines = value => String(value || "").split("\n").map(x => x.trim()).filter(Boolean);
 
 const sections = [
@@ -297,8 +298,8 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
     </div>)}<button type="button" className="admin-action" onClick={addSchedule}><Plus size={15}/> Tambah jadwal keberangkatan</button></div>,
     price: <div className="nt-schedules">{form.schedules.map((s,index)=><div className="nt-schedule-card" key={s.id || index}><strong>Harga & Booking · Jadwal {index+1}</strong><div className="nt-grid">
       <label className="nt-field">Model Harga<select value={s.price_unit} onChange={e=>updateSchedule(index,"price_unit",e.target.value)}><option value="per_person">Per peserta</option><option value="per_group">Per grup / paket</option></select></label>
-      <label className="nt-field">Harga (IDR)<input type="number" min="0" value={s.price_per_person} onChange={e=>updateSchedule(index,"price_per_person",Number(e.target.value))}/></label>
-      <label className="nt-field">Booking Fee (IDR)<input type="number" min="0" max={s.price_per_person} value={s.booking_fee_per_person} onChange={e=>updateSchedule(index,"booking_fee_per_person",Number(e.target.value))}/></label>
+      <label className="nt-field">Harga (IDR)<input type="text" inputMode="numeric" value={money(s.price_per_person)} placeholder="Contoh: 777.000" onChange={e=>updateSchedule(index,"price_per_person",parseMoney(e.target.value))}/></label>
+      <label className="nt-field">Booking Fee (IDR)<input type="text" inputMode="numeric" value={money(s.booking_fee_per_person)} placeholder="Contoh: 100.000" onChange={e=>updateSchedule(index,"booking_fee_per_person",parseMoney(e.target.value))}/></label>
       <label className="nt-field">Kuota peserta / grup<input type="number" min="0" value={s.quota} onChange={e=>updateSchedule(index,"quota",Number(e.target.value))}/></label>
       <label className="nt-field">Status Keberangkatan<select value={s.departure_status} onChange={e=>updateSchedule(index,"departure_status",e.target.value)}><option value="not_confirmed">Belum dikonfirmasi</option><option value="confirmed">Dikonfirmasi</option><option value="cancelled">Dibatalkan</option></select></label>
       <label className="nt-field">Seat Hold (menit)<input type="number" min="1" max="10080" value={s.booking_hold_minutes} onChange={e=>updateSchedule(index,"booking_hold_minutes",Number(e.target.value))}/></label>
