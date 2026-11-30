@@ -1,0 +1,112 @@
+// BABAGI CMS secure user provisioning
+// Required Supabase function secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const respond = (body: Record<string, unknown>, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return respond({ error: "Method tidak diizinkan." }, 405);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    return respond({ error: "Konfigurasi layanan akun belum lengkap di server." }, 500);
+  }
+
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) return respond({ error: "Sesi admin tidak ditemukan." }, 401);
+
+  const callerClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: callerData, error: callerError } = await callerClient.auth.getUser();
+  if (callerError || !callerData.user) return respond({ error: "Sesi login tidak valid atau sudah berakhir." }, 401);
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data: actor, error: actorError } = await adminClient
+    .from("profiles")
+    .select("id,role,account_status,primary_role_id")
+    .eq("id", callerData.user.id)
+    .maybeSingle();
+  if (actorError || !actor || actor.account_status !== "active") {
+    return respond({ error: "Akun Anda tidak memiliki status aktif." }, 403);
+  }
+
+  const { data: actorRole } = actor.primary_role_id
+    ? await adminClient.from("cms_roles").select("role_key").eq("id", actor.primary_role_id).maybeSingle()
+    : { data: null };
+  const isOwner = actor.role === "admin" || actorRole?.role_key === "owner";
+  const canCreate = isOwner || (await callerClient.rpc("current_user_has_permission", { p_permission_key: "users.create" })).data === true;
+  if (!canCreate) return respond({ error: "Anda tidak memiliki izin membuat akun pengguna." }, 403);
+
+  let input: { full_name?: string; email?: string; password?: string; role_key?: string };
+  try { input = await req.json(); } catch { return respond({ error: "Data formulir tidak valid." }, 400); }
+
+  const fullName = String(input.full_name || "").trim();
+  const email = String(input.email || "").trim().toLowerCase();
+  const password = String(input.password || "");
+  const roleKey = String(input.role_key || "").trim();
+
+  if (fullName.length < 2) return respond({ error: "Nama lengkap minimal 2 karakter." }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return respond({ error: "Format email tidak valid." }, 400);
+  if (password.length < 8) return respond({ error: "Password awal minimal 8 karakter." }, 400);
+  if (!["editor", "operator_trip"].includes(roleKey)) {
+    return respond({ error: "Untuk tahap ini, hanya jabatan Editor Konten dan Operator Trip yang dapat dibuat dari formulir." }, 400);
+  }
+
+  const { data: role, error: roleError } = await adminClient
+    .from("cms_roles").select("id,role_key,is_active").eq("role_key", roleKey).maybeSingle();
+  if (roleError || !role || !role.is_active) return respond({ error: "Jabatan tidak ditemukan atau tidak aktif." }, 400);
+
+  const { data: created, error: createError } = await adminClient.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name: fullName },
+  });
+  if (createError || !created.user) {
+    return respond({ error: createError?.message || "Supabase gagal membuat akun." }, 400);
+  }
+
+  const legacyRole = roleKey === "operator_trip" ? "operator_trip" : "editor";
+  const { error: profileError } = await adminClient.from("profiles").upsert({
+    id: created.user.id,
+    full_name: fullName,
+    role: legacyRole,
+    account_status: "active",
+    primary_role_id: role.id,
+    approved_by: actor.id,
+    approved_at: new Date().toISOString(),
+    approval_notes: "Dibuat oleh admin melalui CMS BABAGI",
+  }, { onConflict: "id" });
+
+  if (profileError) {
+    await adminClient.auth.admin.deleteUser(created.user.id);
+    return respond({ error: "Akun Auth gagal disinkronkan dengan profil CMS: " + profileError.message }, 500);
+  }
+
+  await adminClient.from("cms_audit_log").insert({
+    actor_id: actor.id,
+    target_user_id: created.user.id,
+    action_key: "user.created",
+    details: { email, role_key: roleKey, source: "cms" },
+  });
+
+  return respond({ success: true, user_id: created.user.id, email, role_key: roleKey });
+});
