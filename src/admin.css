@@ -2175,3 +2175,72 @@
   .nt-form-actions{grid-template-columns:minmax(0,1fr)}
   .admin-trip-detail-stats,.admin-trip-detail-body{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* CMS mobile polish: compact, left-aligned header and balanced actions */
+@media (max-width:640px){
+  .admin-topbar{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center!important;
+    justify-content:initial!important;
+    min-height:64px;
+    gap:10px;
+    padding-top:9px;
+    padding-bottom:9px;
+  }
+  .admin-topbar-title{
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    text-align:left!important;
+    gap:10px!important;
+    min-width:0;
+  }
+  .admin-topbar-title>div{
+    flex:1;
+    min-width:0;
+    text-align:left!important;
+  }
+  .admin-topbar-title>div>span{
+    text-align:left!important;
+    margin:0;
+  }
+  .admin-topbar h1{
+    margin:2px 0 0!important;
+    text-align:left!important;
+    font-size:18px;
+    line-height:1.2;
+  }
+  .admin-mobile-menu{
+    order:0;
+    width:42px!important;
+    height:42px!important;
+    min-width:42px!important;
+    border-radius:11px!important;
+    box-shadow:0 1px 3px rgba(23,37,30,.06);
+  }
+  .admin-top-actions{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    min-width:0;
+    white-space:nowrap;
+  }
+  .admin-top-actions button{
+    min-height:40px;
+    padding:8px 11px;
+    border-radius:9px;
+  }
+  .admin-overview,.admin-content{padding-top:14px}
+  .admin-content-head{flex-direction:row;justify-content:space-between;align-items:center}
+  .admin-content-head h2{line-height:1.25}
+}
+@media(max-width:420px){
+  .admin-topbar{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .admin-topbar-title{gap:8px!important}
+  .admin-mobile-menu{width:38px!important;height:38px!important;min-width:38px!important}
+  .admin-topbar h1{font-size:16px}
+  .admin-top-actions button{min-height:38px;padding:7px 8px;font-size:10px}
+}
