@@ -621,7 +621,7 @@ export default function Admin({ onExit }) {
       <header className="admin-topbar">
         <div className="admin-topbar-title">
           <button type="button" className="admin-mobile-menu" aria-label="Buka navigasi" onClick={() => setSidebarOpen(open => !open)}>{sidebarOpen ? <X size={20}/> : <Menu size={20}/>}</button>
-          <button type="button" className="admin-back-button" onClick={goBack} disabled={section==="overview"&&!sectionHistory.length}><span aria-hidden="true">←</span> Kembali</button>
+          {section!=="overview" && <button type="button" className="admin-back-button" onClick={goBack}><span aria-hidden="true">←</span> Kembali</button>}
           <div><span>BABAGI / CMS</span><h1>{sections.find(x=>x.id===section)?.label}</h1></div>
         </div>
         <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
