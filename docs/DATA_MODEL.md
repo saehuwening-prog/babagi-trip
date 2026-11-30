@@ -15,9 +15,15 @@ The trip catalogue uses a parent-child model:
 - `trip_schedules`: dated departures for a trip product. Holds departure dates, price, booking fee, quota, booking window, departure status, and schedule-specific operational details.
 - `trip_schedules.trip_product_id` is the required relationship from a departure schedule to its product.
 - `trip_products.program_id` identifies the program that owns the product.
-- `trip_schedules.program_id` is a deprecated compatibility column during the transition. The authoritative program relationship is `trip_schedules.trip_product_id -> trip_products.program_id`. New Trip CMS does not write the deprecated schedule column.
+- `trip_schedules.program_id` is a deprecated compatibility column. It is automatically derived from `trip_product_id`; it is not the canonical schedule-to-program relationship and must not be written as an independent source of truth.
 
-Public trip discovery reads published schedules joined to their published trip product. The product supplies reusable public content; the schedule supplies departure-specific dates, price, booking fee, quota, and status. A booking must continue to reference the schedule ID, not the product ID.
+Canonical relationship:
+
+`programs -> trip_products -> trip_schedules -> bookings`
+
+A booking continues to reference `trip_schedule_id`, not `trip_product_id`, because the schedule is the actual departure being booked.
+
+Public trip discovery reads published schedules joined to their published trip product. The product supplies reusable public content; the schedule supplies departure-specific dates, price, booking fee, quota, and status.
 
 ## Other data entities
 - `destinations`: destination profiles, location, gallery, and SEO metadata.
@@ -62,18 +68,23 @@ on conflict (id) do update set role = 'admin';
 ```
 
 ## Database migration sequence
-Apply migration files in numeric order to the intended Supabase project. Migration `0022_trip_schedule_product_relationship.sql` enforces that every schedule has a valid trip product and checks that the legacy schedule program reference agrees with the product's program before enforcing the relationship.
 
-Migration 0022 has been prepared and validated against the repaired data, but it must still be applied to the live Supabase project as a separately approved deployment step. Do not drop `trip_schedules.program_id` in this migration. Remove that compatibility column only in a later contract migration after all deployed consumers have stopped using it and production behavior has been verified.
+Applied to Supabase project `babagi-platform`:
+
+- `0020_new_trip_cms_foundation`
+- `0021_trip_cms_security_and_indexes`
+- `0022_trip_schedule_product_contract`
+
+Migration 0022 makes `trip_schedules.trip_product_id` NOT NULL, retains `trip_schedules.program_id` for compatibility, and adds database enforcement so the compatibility value always agrees with the selected product's program. Schedule writes derive the legacy value from `trip_product_id`; product program reassignment propagates to its schedules. A composite foreign key validates the pair at transaction commit.
+
+Do not drop `trip_schedules.program_id` in this migration. Remove that compatibility column only in a later contract migration after all deployed consumers have stopped using it and production behavior has been verified.
 
 ## Deployment and verification sequence
-1. Confirm the target Supabase project and take a recoverable backup before schema changes.
-2. Apply pending migrations in numeric order, including migration 0022, only after reviewing the target project and approving the production change.
-3. Verify there are no schedules with a null `trip_product_id` and no schedule/product program mismatches.
-4. Verify the public catalogue only exposes published trip products and published schedules.
-5. Verify a public booking still stores the selected `trip_schedule_id`, and that booking creation validates schedule availability and reserves quota atomically.
-6. Test RLS with an anonymous visitor, editor, and admin before production booking is enabled.
-7. Configure only the Supabase project URL and anon/publishable key in Vercel environment variables.
+1. Confirm the target Supabase project and take a recoverable backup before future schema changes.
+2. Verify the public catalogue only exposes published trip products and published schedules.
+3. Verify a public booking still stores the selected `trip_schedule_id`, and that booking creation validates schedule availability and reserves quota atomically.
+4. Test RLS with an anonymous visitor, editor, and admin before production booking is enabled.
+5. Configure only the Supabase project URL and anon/publishable key in Vercel environment variables.
 
 ## Not yet implemented / deployment-dependent
-This data model does not by itself prove that a live Supabase project has every migration applied, that admin login is enabled, or that booking creation and atomic seat reservation are production-ready. Verify those capabilities in the target environment before accepting live bookings.
+This data model does not by itself prove that booking creation and atomic seat reservation are production-ready. Verify those capabilities in the target environment before accepting live bookings.
