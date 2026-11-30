@@ -123,7 +123,20 @@ Deno.serve(async (req) => {
 
   if (profileError) {
     await adminClient.auth.admin.deleteUser(created.user.id);
+    console.error("CMS_CREATE_USER_PROFILE_UPSERT_FAILED", profileError.message, created.user.id);
     return respond({ error: "Akun Auth gagal disinkronkan dengan profil CMS: " + profileError.message }, 500);
+  }
+
+  // Verify that the profile is persisted before reporting success to the CMS.
+  const { data: verifiedProfile, error: verifyError } = await adminClient
+    .from("profiles")
+    .select("id,full_name,role,account_status,primary_role_id,created_at")
+    .eq("id", created.user.id)
+    .maybeSingle();
+  if (verifyError || !verifiedProfile) {
+    await adminClient.auth.admin.deleteUser(created.user.id);
+    console.error("CMS_CREATE_USER_PROFILE_VERIFY_FAILED", verifyError?.message || "Profile row missing", created.user.id);
+    return respond({ error: "Akun belum dapat ditampilkan karena profil CMS tidak berhasil diverifikasi. " + (verifyError?.message || "") }, 500);
   }
 
   await adminClient.from("cms_audit_log").insert({
@@ -133,5 +146,5 @@ Deno.serve(async (req) => {
     details: { email, role_key: roleKey, source: "cms" },
   });
 
-  return respond({ success: true, user_id: created.user.id, email, role_key: roleKey });
+  return respond({ success: true, user_id: created.user.id, email, role_key: roleKey, profile: verifiedProfile });
 });
