@@ -2014,3 +2014,48 @@
   .nt-program-card{grid-template-columns:minmax(0,1fr) auto}
   .nt-program-card .admin-action{grid-column:2}
 }
+
+
+/* Dashboard trip cards open a readable detail dialog */
+.admin-overview-trip-card{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.admin-overview-trip-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(28,55,39,.10)}
+.admin-overview-trip-card:focus-visible{outline:2px solid #759780;outline-offset:3px}
+.admin-trip-detail-backdrop{
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  padding:24px;background:rgba(18,34,26,.48);backdrop-filter:blur(3px);
+}
+.admin-trip-detail-modal{
+  width:min(620px,100%);max-height:min(88vh,850px);overflow:auto;
+  padding:22px;border:1px solid #e6ece7;border-radius:16px;background:#fff;
+  box-shadow:0 24px 80px rgba(13,32,21,.24);
+  font-family:'Plus Jakarta Sans','Inter',Arial,sans-serif;
+}
+.admin-trip-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:15px}
+.admin-trip-detail-head span{display:block;margin-bottom:5px;color:#819087;font-size:9px;font-weight:700;letter-spacing:1px}
+.admin-trip-detail-head h2{margin:0;color:#263c30;font-size:20px;line-height:1.3}
+.admin-trip-detail-head>button{
+  display:grid;place-items:center;flex:none;width:34px;height:34px;
+  border:1px solid #e7ece7;border-radius:9px;background:#fff;color:#52675a;cursor:pointer;
+}
+.admin-trip-detail-hero{height:210px;overflow:hidden;border-radius:11px;background:#edf2ed}
+.admin-trip-detail-hero img{width:100%;height:100%;display:block;object-fit:cover}
+.admin-trip-detail-hero>div{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#829187;font-size:11px}
+.admin-trip-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.admin-trip-detail-stats>div{display:grid;gap:5px;padding:12px;border-radius:9px;background:#eef5f8}
+.admin-trip-detail-stats small,.admin-trip-detail-body small{color:#72858e;font-size:10px}
+.admin-trip-detail-stats strong{color:#2c4350;font-size:12px;line-height:1.4}
+.admin-trip-detail-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+.admin-trip-detail-body>div{display:grid;gap:5px;align-content:start}
+.admin-trip-detail-body strong{color:#304237;font-size:12px}
+.admin-trip-detail-body .admin-trip-detail-description{grid-column:1/-1}
+.admin-trip-detail-description p{margin:0;color:#68766d;font-size:11px;line-height:1.7;white-space:pre-line}
+.admin-trip-detail-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid #edf1ed}
+@media(max-width:560px){
+  .admin-trip-detail-backdrop{padding:12px}
+  .admin-trip-detail-modal{padding:16px;border-radius:13px}
+  .admin-trip-detail-head h2{font-size:17px}
+  .admin-trip-detail-hero{height:165px}
+  .admin-trip-detail-stats{gap:7px}
+  .admin-trip-detail-stats>div{padding:10px}
+  .admin-trip-detail-body{grid-template-columns:1fr}
+}
