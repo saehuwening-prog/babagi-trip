@@ -254,11 +254,16 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
       const { error: pointerError } = await supabase.from("trip_products").update({ working_version_id: version.id }).eq("id", createdId);
       if (pointerError) throw pointerError;
 
-      setNotice("Trip berhasil disimpan sebagai Draft. Belum tampil di website.");
+      // Draft berhasil disimpan: bersihkan pemulihan browser dan kembali ke daftar trip.
+      // Jangan biarkan form lama muncul lagi saat halaman New Trip dibuka berikutnya.
+      try { window.localStorage.removeItem(recoveryKey); } catch (storageError) {
+        console.warn("New Trip recovery cleanup failed:", storageError);
+      }
+      setForm(blankProduct());
+      setSlugTouched(false);
+      setNotice("");
       await loadData();
-      const { data: refreshed } = await supabase.from("trip_products").select("*").eq("id", createdId).single();
-      setForm(current => ({ ...current, id: createdId, ...(refreshed || {}) }));
-      setSlugTouched(true);
+      setListMode(true);
       onSaved?.();
     } catch (e) {
       setError(e.message || "Trip gagal disimpan.");
