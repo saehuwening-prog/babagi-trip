@@ -8,7 +8,6 @@ const sections = [
   { id: "overview", label: "Ringkasan", icon: LayoutDashboard },
   { id: "website", label: "Konten Website", icon: LayoutDashboard },
   { id: "trips", label: "Manajemen Trip", icon: CalendarDays },
-  { id: "programs", label: "Program", icon: Layers },
   { id: "articles", label: "Journal", icon: BookOpen },
   { id: "bookings", label: "Booking & Peserta", icon: ClipboardList },
   { id: "rent", label: "JALUR BABAGI", icon: CarFront },
