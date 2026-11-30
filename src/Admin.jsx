@@ -642,11 +642,10 @@ export default function Admin({ onExit }) {
               {dashboard.recentBookings.length ? <div className="admin-recent-list">{dashboard.recentBookings.map(item=><div className="admin-recent-row" key={item.id}><div className="admin-recent-main"><strong>{item.booker_name || item.booking_code}</strong><small>{item.trip_schedules?.title || "Trip belum ditentukan"} · {item.booking_code}</small></div><div className="admin-recent-meta"><b>Rp {formatIDR(item.total_amount)}</b><small>{String(item.booking_status || "").replaceAll("_"," ")}</small></div></div>)}</div> : <div className="admin-empty-state"><strong>Belum ada booking</strong><span>Booking terbaru akan tampil di sini.</span></div>}
             </section>
             <section className="admin-panel admin-overview-trips">
-              <div className="admin-panel-head"><div><span>TRIP MANAGEMENT</span><h3>Jadwal keberangkatan</h3></div><button className="admin-action" onClick={()=>navigateSection("trips")}>Kelola trip →</button></div>
-              {dashboard.featuredTrips.length ? <div className="admin-upcoming-list">{dashboard.featuredTrips.map(item=><article className="admin-upcoming-row" key={item.id}>
-                <div className="admin-upcoming-thumb">{(item.thumbnail_image_url || item.cover_image_url) ? <img src={item.thumbnail_image_url || item.cover_image_url} alt={item.title}/> : <CalendarDays size={20}/>}</div>
-                <div className="admin-upcoming-copy"><strong>{item.title}</strong><small>{formatShortDate(item.start_date)}{item.end_date ? ` – ${formatShortDate(item.end_date)}` : ""} · Kuota {item.quota || "—"}</small></div>
-                <span className={`admin-status status-${item.status}`}>{item.status==="published"?"Tayang":item.status==="draft"?"Draft":item.status}</span>
+              <div className="admin-panel-head"><div><span>DISCOVER BABAGI</span><h3>Trip & pengalaman</h3></div><button className="admin-action" onClick={()=>navigateSection("trips")}>Lihat semua →</button></div>
+              {dashboard.featuredTrips.length ? <div className="admin-overview-trip-cards">{dashboard.featuredTrips.slice(0,3).map(item=><article className="admin-overview-trip-card" key={item.id}>
+                <div className="admin-overview-trip-image">{(item.thumbnail_image_url || item.cover_image_url) ? <img src={item.thumbnail_image_url || item.cover_image_url} alt={item.title}/> : <div><CalendarDays size={24}/><span>Foto trip belum tersedia</span></div>}<span className={`admin-status status-${item.status}`}>{item.status==="published"?"Tayang":item.status==="draft"?"Draft":item.status}</span></div>
+                <div className="admin-overview-trip-info"><small>{formatShortDate(item.start_date)}{item.end_date ? ` – ${formatShortDate(item.end_date)}` : ""}</small><strong>{item.title}</strong><div><b>Rp {formatIDR(item.price_per_person)}</b><span>Kuota {item.quota || "—"}</span></div></div>
               </article>)}</div> : <div className="admin-empty-state"><strong>Belum ada jadwal</strong><span>Jadwal trip akan muncul di sini.</span></div>}
             </section>
             <section className="admin-panel admin-overview-programs">
@@ -670,7 +669,10 @@ export default function Admin({ onExit }) {
             </section>
             <section className="admin-panel admin-aside-upcoming">
               <div className="admin-panel-head"><div><span>UPCOMING</span><h3>Trip mendatang</h3></div><button className="admin-action" onClick={()=>navigateSection("trips")}>Semua</button></div>
-              {dashboard.featuredTrips.slice(0,4).map(item=><div className="admin-aside-trip" key={item.id}><span>{formatShortDate(item.start_date)}</span><div><strong>{item.title}</strong><small>{item.status==="published"?"Tayang":item.status==="draft"?"Draft":item.status}</small></div></div>)}
+              {dashboard.featuredTrips.slice(0,4).map(item=><button type="button" className="admin-aside-trip-card" key={item.id} onClick={()=>navigateSection("trips")}>
+                <div className="admin-aside-trip-image">{(item.thumbnail_image_url || item.cover_image_url) ? <img src={item.thumbnail_image_url || item.cover_image_url} alt={item.title}/> : <CalendarDays size={18}/>}</div>
+                <div className="admin-aside-trip-copy"><span>{formatShortDate(item.start_date)}{item.end_date ? ` – ${formatShortDate(item.end_date)}` : ""}</span><strong>{item.title}</strong><small>{item.status==="published"?"Tayang":item.status==="draft"?"Draft":item.status}</small></div>
+              </button>)}
             </section>
             <section className="admin-panel admin-finance-panel">
               <div className="admin-panel-head"><div><span>FINANCE SNAPSHOT</span><h3>Ikhtisar</h3></div></div>
