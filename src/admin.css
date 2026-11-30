@@ -1776,3 +1776,124 @@
   .admin-overview-wide .admin-panel{padding:15px}
   .admin-upcoming-thumb{flex-basis:54px;width:54px;height:43px}
 }
+
+
+/* BABAGI Overview — closer to the supplied travel CRM visual reference */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+.admin-shell,.admin-shell button,.admin-shell input,.admin-shell select{
+  font-family:'Plus Jakarta Sans','Inter',Arial,sans-serif;
+}
+.admin-main{min-width:0;width:calc(100% - 258px);padding-left:22px;padding-right:22px}
+.admin-overview-wide{padding:12px 0 34px}
+.admin-overview-wide .admin-welcome{
+  min-height:0;padding:10px 18px;margin:0 0 14px;
+  border-radius:12px;box-shadow:none;
+}
+.admin-overview-wide .admin-welcome h2{font-size:18px;font-weight:700;letter-spacing:-.35px}
+.admin-overview-wide .admin-welcome p{font-size:11px}
+.admin-overview-wide .admin-welcome .admin-kicker{font-size:9px}
+.admin-overview-layout{
+  grid-template-columns:minmax(0,1fr) 286px;
+  gap:14px;
+}
+.admin-overview-main{gap:14px}
+.admin-overview-aside{gap:14px}
+.admin-overview-wide .admin-dashboard-stats{gap:10px}
+.admin-overview-wide .admin-dashboard-stats>div{
+  display:grid;grid-template-columns:1fr auto;align-content:center;
+  min-height:82px;padding:13px 14px;border:0;border-radius:10px;
+  background:#eaf3f8;box-shadow:none;
+}
+.admin-overview-wide .admin-dashboard-stats>div>span{grid-column:1/-1;font-size:10px;color:#657b8a}
+.admin-overview-wide .admin-dashboard-stats>div>strong{
+  grid-column:1;font-size:23px;margin-top:5px;color:#233c4b;
+}
+.admin-overview-wide .admin-dashboard-stats>div>small{
+  grid-column:2;grid-row:2;align-self:end;margin:0;padding:4px 6px;
+  border-radius:6px;background:#fff9;color:#587080;font-size:9px;
+}
+.admin-overview-wide .admin-panel{
+  padding:16px 17px;border:1px solid #e6ebed;border-radius:11px;
+  box-shadow:none;
+}
+.admin-overview-wide .admin-panel-head{margin-bottom:12px}
+.admin-overview-wide .admin-panel-head h3{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.admin-overview-wide .admin-panel-head span{font-size:9px;letter-spacing:.9px}
+.admin-overview-wide .admin-action{font-size:10px;min-height:31px;padding:6px 9px}
+.admin-overview-bookings{order:3}
+.admin-overview-trips{order:1}
+.admin-overview-programs{order:2}
+.admin-overview-trip-cards{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+}
+.admin-overview-trip-card{
+  min-width:0;overflow:hidden;border:1px solid #e8edef;border-radius:10px;background:#fff;
+}
+.admin-overview-trip-image{
+  height:122px;position:relative;overflow:hidden;background:#edf2ed;
+}
+.admin-overview-trip-image>img{display:block;width:100%;height:100%;object-fit:cover}
+.admin-overview-trip-image>div{
+  height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;color:#84958b;font-size:10px;
+}
+.admin-overview-trip-image>.admin-status{
+  position:absolute;top:8px;left:8px;padding:4px 7px;border-radius:6px;
+  background:#fffE;font-size:9px;
+}
+.admin-overview-trip-info{display:grid;gap:6px;padding:11px}
+.admin-overview-trip-info>small{font-size:9px;color:#829087}
+.admin-overview-trip-info>strong{
+  min-height:34px;font-size:12px;line-height:1.4;color:#273e32;
+}
+.admin-overview-trip-info>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.admin-overview-trip-info b{font-size:11px;color:#4d7659}
+.admin-overview-trip-info>div span{font-size:9px;color:#87948b}
+.admin-program-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-overview-wide .admin-recent-row{padding:10px 0}
+.admin-overview-wide .admin-recent-main strong{font-size:11px}
+.admin-overview-wide .admin-recent-main small,.admin-overview-wide .admin-recent-meta small{font-size:9px}
+.admin-overview-wide .admin-recent-meta b{font-size:11px}
+.admin-calendar-panel{background:#fff}
+.admin-calendar-month strong{font-size:12px;font-weight:700}
+.admin-calendar-weekday{font-size:9px}
+.admin-calendar-day{min-height:29px;font-size:10px}
+.admin-calendar-selected>strong{font-size:10px}
+.admin-calendar-selected>small{font-size:9px}
+.admin-aside-upcoming .admin-panel-head{margin-bottom:8px}
+.admin-aside-trip-card{
+  display:flex;align-items:center;gap:9px;width:100%;padding:9px 0;
+  border:0;border-top:1px solid #edf0f1;background:transparent;text-align:left;cursor:pointer;
+}
+.admin-aside-trip-card:first-of-type{border-top:0;padding-top:0}
+.admin-aside-trip-image{
+  flex:0 0 76px;width:76px;height:54px;overflow:hidden;border-radius:7px;
+  display:grid;place-items:center;background:#edf2ed;color:#84958b;
+}
+.admin-aside-trip-image img{display:block;width:100%;height:100%;object-fit:cover}
+.admin-aside-trip-copy{display:grid;gap:3px;min-width:0}
+.admin-aside-trip-copy>span{font-size:9px;color:#718c78}
+.admin-aside-trip-copy strong{font-size:10px;line-height:1.35;color:#2d4035}
+.admin-aside-trip-copy small{font-size:9px;color:#929d95}
+.admin-finance-panel .admin-mini-metric{padding:8px 0}
+.admin-finance-panel .admin-mini-metric span{font-size:9px}
+.admin-finance-panel .admin-mini-metric strong{font-size:12px}
+.admin-overview-wide>.admin-hint{font-size:10px}
+@media(max-width:1100px){
+  .admin-main{padding-left:16px;padding-right:16px}
+  .admin-overview-layout{grid-template-columns:minmax(0,1fr) 270px}
+  .admin-overview-trip-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+  .admin-main{width:100%;padding:0 16px 40px}
+  .admin-overview-layout{grid-template-columns:1fr}
+  .admin-overview-aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-calendar-panel{grid-row:span 2}
+}
+@media(max-width:560px){
+  .admin-overview-trip-cards{grid-template-columns:1fr}
+  .admin-overview-trip-image{height:165px}
+  .admin-overview-aside{grid-template-columns:1fr}
+  .admin-calendar-panel{grid-row:auto}
+  .admin-overview-wide .admin-dashboard-stats>div{min-height:78px}
+}
