@@ -20,6 +20,7 @@ const slugify = value => String(value || "").toLowerCase().normalize("NFD").repl
 const money = value => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(value || 0));
 const parseMoney = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const parseLines = value => String(value || "").split("\n").map(x => x.trim()).filter(Boolean);
+const cleanText = value => String(value ?? "").trim();
 
 const sections = [
   ["identity", "01", "Identitas Trip", "Program induk, jenis perjalanan, judul, dan URL trip."],
@@ -59,7 +60,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
   const [slugTouched, setSlugTouched] = useState(false);
 
   const completion = useMemo(() => ({
-    identity: Boolean(form.program_id && form.title.trim() && form.slug.trim()),
+    identity: Boolean(form.program_id && cleanText(form.title) && cleanText(form.slug)),
     schedule: form.schedules.some(s => s.start_date && s.end_date),
     price: form.schedules.some(s => Number(s.price_per_person) > 0),
     description: Boolean(form.thumbnail_image_url),
@@ -176,8 +177,8 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
 
   function validateDraft() {
     if (!form.program_id) throw new Error("Pilih program induk terlebih dahulu.");
-    if (!form.title.trim()) throw new Error("Judul trip wajib diisi.");
-    if (!form.slug.trim()) throw new Error("Slug trip wajib diisi.");
+    if (!cleanText(form.title)) throw new Error("Judul trip wajib diisi.");
+    if (!cleanText(form.slug)) throw new Error("Slug trip wajib diisi.");
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(form.slug)) throw new Error("Slug hanya boleh huruf kecil, angka, dan tanda hubung.");
 
     for (const [i, s] of form.schedules.entries()) {
@@ -192,15 +193,15 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
     try {
       validateDraft();
       const productPayload = {
-        program_id: form.program_id, trip_type: form.trip_type, title: form.title.trim(),
-        slug: form.slug.trim(), meeting_point: form.meeting_point.trim() || null,
-        short_description: form.short_description.trim() || null,
-        description: form.description.trim() || null,
+        program_id: form.program_id, trip_type: form.trip_type, title: cleanText(form.title),
+        slug: cleanText(form.slug), meeting_point: cleanText(form.meeting_point) || null,
+        short_description: cleanText(form.short_description) || null,
+        description: cleanText(form.description) || null,
         thumbnail_image_url: form.thumbnail_image_url || null,
         hero_image_url: form.hero_image_url || null,
         gallery: form.gallery, itinerary: form.itinerary, highlights: form.highlights,
         inclusions: form.inclusions, exclusions: form.exclusions,
-        seo_title: form.seo_title.trim() || null, seo_description: form.seo_description.trim() || null,
+        seo_title: cleanText(form.seo_title) || null, seo_description: cleanText(form.seo_description) || null,
         publication_status: "draft"
       };
       if (form.id) {
@@ -217,8 +218,8 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
         trip_product_id: createdId, program_id: form.program_id,
         slug: s.id ? undefined : `${form.slug}-${index + 1}-${crypto.randomUUID().slice(0, 6)}`,
         title: form.title.trim(), start_date: s.start_date || null, end_date: s.end_date || null,
-        meeting_point: s.meeting_point.trim() || form.meeting_point.trim() || null,
-        duration_label: s.duration_label.trim() || null,
+        meeting_point: cleanText(s.meeting_point) || cleanText(form.meeting_point) || null,
+        duration_label: cleanText(s.duration_label) || null,
         price_per_person: Number(s.price_per_person || 0),
         booking_fee_per_person: Number(s.booking_fee_per_person || 0),
         quota: Number(s.quota || 0), status: s.id ? (s.status || "draft") : "draft",
