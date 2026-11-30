@@ -189,6 +189,7 @@ begin
         'balance_amount',
         'payment_status',
         'hold_expires_at',
+        'cancellation_reason',
         'participant_count',
         'total_amount',
         'booking_fee_amount'
@@ -200,6 +201,7 @@ begin
         'balance_amount',
         'payment_status',
         'hold_expires_at',
+        'cancellation_reason',
         'participant_count',
         'total_amount',
         'booking_fee_amount'
@@ -207,8 +209,8 @@ begin
         raise exception 'Perubahan internal booking hanya boleh berasal dari trigger database yang terotorisasi.';
       end if;
     else
-      if (to_jsonb(new)-array['booking_status','internal_notes','updated_at'])
-        is distinct from (to_jsonb(old)-array['booking_status','internal_notes','updated_at']) then
+      if (to_jsonb(new)-array['booking_status','internal_notes','cancellation_reason','updated_at'])
+        is distinct from (to_jsonb(old)-array['booking_status','internal_notes','cancellation_reason','updated_at']) then
         raise exception 'Anggota tim hanya boleh mengubah status booking dan catatan internal.';
       end if;
       if new.trip_schedule_id is distinct from old.trip_schedule_id then
@@ -516,7 +518,6 @@ begin
       b.cancellation_reason,
       'Booking fee tidak diverifikasi dalam batas waktu 24 jam.'
     ),
-    hold_expires_at = null,
     updated_at = now()
   where b.booking_status in (
       'pending'::public.booking_status,
