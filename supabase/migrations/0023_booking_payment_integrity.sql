@@ -96,11 +96,6 @@ set hold_expires_at = created_at + interval '24 hours'
 where booking_status in ('pending', 'awaiting_booking_fee')
   and hold_expires_at is null;
 
-update public.bookings
-set balance_amount = greatest(total_amount - paid_amount, 0)
-where balance_amount is null
-   or balance_amount is distinct from greatest(total_amount - paid_amount, 0);
-
 comment on column public.bookings.hold_expires_at is
   'Deadline for booking-fee verification. Unpaid booking holds expire 24 hours after creation.';
 
@@ -116,8 +111,6 @@ set search_path = public, pg_temp
 as $function$
 begin
   new.paid_amount := coalesce(new.paid_amount, 0);
-  new.balance_amount := greatest(new.total_amount - new.paid_amount, 0);
-
   if new.booking_status in (
        'pending'::public.booking_status,
        'awaiting_booking_fee'::public.booking_status
@@ -165,7 +158,6 @@ begin
       raise exception 'Jumlah peserta tidak dapat dikurangi di bawah nominal pembayaran bersih yang sudah diterima.';
     end if;
 
-    new.balance_amount := greatest(new.total_amount - new.paid_amount, 0);
   end if;
 
   return new;
@@ -292,7 +284,6 @@ begin
   update public.bookings b
   set
     paid_amount = v_net,
-    balance_amount = greatest(b.total_amount - v_net, 0),
     payment_status = case
       when v_gross > 0 and v_net = 0 then 'refunded'::public.payment_status
       when v_net = 0 then 'unpaid'::public.payment_status
