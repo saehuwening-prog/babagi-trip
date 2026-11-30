@@ -785,3 +785,36 @@
   .admin-row-actions{align-items:stretch}
   .admin-row-actions>*{max-width:100%}
 }
+
+
+/* CMS Team Directory — clearer hierarchy and compact modern status/role badges */
+.admin-team-toolbar{align-items:center;flex-wrap:wrap;padding:16px 18px;background:#fff;border:1px solid #e4ebe3;border-radius:13px;box-shadow:0 5px 18px rgba(24,42,31,.035)}
+.admin-team-toolbar>div:first-child{display:grid;gap:4px}
+.admin-team-toolbar>div:first-child strong{font-size:14px;font-weight:750;color:#20392d}
+.admin-team-toolbar>div:first-child small{font-size:11px;color:#7b897e}
+.admin-team-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.admin-team-toolbar-actions .admin-action{min-height:39px;background:#f8faf7}
+.admin-team-toolbar-actions .admin-primary{min-height:39px}
+.admin-team-toolbar-actions select{min-height:39px;min-width:142px}
+.admin-status,.admin-role-badge{display:inline-flex;align-items:center;gap:7px;min-height:27px;padding:5px 10px;border:1px solid transparent;border-radius:999px;font-size:10px;font-weight:750;letter-spacing:.1px;white-space:nowrap}
+.admin-status i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.admin-status.status-active{background:#edf7ef;border-color:#d7eadb;color:#367249}
+.admin-status.status-pending{background:#fff7e8;border-color:#f2e3bd;color:#93691c}
+.admin-status.status-suspended{background:#f4eeee;border-color:#e9dada;color:#94534c}
+.admin-status.status-rejected{background:#f9eeee;border-color:#efd8d8;color:#a34b4b}
+.admin-status.status-unknown{background:#f1f3f1;border-color:#e2e6e2;color:#6f7a72}
+.admin-role-badge{background:#f0f3ee;border-color:#e0e7dd;color:#53634f}
+.admin-role-badge.role-owner,.admin-role-badge.role-admin{background:#eeeaf8;border-color:#e0d8f0;color:#65518b}
+.admin-role-badge.role-office_admin,.admin-role-badge.role-trip_manager{background:#eaf0f7;border-color:#d9e4f1;color:#486486}
+.admin-role-badge.role-editor{background:#edf3fb;border-color:#dce7f5;color:#4c6b91}
+.admin-role-badge.role-operator_trip{background:#eaf5f2;border-color:#d6eae3;color:#3d7565}
+.admin-role-badge.role-trip_leader{background:#f5f0e7;border-color:#eae0cc;color:#8a6b36}
+.admin-role-badge.role-travel_companion{background:#f4edf4;border-color:#e9ddea;color:#805d80}
+.admin-team-summary>div{border-radius:12px;box-shadow:0 4px 14px rgba(24,42,31,.025)}
+.admin-team-summary strong{font-size:23px}
+.admin-team-summary span{font-weight:700;letter-spacing:.45px}
+.admin-team-toolbar+form.admin-editor{border-color:#dce7dc;box-shadow:0 8px 24px rgba(24,42,31,.05)}
+.admin-role-manager{border-radius:13px;box-shadow:0 5px 18px rgba(24,42,31,.03)}
+.admin-role-manager>p{max-width:850px}
+.admin-team-toolbar-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:760px){.admin-team-toolbar{align-items:stretch;flex-direction:column}.admin-team-toolbar-actions{justify-content:stretch}.admin-team-toolbar-actions>*{flex:1}.admin-team-toolbar-actions select{width:100%}}
