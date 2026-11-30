@@ -50,7 +50,7 @@ for each row execute function public.set_updated_at();
 
 -- Stamp actor fields from the authenticated session; editors cannot impersonate another creator.
 create or replace function public.stamp_trip_product_actor()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $$
 begin
   if tg_op = 'INSERT' then
     new.created_by := auth.uid();
@@ -60,7 +60,7 @@ begin
   new.updated_by := auth.uid();
   return new;
 end;
-$;
+$$;
 drop trigger if exists trip_products_actor_stamp on public.trip_products;
 create trigger trip_products_actor_stamp
 before insert or update on public.trip_products
