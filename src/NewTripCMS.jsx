@@ -145,7 +145,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
     if (!form.title.trim()) throw new Error("Judul trip wajib diisi.");
     if (!form.slug.trim()) throw new Error("Slug trip wajib diisi.");
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(form.slug)) throw new Error("Slug hanya boleh huruf kecil, angka, dan tanda hubung.");
-    if (form.trip_type === "open_trip" && !form.meeting_point.trim()) throw new Error("Meeting point wajib untuk Open Trip.");
+
     for (const [i, s] of form.schedules.entries()) {
       if (s.end_date && s.start_date && s.end_date < s.start_date) throw new Error(`Tanggal selesai jadwal ${i + 1} tidak boleh sebelum tanggal mulai.`);
       if (Number(s.booking_fee_per_person) > Number(s.price_per_person)) throw new Error(`Booking fee jadwal ${i + 1} tidak boleh melebihi harga.`);
@@ -250,7 +250,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
       <label className="nt-field">Program Induk<select value={form.program_id} onChange={e=>update("program_id",e.target.value)} required><option value="">Pilih program BABAGI</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       {field("Judul Trip","title","text",true,"Judul yang tampil pada katalog dan halaman detail.")}
       {field("Slug / URL Trip","slug","text",true,"URL dibuat otomatis dari judul. Tetap bisa diedit.")}
-      {form.trip_type === "open_trip" && field("Meeting Point Utama","meeting_point","text",true,"Wajib untuk Open Trip.")}
+      {form.trip_type === "open_trip" && field("Meeting Point Utama","meeting_point","text",false,"Wajib dipenuhi sebelum Open Trip dipublikasikan.")}
     </div>,
     schedule: <div className="nt-schedules">{form.schedules.map((s,index)=><div className="nt-schedule-card" key={s.id || index}>
       <div className="nt-schedule-head"><strong>Jadwal {index+1}</strong>{form.schedules.length>1 && <button type="button" className="admin-action danger" onClick={()=>removeSchedule(index)}><Trash2 size={14}/> Hapus jadwal</button>}</div>
@@ -275,7 +275,7 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
     description: <div className="nt-grid">
       {field("Deskripsi Singkat","short_description","textarea",false,"Ringkasan untuk kartu katalog trip.")}
       {field("Deskripsi Lengkap","description","textarea",false,"Cerita dan gambaran lengkap pengalaman trip.")}
-      {imageField("Thumbnail Katalog","thumbnail_image_url",true)}
+      {imageField("Thumbnail Katalog","thumbnail_image_url",false)}
       {imageField("Hero Halaman Detail","hero_image_url")}
       <div className="nt-field nt-gallery"><label>Galeri Foto</label><div className="nt-gallery-grid">{form.gallery.map((url,index)=><div key={url+index}><img src={url} alt={`Galeri ${index+1}`}/><button type="button" onClick={()=>update("gallery",form.gallery.filter((_,i)=>i!==index))}>Hapus</button></div>)}</div><label className="nt-upload"><UploadCloud size={16}/>{uploading==="gallery"?"Mengunggah…":"Tambah foto galeri"}<input type="file" accept="image/*" onChange={e=>uploadImage(e.target.files?.[0],"gallery")} disabled={Boolean(uploading)||busy}/></label></div>
     </div>,
