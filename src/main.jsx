@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Menu, X, MapPin, CalendarDays, Clock3, Users,
 import "./styles.css";
 import { supabase } from "./lib/supabase";
 import Admin from "./Admin";
+import ResetPassword from "./ResetPassword";
 
 const trips = [
   {
@@ -87,6 +88,7 @@ function App() {
     const normalizedPath = rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath;
     const path = normalizedPath.toLowerCase();
     // CMS entry: support /admin, /admin/, and future nested admin URLs.
+    if (path === "/reset-password") return { page: "reset-password" };
     if (path === "/admin" || path.startsWith("/admin/") || new URLSearchParams(window.location.search).get("admin") === "1") return { page: "admin" };
     if (path === "/full-moon-escape") return { page: "fullmoon" };
     if (path === "/open-trip") return { page: "trips" };
@@ -227,6 +229,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  if (page === "reset-password") return <ResetPassword />;
   if (page === "admin") return <Admin />;
 
   return <LanguageContext.Provider value={{lang,setLang}}><div lang={lang}>
