@@ -248,8 +248,8 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
     identity: <div className="nt-grid">
       <label className="nt-field">Jenis Trip<select value={form.trip_type} onChange={e=>update("trip_type",e.target.value)}><option value="open_trip">Open Trip</option><option value="private_trip">Private Trip</option></select></label>
       <label className="nt-field">Program Induk<select value={form.program_id} onChange={e=>update("program_id",e.target.value)} required><option value="">Pilih program BABAGI</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-      {field("Judul Trip","title","text",true,"Judul yang tampil pada katalog dan halaman detail.")}
-      {field("Slug / URL Trip","slug","text",true,"URL dibuat otomatis dari judul. Tetap bisa diedit.")}
+      <label className="nt-field">Judul Trip<input value={form.title} onChange={e=>{const title=e.target.value;setForm(current=>({...current,title,slug:slugTouched?current.slug:slugify(title)}));}} required/><small>Judul yang tampil pada katalog dan halaman detail.</small></label>
+      <label className="nt-field">Slug / URL Trip<input value={form.slug} onChange={e=>{setSlugTouched(true);update("slug",slugify(e.target.value));}} required/><small>URL dibuat otomatis dari judul. Jika diubah manual, judul tidak akan menimpanya.</small></label>
       {form.trip_type === "open_trip" && field("Meeting Point Utama","meeting_point","text",false,"Wajib dipenuhi sebelum Open Trip dipublikasikan.")}
     </div>,
     schedule: <div className="nt-schedules">{form.schedules.map((s,index)=><div className="nt-schedule-card" key={s.id || index}>
