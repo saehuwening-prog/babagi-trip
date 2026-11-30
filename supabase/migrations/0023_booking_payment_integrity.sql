@@ -166,6 +166,61 @@ create trigger participants_sync_booking_count
 after insert or delete or update of booking_id on public.participants
 for each row execute function public.sync_booking_participant_count();
 
+-- Existing scoped-update guard must distinguish direct CMS edits from trusted
+-- nested database-trigger updates. Without this allowance, a payments.verify
+-- user (who is not trips.manage) could verify a payment but the ledger trigger
+-- would be blocked from updating derived booking totals.
+create or replace function public.guard_scoped_booking_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  if not public.current_user_is_owner()
+     and not public.current_user_has_permission('trips.manage') then
+
+    if pg_trigger_depth() > 1 then
+      if (to_jsonb(new)-array[
+        'booking_status',
+        'internal_notes',
+        'updated_at',
+        'paid_amount',
+        'balance_amount',
+        'payment_status',
+        'hold_expires_at',
+        'participant_count',
+        'total_amount',
+        'booking_fee_amount'
+      ]) is distinct from (to_jsonb(old)-array[
+        'booking_status',
+        'internal_notes',
+        'updated_at',
+        'paid_amount',
+        'balance_amount',
+        'payment_status',
+        'hold_expires_at',
+        'participant_count',
+        'total_amount',
+        'booking_fee_amount'
+      ]) then
+        raise exception 'Perubahan internal booking hanya boleh berasal dari trigger database yang terotorisasi.';
+      end if;
+    else
+      if (to_jsonb(new)-array['booking_status','internal_notes','updated_at'])
+        is distinct from (to_jsonb(old)-array['booking_status','internal_notes','updated_at']) then
+        raise exception 'Anggota tim hanya boleh mengubah status booking dan catatan internal.';
+      end if;
+      if new.trip_schedule_id is distinct from old.trip_schedule_id then
+        raise exception 'Trip pada booking tidak dapat diubah.';
+      end if;
+    end if;
+  end if;
+
+  return new;
+end;
+$function$;
+
 -- ---------------------------------------------------------------------------
 -- 2. Payment ledger: verified payments minus verified refunds
 -- ---------------------------------------------------------------------------
