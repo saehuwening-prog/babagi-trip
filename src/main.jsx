@@ -59,23 +59,27 @@ function localTrip(trip,lang){return lang==="en"?{...trip,...(tripEN[trip.slug]|
 const money = (n,lang="id") => new Intl.NumberFormat(lang==="en"?"en-US":"id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 
 function scheduleToTrip(item) {
-  const program = item.programs || {};
+  const product = item.trip_products || {};
+  const program = product.programs || {};
   const programSlug = String((program.slug || "")+" "+(program.program_type || "")+" "+(program.name || "")).toLowerCase();
   const category = programSlug.includes("laut") || programSlug.includes("sea") ? "laut" : programSlug.includes("gunung") || programSlug.includes("mountain") ? "gunung" : programSlug.includes("lembur") || programSlug.includes("local") ? "lembur" : "semua";
-  const itinerary = Array.isArray(item.itinerary) ? item.itinerary.map((entry,index) => Array.isArray(entry) ? [entry[0] || `Agenda ${index+1}`,entry[1] || ""] : [entry.day || entry.title || `Agenda ${index+1}`,entry.description || entry.detail || ""]) : [];
+  const itinerarySource = Array.isArray(product.itinerary) && product.itinerary.length ? product.itinerary : item.itinerary;
+  const itinerary = Array.isArray(itinerarySource) ? itinerarySource.map((entry,index) => Array.isArray(entry) ? [entry[0] || `Agenda ${index+1}`,entry[1] || ""] : [entry.day || entry.title || `Agenda ${index+1}`,entry.description || entry.detail || ""]) : [];
   const formatDate = value => value ? new Date(value+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "";
   const start = formatDate(item.start_date), end = formatDate(item.end_date);
   const date = start ? (end && end!==start ? start+" – "+end : start) : "Tanggal menyusul";
   const statusLabel = item.status === "full" ? "Kuota penuh" : item.status === "closed" ? "Pendaftaran ditutup" : item.status === "cancelled" ? "Dibatalkan" : item.status === "completed" ? "Selesai" : "Jadwal tersedia";
+  const highlights = Array.isArray(product.highlights) && product.highlights.length ? product.highlights : itinerary.map(entry=>entry[0]).filter(Boolean);
   return {
-    id:item.id, slug:item.slug, category, program:program.name || "BABAGI Trip", title:item.title,
-    location:item.meeting_point || "Lokasi / meeting point menyusul", date,
+    id:item.id, slug:product.slug || item.slug, category, program:program.name || "BABAGI Trip", title:product.title || item.title,
+    location:item.meeting_point || product.meeting_point || "Lokasi / meeting point menyusul", date,
     duration:item.duration_label || "Durasi menyusul", price:Number(item.price_per_person || 0),
-    status:statusLabel, image:item.thumbnail_image_url || item.cover_image_url || program.cover_image_url || "",
-    heroImage:item.hero_image_url || item.cover_image_url || program.cover_image_url || "",
-    short:item.short_description || "", description:item.short_description || "",
-    highlights:itinerary.map(entry=>entry[0]).filter(Boolean), itinerary,
-    includes:Array.isArray(item.inclusions)?item.inclusions:[], excludes:Array.isArray(item.exclusions)?item.exclusions:[]
+    status:statusLabel, image:product.thumbnail_image_url || item.thumbnail_image_url || product.hero_image_url || item.hero_image_url || program.cover_image_url || "",
+    heroImage:product.hero_image_url || item.hero_image_url || product.thumbnail_image_url || program.cover_image_url || "",
+    short:product.short_description || item.short_description || "", description:product.description || product.short_description || item.short_description || "",
+    highlights, itinerary,
+    includes:Array.isArray(product.inclusions) && product.inclusions.length ? product.inclusions : Array.isArray(item.inclusions)?item.inclusions:[],
+    excludes:Array.isArray(product.exclusions) && product.exclusions.length ? product.exclusions : Array.isArray(item.exclusions)?item.exclusions:[]
   };
 }
 
@@ -134,7 +138,7 @@ function App() {
     loadPublicArticles();
     async function loadPublicSchedules() {
       if (!supabase) return;
-      const { data, error } = await supabase.from("trip_schedules").select("*,programs(name,slug,cover_image_url)").eq("status", "published").order("start_date", { ascending: true });
+      const { data, error } = await supabase.from("trip_schedules").select("*,trip_products!inner(id,title,slug,trip_type,meeting_point,short_description,description,thumbnail_image_url,hero_image_url,highlights,itinerary,inclusions,exclusions,programs(name,slug,program_type,cover_image_url))").eq("status", "published").eq("trip_products.publication_status", "published").order("start_date", { ascending: true });
       if (active && !error) setPublishedSchedules(data || []);
     }
     loadPublicSchedules();
