@@ -2059,3 +2059,119 @@
   .admin-trip-detail-stats>div{padding:10px}
   .admin-trip-detail-body{grid-template-columns:1fr}
 }
+
+
+/* Mobile-first CMS usability hardening */
+*,*::before,*::after{box-sizing:border-box}
+.admin-shell{width:100%;max-width:100%;overflow-x:clip}
+.admin-main,.admin-content,.admin-overview,.admin-overview-layout,
+.admin-overview-main,.admin-overview-aside,.nt-management-dashboard,
+.nt-management-layout,.nt-management-main,.nt-management-aside,
+.new-trip-cms,.admin-panel,.admin-management-section{min-width:0;max-width:100%}
+.admin-table-wrap{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.admin-table{width:100%}
+.admin-editor,.admin-role-manager,.admin-trip-detail-modal{min-width:0}
+.admin-editor input,.admin-editor select,.admin-editor textarea,
+.nt-field input,.nt-field select,.nt-field textarea,
+.admin-role-create input,.admin-role-create select,
+.admin-role-permissions select{max-width:100%;box-sizing:border-box}
+.admin-mobile-menu{flex:none}
+@media(max-width:640px){
+  .admin-shell{display:block;min-height:100dvh}
+  .admin-sidebar{
+    position:fixed;inset:0 auto 0 0;z-index:1000;
+    width:min(300px,86vw);min-width:0;height:100dvh;min-height:0;
+    padding:20px 14px calc(18px + env(safe-area-inset-bottom));
+    transform:translateX(-105%);overflow:hidden;
+  }
+  .admin-shell.sidebar-open .admin-sidebar{transform:translateX(0)}
+  .admin-sidebar-nav{overscroll-behavior:contain}
+  .admin-sidebar .admin-mark{padding:5px 12px 22px}
+  .admin-main{display:block;width:100%;max-width:100%;min-width:0;padding:0 14px calc(32px + env(safe-area-inset-bottom))}
+  .admin-topbar{
+    position:sticky;top:0;z-index:50;min-height:66px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:8px;margin:0 -14px;padding:10px 14px;
+    background:rgba(245,247,244,.96);backdrop-filter:blur(12px);
+  }
+  .admin-topbar-title{flex:1;min-width:0;gap:9px}
+  .admin-topbar-title>div{min-width:0}
+  .admin-topbar-title>div>span{display:block;font-size:9px;white-space:nowrap}
+  .admin-topbar h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px;line-height:1.25}
+  .admin-mobile-menu{width:40px;height:40px;min-width:40px}
+  .admin-top-actions{flex:none;gap:5px}
+  .admin-top-actions button{min-height:38px;padding:8px 10px;font-size:11px;white-space:nowrap}
+  .admin-top-actions button svg{width:14px;height:14px}
+  .admin-overview,.admin-content{padding-top:16px}
+  .admin-overview-layout,.nt-management-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  .admin-overview-main,.admin-overview-aside,.nt-management-main,.nt-management-aside{grid-template-columns:minmax(0,1fr);gap:12px}
+  .admin-overview-wide .admin-dashboard-stats,
+  .nt-management-dashboard .nt-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .admin-overview-wide .admin-dashboard-stats>div,
+  .nt-management-dashboard .nt-dashboard-stat{min-width:0;min-height:88px;padding:12px}
+  .admin-overview-wide .admin-panel,
+  .nt-management-dashboard .nt-management-section,
+  .nt-management-widget{padding:14px}
+  .admin-overview-trip-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .admin-overview-trip-image{height:110px}
+  .admin-program-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-content-head{align-items:stretch;gap:10px;margin-bottom:14px}
+  .admin-content-head>div{min-width:0}
+  .admin-content-head h2,.nt-management-dashboard .admin-content-head h2{font-size:21px}
+  .admin-content-head p{font-size:12px;line-height:1.5}
+  .admin-content-head>.admin-primary,.admin-content-head>.admin-action{align-self:flex-start}
+  .admin-editor{grid-template-columns:minmax(0,1fr);gap:0;padding:15px}
+  .admin-editor-head{grid-column:1;gap:10px}
+  .admin-editor>.admin-primary{grid-column:1;width:100%}
+  .admin-role-create{grid-template-columns:minmax(0,1fr);gap:10px}
+  .admin-role-create .role-description,.admin-role-create>.admin-primary{grid-column:1}
+  .admin-role-manager{padding:15px}
+  .admin-permission-grid{grid-template-columns:minmax(0,1fr)}
+  .admin-booking-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .admin-booking-toolbar input,.admin-booking-toolbar select{width:100%;min-width:0}
+  .admin-team-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .admin-team-toolbar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .admin-team-toolbar-actions select{grid-column:1/-1;width:100%}
+  .trip-ops-tabs{display:flex;max-width:100%;overflow-x:auto;gap:6px;padding-bottom:7px;-webkit-overflow-scrolling:touch}
+  .trip-ops-tabs button{flex:none;white-space:nowrap}
+  .trip-ops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trip-report-form,.trip-assignment-form{grid-template-columns:minmax(0,1fr)}
+  .trip-assignment-form button{width:100%}
+  .nt-management-dashboard{padding-top:12px}
+  .nt-management-dashboard .nt-dashboard-section-head{align-items:flex-start;flex-wrap:wrap}
+  .nt-management-dashboard .nt-dashboard-section-head>div{min-width:0;flex:1 1 100%}
+  .nt-management-dashboard .nt-dashboard-section-head .admin-primary{width:100%}
+  .nt-program-grid,.nt-product-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nt-program-card{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .nt-program-card .admin-action{grid-column:2}
+  .nt-product-image{aspect-ratio:4/3}
+  .nt-section-toggle{align-items:flex-start;padding:14px 12px;gap:9px}
+  .nt-section-copy{flex:1 1 calc(100% - 58px)}
+  .nt-section-copy strong{font-size:16px}
+  .nt-section-copy small{font-size:11px}
+  .nt-section-toggle>svg{flex:none}
+  .nt-complete,.nt-incomplete{margin:0 0 0 41px;font-size:10px}
+  .nt-section-body{padding:8px 12px 16px}
+  .nt-grid{grid-template-columns:minmax(0,1fr);gap:0 12px}
+  .nt-wide,.nt-gallery{grid-column:1}
+  .nt-schedule-card{padding:13px}
+  .nt-form-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+  .nt-form-actions button{width:100%;min-width:0}
+  .admin-trip-detail-backdrop{padding:10px}
+  .admin-trip-detail-modal{width:100%;max-height:calc(100dvh - 20px);padding:14px}
+}
+@media(max-width:420px){
+  .admin-main{padding-left:11px;padding-right:11px}
+  .admin-topbar{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}
+  .admin-topbar h1{font-size:17px}
+  .admin-top-actions button{padding:7px}
+  .admin-overview-wide .admin-dashboard-stats>div{padding:10px}
+  .admin-overview-wide .admin-dashboard-stats>div>strong{font-size:21px}
+  .admin-overview-trip-cards,.nt-program-grid,.nt-product-cards{grid-template-columns:minmax(0,1fr)}
+  .admin-overview-trip-image{height:155px}
+  .admin-program-chips{grid-template-columns:minmax(0,1fr)}
+  .admin-team-toolbar-actions{grid-template-columns:minmax(0,1fr)}
+  .admin-team-toolbar-actions select{grid-column:1}
+  .nt-form-actions{grid-template-columns:minmax(0,1fr)}
+  .admin-trip-detail-stats,.admin-trip-detail-body{grid-template-columns:minmax(0,1fr)}
+}
