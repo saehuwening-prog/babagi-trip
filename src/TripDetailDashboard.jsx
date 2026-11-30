@@ -67,7 +67,7 @@ export default function TripDetailDashboard({schedule, product, onBack, onEdit})
   const kpi=useMemo(()=>[
     {label:"Kesiapan checklist",value:checklistPct,detail:checklist.length?done+" dari "+checklist.length+" item selesai":"Checklist belum tersedia"},
     {label:"Kelengkapan peran tim",value:teamPct,detail:roleCoverage+" dari "+teamRoles.length+" peran terisi"},
-    {label:"Administrasi peserta",value:bookings.length?Math.round(participants.length/Math.max(1,bookings.reduce((s,b)=>s+Number(b.participant_count||0),0))*100):0,detail:participants.length+" data peserta dari "+bookings.length+" booking"},
+    {label:"Administrasi peserta",value:bookings.length?Math.min(100,Math.round(participants.length/Math.max(1,bookings.reduce((s,b)=>s+Number(b.participant_count||0),0))*100)):0,detail:participants.length+" data peserta dari "+bookings.length+" booking"},
     {label:"Laporan pasca-trip",value:reportComplete?100:0,detail:reportComplete?"Laporan sudah mulai diisi":"Laporan belum diisi"}
   ],[checklistPct,done,checklist.length,teamPct,roleCoverage,bookings,participants,reportComplete]);
   const toggleChecklist=async(item,checked)=>{
