@@ -45,6 +45,65 @@ where balance_amount is null
 comment on column public.bookings.hold_expires_at is
   'Deadline for booking-fee verification. Unpaid booking holds expire 24 hours after creation.';
 
+create or replace function public.guard_scoped_booking_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  -- Trusted migration/maintenance sessions run as the postgres session role.
+  -- Browser/API callers use the authenticator session and remain permission-scoped.
+  if session_user = 'postgres' then
+    return new;
+  end if;
+
+  if not public.current_user_is_owner()
+     and not public.current_user_has_permission('trips.manage') then
+
+    if pg_trigger_depth() > 1 then
+      if (to_jsonb(new)-array[
+        'booking_status',
+        'internal_notes',
+        'updated_at',
+        'paid_amount',
+        'balance_amount',
+        'payment_status',
+        'hold_expires_at',
+        'cancellation_reason',
+        'participant_count',
+        'total_amount',
+        'booking_fee_amount'
+      ]) is distinct from (to_jsonb(old)-array[
+        'booking_status',
+        'internal_notes',
+        'updated_at',
+        'paid_amount',
+        'balance_amount',
+        'payment_status',
+        'hold_expires_at',
+        'cancellation_reason',
+        'participant_count',
+        'total_amount',
+        'booking_fee_amount'
+      ]) then
+        raise exception 'Perubahan internal booking hanya boleh berasal dari trigger database yang terotorisasi.';
+      end if;
+    else
+      if (to_jsonb(new)-array['booking_status','internal_notes','cancellation_reason','updated_at'])
+        is distinct from (to_jsonb(old)-array['booking_status','internal_notes','cancellation_reason','updated_at']) then
+        raise exception 'Anggota tim hanya boleh mengubah status booking dan catatan internal.';
+      end if;
+      if new.trip_schedule_id is distinct from old.trip_schedule_id then
+        raise exception 'Trip pada booking tidak dapat diubah.';
+      end if;
+    end if;
+  end if;
+
+  return new;
+end;
+$function$;
+
 -- All booking creation paths receive a valid balance and hold deadline, not
 -- only the public intake function.
 create or replace function public.set_booking_integrity_defaults()
@@ -170,64 +229,7 @@ for each row execute function public.sync_booking_participant_count();
 -- nested database-trigger updates. Without this allowance, a payments.verify
 -- user (who is not trips.manage) could verify a payment but the ledger trigger
 -- would be blocked from updating derived booking totals.
-create or replace function public.guard_scoped_booking_update()
-returns trigger
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $function$
-begin
-  -- Trusted migration/maintenance sessions run as the postgres session role.
-  -- Browser/API callers use the authenticator session and remain permission-scoped.
-  if session_user = 'postgres' then
-    return new;
-  end if;
 
-  if not public.current_user_is_owner()
-     and not public.current_user_has_permission('trips.manage') then
-
-    if pg_trigger_depth() > 1 then
-      if (to_jsonb(new)-array[
-        'booking_status',
-        'internal_notes',
-        'updated_at',
-        'paid_amount',
-        'balance_amount',
-        'payment_status',
-        'hold_expires_at',
-        'cancellation_reason',
-        'participant_count',
-        'total_amount',
-        'booking_fee_amount'
-      ]) is distinct from (to_jsonb(old)-array[
-        'booking_status',
-        'internal_notes',
-        'updated_at',
-        'paid_amount',
-        'balance_amount',
-        'payment_status',
-        'hold_expires_at',
-        'cancellation_reason',
-        'participant_count',
-        'total_amount',
-        'booking_fee_amount'
-      ]) then
-        raise exception 'Perubahan internal booking hanya boleh berasal dari trigger database yang terotorisasi.';
-      end if;
-    else
-      if (to_jsonb(new)-array['booking_status','internal_notes','cancellation_reason','updated_at'])
-        is distinct from (to_jsonb(old)-array['booking_status','internal_notes','cancellation_reason','updated_at']) then
-        raise exception 'Anggota tim hanya boleh mengubah status booking dan catatan internal.';
-      end if;
-      if new.trip_schedule_id is distinct from old.trip_schedule_id then
-        raise exception 'Trip pada booking tidak dapat diubah.';
-      end if;
-    end if;
-  end if;
-
-  return new;
-end;
-$function$;
 
 -- ---------------------------------------------------------------------------
 -- 2. Payment ledger: verified payments minus verified refunds
