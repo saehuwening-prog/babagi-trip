@@ -41,6 +41,8 @@ export default function Admin({ onExit }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [newUser, setNewUser] = useState({ full_name: "", email: "", password: "", role_key: "editor" });
+  const [showCreateUser, setShowCreateUser] = useState(false);
   const [authMode, setAuthMode] = useState("signin");
   const [roleChoices, setRoleChoices] = useState({});
   const [cmsRoles, setCmsRoles] = useState([]);
@@ -304,6 +306,35 @@ export default function Admin({ onExit }) {
     setBusy(false);
   }
 
+  async function createCmsUser(event) {
+    event.preventDefault();
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("admin-create-user", {
+        body: {
+          full_name: newUser.full_name.trim(),
+          email: newUser.email.trim().toLowerCase(),
+          password: newUser.password,
+          role_key: newUser.role_key
+        }
+      });
+      if (invokeError) {
+        let detail = invokeError.message || "Layanan pembuatan akun gagal dipanggil.";
+        try { const payload = await invokeError.context?.json?.(); if (payload?.error) detail = payload.error; } catch {}
+        throw new Error(detail);
+      }
+      if (data?.error) throw new Error(data.error);
+      setNotice("Akun " + newUser.email + " berhasil dibuat dan siap login.");
+      setNewUser({ full_name: "", email: "", password: "", role_key: "editor" });
+      setShowCreateUser(false);
+      await loadRows("team");
+    } catch (err) {
+      setError(err.message || "Akun gagal dibuat.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function createCmsRole(event) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     const key = newRole.role_key.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -529,7 +560,16 @@ export default function Admin({ onExit }) {
         </section>}
       </div> : <div className="admin-content">
         <div className="admin-content-head"><div><h2>{resources[section].title}</h2><p>{rows.length} data tersimpan</p></div>{section!=="team" && canEditSection(section) && <button className="admin-primary compact" onClick={()=>startCreate(section)}><Plus size={16}/>Tambah {resources[section].title}</button>}</div>
-        {section==="team" && <><div className="admin-team-summary"><div><span>Total anggota</span><strong>{rows.length}</strong></div><div><span>Menunggu</span><strong>{rows.filter(x=>x.account_status==="pending").length}</strong></div><div><span>Aktif</span><strong>{rows.filter(x=>x.account_status==="active").length}</strong></div><div><span>Nonaktif</span><strong>{rows.filter(x=>["suspended","rejected"].includes(x.account_status)).length}</strong></div></div><div className="admin-hint"><strong>Manajemen akses tim.</strong> Kelola jabatan, persetujuan akun, dan hak akses berdasarkan kebutuhan operasional BABAGI.</div><div className="admin-team-toolbar"><div><strong>Direktori pengguna</strong><small>Daftar akun CMS dan status akses</small></div><select value={teamStatusFilter} onChange={e=>setTeamStatusFilter(e.target.value)}><option value="all">Semua akun</option><option value="pending">Menunggu</option><option value="active">Aktif</option><option value="suspended">Nonaktif</option><option value="rejected">Ditolak</option></select></div></>}
+        {section==="team" && <><div className="admin-team-summary"><div><span>Total anggota</span><strong>{rows.length}</strong></div><div><span>Menunggu</span><strong>{rows.filter(x=>x.account_status==="pending").length}</strong></div><div><span>Aktif</span><strong>{rows.filter(x=>x.account_status==="active").length}</strong></div><div><span>Nonaktif</span><strong>{rows.filter(x=>["suspended","rejected"].includes(x.account_status)).length}</strong></div></div><div className="admin-hint"><strong>Manajemen akses tim.</strong> Kelola jabatan, persetujuan akun, dan hak akses berdasarkan kebutuhan operasional BABAGI.</div><div className="admin-team-toolbar"><div><strong>Direktori pengguna</strong><small>Daftar akun CMS dan status akses</small></div><button type="button" className="admin-primary compact" onClick={()=>{setShowCreateUser(v=>!v);setError("");setNotice("");}}><Plus size={16}/>{showCreateUser?"Tutup":"Buat pengguna"}</button><select value={teamStatusFilter} onChange={e=>setTeamStatusFilter(e.target.value)}><option value="all">Semua akun</option><option value="pending">Menunggu</option><option value="active">Aktif</option><option value="suspended">Nonaktif</option><option value="rejected">Ditolak</option></select></div></>}
+        {section==="team" && showCreateUser && <form className="admin-editor" onSubmit={createCmsUser}>
+          <div className="admin-editor-head"><div><h3>Buat akun pengguna</h3><p>Akun dibuat langsung di sistem login BABAGI dan dapat digunakan setelah berhasil dibuat.</p></div><button type="button" onClick={()=>setShowCreateUser(false)}><X size={18}/></button></div>
+          <label>Nama lengkap<input required autoComplete="name" value={newUser.full_name} onChange={e=>setNewUser({...newUser,full_name:e.target.value})} placeholder="Nama anggota tim"/></label>
+          <label>Email login<input required type="email" autoComplete="off" value={newUser.email} onChange={e=>setNewUser({...newUser,email:e.target.value})} placeholder="nama@babagi.id"/></label>
+          <label>Password awal<input required type="password" minLength={8} autoComplete="new-password" value={newUser.password} onChange={e=>setNewUser({...newUser,password:e.target.value})} placeholder="Minimal 8 karakter"/></label>
+          <label>Jabatan<select value={newUser.role_key} onChange={e=>setNewUser({...newUser,role_key:e.target.value})}>{cmsRoles.filter(r=>["editor","operator_trip"].includes(r.role_key)).map(r=><option key={r.id} value={r.role_key}>{r.role_name}</option>)}</select></label>
+          <p className="admin-hint">Untuk tahap pertama, pembuatan akun mendukung Editor Konten dan Operator Trip. Akun Owner tidak dapat dibuat dari formulir ini.</p>
+          <button className="admin-primary" disabled={busy}><Plus size={16}/>{busy?"Membuat akun…":"Buat akun & aktifkan login"}</button>
+        </form>}
         {section==="team" && <section className="admin-role-manager">
           <h3>Struktur organisasi & hak akses</h3>
           <p>Jabatan dapat ditambahkan dengan menentukan atasan dan tingkat hierarki. Hak akses di bawah ini merupakan katalog konfigurasi; pembatasan akses database tetap mengikuti kebijakan aktif.</p>
