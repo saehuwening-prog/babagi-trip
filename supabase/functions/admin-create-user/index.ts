@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     ? await adminClient.from("cms_roles").select("role_key").eq("id", actor.primary_role_id).maybeSingle()
     : { data: null };
   const isOwner = actor.role === "admin" || actorRole?.role_key === "owner";
-  const canCreate = isOwner || (await callerClient.rpc("current_user_has_permission", { p_permission_key: "users.create" })).data === true;
+  const canCreate = isOwner || (await callerClient.rpc("current_user_has_permission", { p_permission: "users.create" })).data === true;
   if (!canCreate) return respond({ error: "Anda tidak memiliki izin membuat akun pengguna." }, 403);
 
   let input: { full_name?: string; email?: string; password?: string; role_key?: string };
