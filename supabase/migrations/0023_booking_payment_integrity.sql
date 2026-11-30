@@ -45,6 +45,37 @@ where balance_amount is null
 comment on column public.bookings.hold_expires_at is
   'Deadline for booking-fee verification. Unpaid booking holds expire 24 hours after creation.';
 
+-- All booking creation paths receive a valid balance and hold deadline, not
+-- only the public intake function.
+create or replace function public.set_booking_integrity_defaults()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  new.paid_amount := coalesce(new.paid_amount, 0);
+  new.balance_amount := greatest(new.total_amount - new.paid_amount, 0);
+
+  if new.booking_status in (
+       'pending'::public.booking_status,
+       'awaiting_booking_fee'::public.booking_status
+     ) and new.hold_expires_at is null then
+    new.hold_expires_at := coalesce(new.created_at, now()) + interval '24 hours';
+  end if;
+
+  return new;
+end;
+$function$;
+
+drop trigger if exists bookings_set_integrity_defaults on public.bookings;
+create trigger bookings_set_integrity_defaults
+before insert on public.bookings
+for each row execute function public.set_booking_integrity_defaults();
+
+alter table public.bookings
+  alter column balance_amount set not null;
+
 -- Snapshots are historical facts. Do not let ordinary booking edits rewrite
 -- the per-person prices that were captured when the booking was created.
 create or replace function public.guard_booking_price_snapshots()
@@ -57,6 +88,12 @@ begin
   if new.unit_price_snapshot is distinct from old.unit_price_snapshot
      or new.booking_fee_snapshot is distinct from old.booking_fee_snapshot then
     raise exception 'Snapshot harga booking tidak dapat diubah.';
+  end if;
+
+  if new.participant_count is not distinct from old.participant_count
+     and (new.total_amount is distinct from old.total_amount
+          or new.booking_fee_amount is distinct from old.booking_fee_amount) then
+    raise exception 'Total booking dan booking fee hanya boleh berubah mengikuti jumlah peserta dan snapshot harga.';
   end if;
 
   if new.participant_count is distinct from old.participant_count then
@@ -78,6 +115,56 @@ drop trigger if exists bookings_guard_price_snapshots on public.bookings;
 create trigger bookings_guard_price_snapshots
 before update on public.bookings
 for each row execute function public.guard_booking_price_snapshots();
+
+-- Keep participant_count synchronized with the actual participant rows.
+-- Deleting the final participant or reducing a paid booking below its paid
+-- amount fails atomically and leaves the previous booking intact.
+create or replace function public.sync_booking_participant_count()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v_old_booking_id uuid;
+  v_new_booking_id uuid;
+begin
+  if tg_op <> 'INSERT' then
+    v_old_booking_id := old.booking_id;
+  end if;
+  if tg_op <> 'DELETE' then
+    v_new_booking_id := new.booking_id;
+  end if;
+
+  if v_old_booking_id is not null then
+    update public.bookings b
+    set participant_count = (
+      select count(*)::integer
+      from public.participants p
+      where p.booking_id = v_old_booking_id
+    )
+    where b.id = v_old_booking_id;
+  end if;
+
+  if v_new_booking_id is not null
+     and v_new_booking_id is distinct from v_old_booking_id then
+    update public.bookings b
+    set participant_count = (
+      select count(*)::integer
+      from public.participants p
+      where p.booking_id = v_new_booking_id
+    )
+    where b.id = v_new_booking_id;
+  end if;
+
+  return coalesce(new, old);
+end;
+$function$;
+
+drop trigger if exists participants_sync_booking_count on public.participants;
+create trigger participants_sync_booking_count
+after insert or delete or update of booking_id on public.participants
+for each row execute function public.sync_booking_participant_count();
 
 -- ---------------------------------------------------------------------------
 -- 2. Payment ledger: verified payments minus verified refunds
@@ -337,7 +424,15 @@ revoke all on function public.record_booking_payment(
 grant execute on function public.record_booking_payment(
   uuid, public.payment_type, public.payment_method, numeric,
   timestamptz, text, text
-) to authenticated, service_role;
+) to authenticated;
+
+revoke all on function public.set_booking_integrity_defaults() from public, anon, authenticated;
+revoke all on function public.guard_booking_price_snapshots() from public, anon, authenticated;
+revoke all on function public.sync_booking_participant_count() from public, anon, authenticated;
+revoke all on function public.recalculate_booking_payment_totals(uuid) from public, anon, authenticated;
+revoke all on function public.sync_booking_payment_ledger() from public, anon, authenticated;
+revoke all on function public.guard_payment_transaction_integrity() from public, anon, authenticated;
+revoke all on function public.reject_payment_transaction_delete() from public, anon, authenticated;
 
 -- Keep direct payment INSERT unavailable. Payment creation must use the
 -- permission-checked RPC above; verification remains governed by existing RLS
