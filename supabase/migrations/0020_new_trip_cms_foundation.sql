@@ -48,6 +48,24 @@ drop trigger if exists trip_products_updated_at on public.trip_products;
 create trigger trip_products_updated_at before update on public.trip_products
 for each row execute function public.set_updated_at();
 
+-- Stamp actor fields from the authenticated session; editors cannot impersonate another creator.
+create or replace function public.stamp_trip_product_actor()
+returns trigger language plpgsql as $
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := auth.uid();
+  else
+    new.created_by := old.created_by;
+  end if;
+  new.updated_by := auth.uid();
+  return new;
+end;
+$;
+drop trigger if exists trip_products_actor_stamp on public.trip_products;
+create trigger trip_products_actor_stamp
+before insert or update on public.trip_products
+for each row execute function public.stamp_trip_product_actor();
+
 -- A product can have multiple independently priced and capacity-managed departures.
 alter table public.trip_schedules
   add column if not exists trip_product_id uuid references public.trip_products(id) on delete restrict,
@@ -181,10 +199,7 @@ drop policy if exists "Authorized users manage trip products" on public.trip_pro
 create policy "Authorized users manage trip products" on public.trip_products
 for all to authenticated
 using (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'))
-with check (
-  (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'))
-  and (created_by is null or created_by = auth.uid())
-);
+with check (public.current_user_is_owner() or public.current_user_has_permission('trips.manage'));
 
 drop policy if exists "Authorized users read trip product versions" on public.trip_product_versions;
 create policy "Authorized users read trip product versions" on public.trip_product_versions
