@@ -1,0 +1,302 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { supabase } from "./lib/supabase";
+import { Plus, Save, Eye, ChevronDown, ChevronUp, Trash2, UploadCloud, ArrowLeft, RefreshCw } from "lucide-react";
+
+const blankSchedule = () => ({
+  id: null, start_date: "", end_date: "", duration_label: "", meeting_point: "",
+  price_per_person: 0, booking_fee_per_person: 0, quota: 15, price_unit: "per_person",
+  departure_status: "not_confirmed", booking_hold_minutes: 120,
+  booking_cutoff_days: 1, booking_cutoff_time: "18:00"
+});
+const blankProduct = () => ({
+  id: null, program_id: "", trip_type: "open_trip", title: "", slug: "",
+  meeting_point: "", short_description: "", description: "",
+  thumbnail_image_url: "", hero_image_url: "", gallery: [],
+  itinerary: [], highlights: [], inclusions: [], exclusions: [],
+  seo_title: "", seo_description: "", publication_status: "draft",
+  schedules: [blankSchedule()]
+});
+const slugify = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const money = value => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(value || 0));
+const parseLines = value => String(value || "").split("\n").map(x => x.trim()).filter(Boolean);
+
+const sections = [
+  ["identity", "01", "Identitas Trip", "Program induk, jenis perjalanan, judul, dan URL trip."],
+  ["schedule", "02", "Jadwal & Kapasitas", "Satu trip dapat memiliki beberapa jadwal keberangkatan."],
+  ["price", "03", "Harga & Booking", "Harga, booking fee, seat hold, dan batas pendaftaran."],
+  ["description", "04", "Deskripsi & Visual", "Ringkasan, deskripsi lengkap, dan foto trip."],
+  ["experience", "05", "Detail Pengalaman", "Highlight, itinerary, fasilitas termasuk dan tidak termasuk."],
+  ["seo", "06", "SEO & Publikasi", "Metadata pencarian dan status penyimpanan trip."]
+];
+
+export default function NewTripCMS({ user, onBack, onSaved }) {
+  const [programs, setPrograms] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [form, setForm] = useState(blankProduct);
+  const [expanded, setExpanded] = useState("identity");
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [listLoading, setListLoading] = useState(true);
+  const [listMode, setListMode] = useState(true);
+  const [slugTouched, setSlugTouched] = useState(false);
+
+  const completion = useMemo(() => ({
+    identity: Boolean(form.program_id && form.title.trim() && form.slug.trim()),
+    schedule: form.schedules.some(s => s.start_date && s.end_date),
+    price: form.schedules.some(s => Number(s.price_per_person) > 0),
+    description: Boolean(form.thumbnail_image_url),
+    experience: form.itinerary.length > 0,
+    seo: true
+  }), [form]);
+
+  async function loadData() {
+    setListLoading(true); setError("");
+    const [programResult, productResult] = await Promise.all([
+      supabase.from("programs").select("id,name,slug,status").order("name"),
+      supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,programs(name)").order("updated_at", { ascending: false })
+    ]);
+    if (programResult.error) setError(programResult.error.message);
+    else setPrograms(programResult.data || []);
+    if (productResult.error) setError(productResult.error.message);
+    else setProducts(productResult.data || []);
+    setListLoading(false);
+  }
+
+  useEffect(() => { loadData(); }, []);
+
+  function update(key, value) {
+    setForm(current => ({ ...current, [key]: value }));
+  }
+  function updateSchedule(index, key, value) {
+    setForm(current => ({ ...current, schedules: current.schedules.map((s, i) => i === index ? { ...s, [key]: value } : s) }));
+  }
+  function addSchedule() {
+    setForm(current => ({ ...current, schedules: [...current.schedules, blankSchedule()] }));
+    setExpanded("schedule");
+  }
+  function removeSchedule(index) {
+    if (form.schedules.length === 1) return;
+    setForm(current => ({ ...current, schedules: current.schedules.filter((_, i) => i !== index) }));
+  }
+  function resetForm() {
+    setForm(blankProduct()); setSlugTouched(false); setListMode(false);
+    setExpanded("identity"); setError(""); setNotice("");
+  }
+
+  async function editProduct(product) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const [productResult, scheduleResult] = await Promise.all([
+        supabase.from("trip_products").select("*").eq("id", product.id).single(),
+        supabase.from("trip_schedules").select("*").eq("trip_product_id", product.id).order("start_date", { ascending: true })
+      ]);
+      if (productResult.error) throw productResult.error;
+      if (scheduleResult.error) throw scheduleResult.error;
+      const p = productResult.data;
+      setForm({
+        ...blankProduct(), ...p,
+        schedules: (scheduleResult.data || []).map(s => ({
+          id: s.id, start_date: s.start_date || "", end_date: s.end_date || "",
+          duration_label: s.duration_label || "", meeting_point: s.meeting_point || "",
+          price_per_person: Number(s.price_per_person || 0),
+          booking_fee_per_person: Number(s.booking_fee_per_person || 0),
+          quota: Number(s.quota || 0), price_unit: s.price_unit || "per_person",
+          departure_status: s.departure_status || "not_confirmed",
+          booking_hold_minutes: Number(s.booking_hold_minutes || 120),
+          booking_cutoff_days: Number(s.booking_cutoff_days ?? 1),
+          booking_cutoff_time: s.booking_cutoff_time || "18:00"
+        }))
+      });
+      setSlugTouched(true); setListMode(false); setExpanded("identity");
+    } catch (e) { setError(e.message || "Data trip gagal dimuat."); }
+    finally { setBusy(false); }
+  }
+
+  async function uploadImage(file, field, galleryIndex = null) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setError("File harus berupa gambar."); return; }
+    if (file.size > 8 * 1024 * 1024) { setError("Ukuran gambar maksimal 8 MB."); return; }
+    setUploading(field); setError(""); setNotice("");
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `trip-products/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("babagi-media").upload(path, file, { cacheControl: "3600", upsert: false });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("babagi-media").getPublicUrl(path);
+      if (field === "gallery") update("gallery", [...form.gallery, data.publicUrl]);
+      else update(field, data.publicUrl);
+      setNotice("Foto berhasil diunggah.");
+    } catch (e) { setError(e.message || "Foto gagal diunggah."); }
+    finally { setUploading(""); }
+  }
+
+  function validateDraft() {
+    if (!form.program_id) throw new Error("Pilih program induk terlebih dahulu.");
+    if (!form.title.trim()) throw new Error("Judul trip wajib diisi.");
+    if (!form.slug.trim()) throw new Error("Slug trip wajib diisi.");
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(form.slug)) throw new Error("Slug hanya boleh huruf kecil, angka, dan tanda hubung.");
+    if (form.trip_type === "open_trip" && !form.meeting_point.trim()) throw new Error("Meeting point wajib untuk Open Trip.");
+    for (const [i, s] of form.schedules.entries()) {
+      if (s.end_date && s.start_date && s.end_date < s.start_date) throw new Error(`Tanggal selesai jadwal ${i + 1} tidak boleh sebelum tanggal mulai.`);
+      if (Number(s.booking_fee_per_person) > Number(s.price_per_person)) throw new Error(`Booking fee jadwal ${i + 1} tidak boleh melebihi harga.`);
+    }
+  }
+
+  async function saveDraft(event) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    let createdId = form.id;
+    try {
+      validateDraft();
+      const productPayload = {
+        program_id: form.program_id, trip_type: form.trip_type, title: form.title.trim(),
+        slug: form.slug.trim(), meeting_point: form.meeting_point.trim() || null,
+        short_description: form.short_description.trim() || null,
+        description: form.description.trim() || null,
+        thumbnail_image_url: form.thumbnail_image_url || null,
+        hero_image_url: form.hero_image_url || null,
+        gallery: form.gallery, itinerary: form.itinerary, highlights: form.highlights,
+        inclusions: form.inclusions, exclusions: form.exclusions,
+        seo_title: form.seo_title.trim() || null, seo_description: form.seo_description.trim() || null,
+        publication_status: "draft"
+      };
+      if (form.id) {
+        const { error: updateError } = await supabase.from("trip_products").update(productPayload).eq("id", form.id);
+        if (updateError) throw updateError;
+      } else {
+        const { data, error: insertError } = await supabase.from("trip_products").insert(productPayload).select("id").single();
+        if (insertError) throw insertError;
+        createdId = data.id;
+      }
+
+      const schedulePayload = form.schedules.map((s, index) => ({
+        ...(s.id ? { id: s.id } : {}),
+        trip_product_id: createdId, program_id: form.program_id,
+        slug: s.id ? undefined : `${form.slug}-${index + 1}-${crypto.randomUUID().slice(0, 6)}`,
+        title: form.title.trim(), start_date: s.start_date || null, end_date: s.end_date || null,
+        meeting_point: s.meeting_point.trim() || form.meeting_point.trim() || null,
+        duration_label: s.duration_label.trim() || null,
+        price_per_person: Number(s.price_per_person || 0),
+        booking_fee_per_person: Number(s.booking_fee_per_person || 0),
+        quota: Number(s.quota || 0), status: "draft",
+        short_description: form.short_description.trim() || null,
+        itinerary: form.itinerary, inclusions: form.inclusions, exclusions: form.exclusions,
+        thumbnail_image_url: form.thumbnail_image_url || null,
+        hero_image_url: form.hero_image_url || null,
+        price_unit: s.price_unit, departure_status: s.departure_status,
+        booking_hold_minutes: Number(s.booking_hold_minutes || 120),
+        booking_cutoff_days: Number(s.booking_cutoff_days ?? 1),
+        booking_cutoff_time: s.booking_cutoff_time || null
+      }));
+      // Update existing schedule rows individually so their public identifiers remain stable.
+      for (let i = 0; i < form.schedules.length; i++) {
+        const item = schedulePayload[i];
+        const { id, ...payload } = item;
+        const result = form.schedules[i].id
+          ? await supabase.from("trip_schedules").update(payload).eq("id", form.schedules[i].id)
+          : await supabase.from("trip_schedules").insert(payload);
+        if (result.error) throw result.error;
+      }
+
+      const { data: versionRows, error: versionReadError } = await supabase
+        .from("trip_product_versions").select("version_number").eq("trip_product_id", createdId).order("version_number", { ascending: false }).limit(1);
+      if (versionReadError) throw versionReadError;
+      const versionNumber = Number(versionRows?.[0]?.version_number || 0) + 1;
+      const snapshot = { ...productPayload, schedules: schedulePayload.map(({ id, ...s }) => s) };
+      const { data: version, error: versionError } = await supabase.from("trip_product_versions")
+        .insert({ trip_product_id: createdId, version_number: versionNumber, version_kind: "working", snapshot, created_by: user.id })
+        .select("id").single();
+      if (versionError) throw versionError;
+      const { error: pointerError } = await supabase.from("trip_products").update({ working_version_id: version.id }).eq("id", createdId);
+      if (pointerError) throw pointerError;
+
+      setNotice("Trip berhasil disimpan sebagai Draft. Belum tampil di website.");
+      await loadData();
+      const { data: refreshed } = await supabase.from("trip_products").select("*").eq("id", createdId).single();
+      setForm(current => ({ ...current, id: createdId, ...(refreshed || {}) }));
+      setSlugTouched(true);
+      onSaved?.();
+    } catch (e) {
+      setError(e.message || "Trip gagal disimpan.");
+    } finally { setBusy(false); }
+  }
+
+  function updateList() { loadData(); }
+
+  if (listMode) return <div className="admin-content new-trip-cms">
+    <div className="admin-content-head"><div><h2>Trip CMS</h2><p>Kelola produk trip, jadwal, dan konten yang akan ditampilkan di website.</p></div><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div>
+    {error && <div className="admin-alert">{error}</div>}
+    {listLoading ? <p>Memuat data trip…</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Judul Trip</th><th>Program</th><th>Jenis</th><th>Status</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead><tbody>
+      {products.map(p=><tr key={p.id}><td><strong>{p.title}</strong><br/><small>/{p.slug}</small></td><td>{p.programs?.name || "—"}</td><td>{p.trip_type === "private_trip" ? "Private Trip" : "Open Trip"}</td><td><span className="admin-status">{p.publication_status}</span></td><td>{new Date(p.updated_at).toLocaleString("id-ID")}</td><td><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>Edit</button></td></tr>)}
+      {!products.length && <tr><td colSpan="6" className="admin-empty">Belum ada New Trip. Mulai dengan tombol New Trip.</td></tr>}
+    </tbody></table></div>}
+    <p className="admin-hint">Semua data baru disimpan sebagai Draft. Halaman publik belum berubah sampai proses preview dan publish tersedia.</p>
+  </div>;
+
+  const field = (label, key, type = "text", required = false, hint = "") => <label className="nt-field">{label}{hint && <small>{hint}</small>}{type === "textarea" ? <textarea rows="4" value={form[key] || ""} onChange={e=>update(key,e.target.value)} required={required}/> : <input type={type} value={form[key] ?? ""} onChange={e=>update(key,e.target.value)} required={required}/>}</label>;
+  const imageField = (label, key, required = false) => <div className="nt-field"><label>{label}{required && <span> · Wajib</span>}</label>{form[key] && <img className="nt-image-preview" src={form[key]} alt={label}/>}<input type="url" placeholder="URL gambar" value={form[key] || ""} onChange={e=>update(key,e.target.value)} required={required}/><label className="nt-upload"><UploadCloud size={16}/>{uploading===key?"Mengunggah…":"Pilih & unggah foto"}<input type="file" accept="image/*" onChange={e=>uploadImage(e.target.files?.[0],key)} disabled={Boolean(uploading)||busy}/></label></div>;
+  const sectionContent = {
+    identity: <div className="nt-grid">
+      <label className="nt-field">Jenis Trip<select value={form.trip_type} onChange={e=>update("trip_type",e.target.value)}><option value="open_trip">Open Trip</option><option value="private_trip">Private Trip</option></select></label>
+      <label className="nt-field">Program Induk<select value={form.program_id} onChange={e=>update("program_id",e.target.value)} required><option value="">Pilih program BABAGI</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      {field("Judul Trip","title","text",true,"Judul yang tampil pada katalog dan halaman detail.")}
+      {field("Slug / URL Trip","slug","text",true,"URL dibuat otomatis dari judul. Tetap bisa diedit.")}
+      {form.trip_type === "open_trip" && field("Meeting Point Utama","meeting_point","text",true,"Wajib untuk Open Trip.")}
+    </div>,
+    schedule: <div className="nt-schedules">{form.schedules.map((s,index)=><div className="nt-schedule-card" key={s.id || index}>
+      <div className="nt-schedule-head"><strong>Jadwal {index+1}</strong>{form.schedules.length>1 && <button type="button" className="admin-action danger" onClick={()=>removeSchedule(index)}><Trash2 size={14}/> Hapus jadwal</button>}</div>
+      <div className="nt-grid">
+        <label className="nt-field">Tanggal Mulai<input type="date" value={s.start_date} onChange={e=>updateSchedule(index,"start_date",e.target.value)}/></label>
+        <label className="nt-field">Tanggal Selesai<input type="date" value={s.end_date} min={s.start_date || undefined} onChange={e=>updateSchedule(index,"end_date",e.target.value)}/></label>
+        <label className="nt-field">Durasi<input value={s.duration_label} placeholder="Contoh: 2 Hari 1 Malam" onChange={e=>updateSchedule(index,"duration_label",e.target.value)}/></label>
+        <label className="nt-field">Meeting Point Jadwal<input value={s.meeting_point} placeholder="Kosongkan untuk memakai meeting point utama" onChange={e=>updateSchedule(index,"meeting_point",e.target.value)}/></label>
+      </div>
+      <button type="button" className="admin-action" onClick={()=>updateSchedule(index,"_unused",null)} hidden/>
+    </div>)}<button type="button" className="admin-action" onClick={addSchedule}><Plus size={15}/> Tambah jadwal keberangkatan</button></div>,
+    price: <div className="nt-schedules">{form.schedules.map((s,index)=><div className="nt-schedule-card" key={s.id || index}><strong>Harga & Booking · Jadwal {index+1}</strong><div className="nt-grid">
+      <label className="nt-field">Model Harga<select value={s.price_unit} onChange={e=>updateSchedule(index,"price_unit",e.target.value)}><option value="per_person">Per peserta</option><option value="per_group">Per grup / paket</option></select></label>
+      <label className="nt-field">Harga (IDR)<input type="number" min="0" value={s.price_per_person} onChange={e=>updateSchedule(index,"price_per_person",Number(e.target.value))}/></label>
+      <label className="nt-field">Booking Fee (IDR)<input type="number" min="0" max={s.price_per_person} value={s.booking_fee_per_person} onChange={e=>updateSchedule(index,"booking_fee_per_person",Number(e.target.value))}/></label>
+      <label className="nt-field">Kuota peserta / grup<input type="number" min="0" value={s.quota} onChange={e=>updateSchedule(index,"quota",Number(e.target.value))}/></label>
+      <label className="nt-field">Status Keberangkatan<select value={s.departure_status} onChange={e=>updateSchedule(index,"departure_status",e.target.value)}><option value="not_confirmed">Belum dikonfirmasi</option><option value="confirmed">Dikonfirmasi</option><option value="cancelled">Dibatalkan</option></select></label>
+      <label className="nt-field">Seat Hold (menit)<input type="number" min="1" max="10080" value={s.booking_hold_minutes} onChange={e=>updateSchedule(index,"booking_hold_minutes",Number(e.target.value))}/></label>
+      <label className="nt-field">Batas Booking (H-berapa hari)<input type="number" min="0" max="30" value={s.booking_cutoff_days} onChange={e=>updateSchedule(index,"booking_cutoff_days",Number(e.target.value))}/></label>
+      <label className="nt-field">Jam Tutup Booking<input type="time" value={s.booking_cutoff_time} onChange={e=>updateSchedule(index,"booking_cutoff_time",e.target.value)}/></label>
+    </div></div>)}</div>,
+    description: <div className="nt-grid">
+      {field("Deskripsi Singkat","short_description","textarea",false,"Ringkasan untuk kartu katalog trip.")}
+      {field("Deskripsi Lengkap","description","textarea",false,"Cerita dan gambaran lengkap pengalaman trip.")}
+      {imageField("Thumbnail Katalog","thumbnail_image_url",true)}
+      {imageField("Hero Halaman Detail","hero_image_url")}
+      <div className="nt-field nt-gallery"><label>Galeri Foto</label><div className="nt-gallery-grid">{form.gallery.map((url,index)=><div key={url+index}><img src={url} alt={`Galeri ${index+1}`}/><button type="button" onClick={()=>update("gallery",form.gallery.filter((_,i)=>i!==index))}>Hapus</button></div>)}</div><label className="nt-upload"><UploadCloud size={16}/>{uploading==="gallery"?"Mengunggah…":"Tambah foto galeri"}<input type="file" accept="image/*" onChange={e=>uploadImage(e.target.files?.[0],"gallery")} disabled={Boolean(uploading)||busy}/></label></div>
+    </div>,
+    experience: <div className="nt-grid">
+      <label className="nt-field nt-wide">Highlights <small>Satu poin per baris.</small><textarea rows="4" value={form.highlights.join("\n")} onChange={e=>update("highlights",parseLines(e.target.value))}/></label>
+      <label className="nt-field nt-wide">Itinerary <small>Satu agenda per baris. Format: Hari / Waktu | Judul agenda | Deskripsi singkat.</small><textarea rows="7" value={form.itinerary.map(x=>[x.day||"",x.title||"",x.description||""].join(" | ")).join("\n")} onChange={e=>update("itinerary",parseLines(e.target.value).map(line=>{const [day="",title="",description=""]=line.split("|").map(x=>x.trim());return {day,title,description};}))}/></label>
+      <label className="nt-field">Termasuk <small>Satu item per baris.</small><textarea rows="5" value={form.inclusions.join("\n")} onChange={e=>update("inclusions",parseLines(e.target.value))}/></label>
+      <label className="nt-field">Tidak Termasuk <small>Satu item per baris.</small><textarea rows="5" value={form.exclusions.join("\n")} onChange={e=>update("exclusions",parseLines(e.target.value))}/></label>
+    </div>,
+    seo: <div className="nt-grid">
+      {field("SEO Title","seo_title","text",false,"Opsional. Kosongkan untuk memakai judul trip.")}
+      {field("SEO Description","seo_description","textarea",false,"Opsional.")}
+      <div className="nt-publish-note"><strong>Status: DRAFT</strong><p>Simpan perubahan akan membuat versi kerja. Belum ada konten yang ditayangkan. Fitur preview dan publikasi akan dihubungkan setelah formulir dan jadwal selesai diuji.</p></div>
+    </div>
+  };
+
+  return <div className="admin-content new-trip-cms">
+    <div className="admin-content-head"><div><button type="button" className="admin-back-button" onClick={()=>{setListMode(true);setError("");setNotice("");}}>← Daftar Trip</button><h2>{form.id ? "Edit New Trip" : "New Trip"}</h2><p>Enam bagian pengelolaan trip BABAGI. Data tersimpan sebagai Draft.</p></div><button className="admin-action" onClick={()=>{setListMode(true);loadData();}}><ArrowLeft size={15}/> Daftar</button></div>
+    {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
+    <form onSubmit={saveDraft}>
+      <div className="nt-form-meta"><span className="admin-status">DRAFT</span><span>{form.id ? "Trip tersimpan · perubahan belum dipublikasikan" : "Trip baru · belum disimpan"}</span></div>
+      {sections.map(([key,number,title,description])=><section className="nt-section" key={key}>
+        <button type="button" className="nt-section-toggle" onClick={()=>setExpanded(expanded===key?"":key)}>
+          <span className="nt-section-number">{number}</span><span className="nt-section-copy"><strong>{title}</strong><small>{description}</small></span>
+          <span className={completion[key]?"nt-complete":"nt-incomplete"}>{completion[key]?"Lengkap":"Belum lengkap"}</span>{expanded===key?<ChevronUp size={18}/>:<ChevronDown size={18}/>}
+        </button>
+        {expanded===key && <div className="nt-section-body">{sectionContent[key]}</div>}
+      </section>)}
+      <div className="nt-form-actions"><button type="button" className="admin-action" onClick={()=>{setListMode(true);loadData();}}>Batal</button><button type="submit" className="admin-primary" disabled={busy||Boolean(uploading)}><Save size={16}/>{busy?"Menyimpan…":"Simpan Draft"}</button></div>
+    </form>
+  </div>;
+}
