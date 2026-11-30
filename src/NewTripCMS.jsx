@@ -294,7 +294,6 @@ export default function NewTripCMS({ user, onBack, onSaved }) {
         <label className="nt-field">Durasi<input value={s.duration_label} placeholder="Contoh: 2 Hari 1 Malam" onChange={e=>updateSchedule(index,"duration_label",e.target.value)}/></label>
         <label className="nt-field">Meeting Point Jadwal<input value={s.meeting_point} placeholder="Kosongkan untuk memakai meeting point utama" onChange={e=>updateSchedule(index,"meeting_point",e.target.value)}/></label>
       </div>
-      <button type="button" className="admin-action" onClick={()=>updateSchedule(index,"_unused",null)} hidden/>
     </div>)}<button type="button" className="admin-action" onClick={addSchedule}><Plus size={15}/> Tambah jadwal keberangkatan</button></div>,
     price: <div className="nt-schedules">{form.schedules.map((s,index)=><div className="nt-schedule-card" key={s.id || index}><strong>Harga & Booking · Jadwal {index+1}</strong><div className="nt-grid">
       <label className="nt-field">Model Harga<select value={s.price_unit} onChange={e=>updateSchedule(index,"price_unit",e.target.value)}><option value="per_person">Per peserta</option><option value="per_group">Per grup / paket</option></select></label>
