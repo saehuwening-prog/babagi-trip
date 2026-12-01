@@ -2835,3 +2835,8 @@
   .admin-shell .admin-rent-table td{padding:8px!important}
   .admin-shell .admin-rent-table th:last-child{width:175px}
 }
+
+
+/* Keep the Website Content status control compact and aligned with text inputs. */
+.admin-shell .admin-editor .admin-editor-status-field{align-self:start;min-width:0}
+.admin-shell .admin-editor .admin-editor-status-field select{display:block;width:100%!important;height:42px!important;min-height:42px!important;max-height:42px!important;padding:8px 12px!important;line-height:1.2!important;font-size:14px!important;box-sizing:border-box!important;align-self:start!important}
