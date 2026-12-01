@@ -100,7 +100,8 @@ function App() {
     if (path === "/jalur-babagi") return { page: "rent" };
     if (path === "/journal") return { page: "journal" };
     if (path.startsWith("/journal/")) return { page: "article", slug: path.slice("/journal/".length) };
-    if (path === "/booking") return { page: "booking", scheduleId: new URLSearchParams(window.location.search).get("schedule") || "" };\n    if (path.startsWith("/invoice/")) return { page: "invoice", token: path.slice("/invoice/".length) };
+    if (path === "/booking") return { page: "booking", scheduleId: new URLSearchParams(window.location.search).get("schedule") || "" };
+    if (path.startsWith("/invoice/")) return { page: "invoice", token: path.slice("/invoice/".length) };
     if (path === "/about") return { page: "home", section: "approach" };
     return { page: "home" };
   };
@@ -305,7 +306,8 @@ function App() {
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} siteContent={siteContent}/>}
     {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go} siteContent={siteContent}/>}
     {page === "detail" && <TripDetail trip={localTrip(websiteTrips.find(t=>t.slug===route.slug) || selected,lang)} go={go}/>}
-    {page === "invoice" && <PublicInvoicePage token={route.token}/> }\n    {page === "booking" && <BookingForm lang={lang} siteContent={siteContent} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantNames,setBookingParticipantNames,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
+    {page === "invoice" && <PublicInvoicePage token={route.token}/> }
+    {page === "booking" && <BookingForm lang={lang} siteContent={siteContent} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantNames,setBookingParticipantNames,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
 
     <Footer go={go}/>
   </div></LanguageContext.Provider>;
