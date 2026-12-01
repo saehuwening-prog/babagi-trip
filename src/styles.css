@@ -1636,3 +1636,15 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .detail-main .detail-facts strong { font-size: 12px; }
   .detail-main .two-lists ul { font-size: 12px; }
 }
+
+
+/* Booking participant fields: one clear input per traveller. */
+.participant-name-list{display:grid;gap:10px}
+.participant-name-row{display:grid;grid-template-columns:30px minmax(0,1fr) 36px;align-items:center;gap:9px}
+.participant-number{display:grid;place-items:center;width:28px;height:28px;border:1px solid #d9ddd3;border-radius:50%;font-size:12px;color:#596457}
+.participant-name-row input{width:100%;min-width:0}
+.participant-remove,.participant-add{border:1px solid #cfd5c9;background:transparent;color:#30392f;cursor:pointer}
+.participant-remove{width:34px;height:42px;font-size:20px;line-height:1}
+.participant-add{margin-top:12px;padding:10px 14px;font:inherit;font-size:13px}
+.participant-remove:hover,.participant-add:hover{background:#eef0e7}
+@media(max-width:600px){.participant-name-row{grid-template-columns:26px minmax(0,1fr) 34px;gap:7px}.participant-number{width:25px;height:25px}}
