@@ -1369,3 +1369,58 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .trip-grid:has(> .trip-card:only-child) .trip-photo { min-height: 190px; height: 190px; }
   .trip-grid:has(> .trip-card:only-child) .trip-card-body { padding: 18px; }
 }
+
+
+/* BABAGI image guardrails: fixed display frames prevent source dimensions
+   from changing the layout. Recommended source upload ceiling: 1080px wide,
+   with square (1:1) or portrait (4:5) crops. */
+.detail-hero {
+  width: 100%;
+  max-width: 1080px;
+  height: clamp(280px, 32vw, 400px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.detail-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.detail-gallery {
+  width: 100%;
+  max-width: 1080px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.detail-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  max-width: 100%;
+  max-height: 270px;
+  object-fit: cover;
+}
+.trip-grid .trip-photo {
+  width: 100%;
+  max-width: 100%;
+  max-height: 540px;
+  overflow: hidden;
+}
+.trip-grid .trip-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 540px;
+  object-fit: cover;
+}
+@media (max-width: 600px) {
+  .detail-hero { height: 250px; aspect-ratio: auto; }
+  .detail-gallery img { aspect-ratio: 1 / 1; max-height: 112px; }
+  .trip-grid .trip-photo { max-height: 260px; }
+  .trip-grid .trip-photo img { max-height: 260px; }
+}
