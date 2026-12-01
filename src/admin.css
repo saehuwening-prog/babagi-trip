@@ -2059,3 +2059,11 @@
   .admin-trip-detail-stats>div{padding:10px}
   .admin-trip-detail-body{grid-template-columns:1fr}
 }
+
+
+/* Trip team visibility in workspace header */
+.trip-team-summary-inline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#52604f}
+.trip-team-summary-inline>strong{color:#29372d;font-weight:700}
+.trip-team-summary-inline>span{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #dfe5db;background:#f5f7f1;border-radius:3px;color:#344337}
+.trip-team-summary-inline>span small{margin-left:4px;color:#778173;font-size:11px}
+.trip-team-summary-inline .trip-team-unassigned{background:#fbf7ed;border-color:#eadfc6;color:#816b42}
