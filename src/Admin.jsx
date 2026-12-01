@@ -86,6 +86,33 @@ export default function Admin({ onExit }) {
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => dateKey(new Date()));
   const [dashboardTripDetail, setDashboardTripDetail] = useState(null);
+  const [dashboardTripTeam, setDashboardTripTeam] = useState([]);
+  const [dashboardTripTeamLoading, setDashboardTripTeamLoading] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    async function loadDashboardTripTeam() {
+      if (!dashboardTripDetail?.id) { setDashboardTripTeam([]); return; }
+      setDashboardTripTeamLoading(true);
+      const [assignments, members] = await Promise.all([
+        supabase.from("cms_trip_assignments").select("id,profile_id,assignment_role").eq("trip_schedule_id", dashboardTripDetail.id),
+        supabase.rpc("list_trip_assignable_members")
+      ]);
+      if (!alive) return;
+      if (assignments.error) {
+        setDashboardTripTeam([]);
+      } else {
+        const memberMap = new Map((members.data || []).map(member => [member.profile_id, member.full_name]));
+        setDashboardTripTeam((assignments.data || []).map(item => ({
+          ...item,
+          full_name: memberMap.get(item.profile_id) || "Anggota tim"
+        })));
+      }
+      setDashboardTripTeamLoading(false);
+    }
+    loadDashboardTripTeam();
+    return () => { alive = false; };
+  }, [dashboardTripDetail?.id]);
   const [bookingSearch, setBookingSearch] = useState("");
   const [bookingStatusFilter, setBookingStatusFilter] = useState("all");
   const [teamStatusFilter, setTeamStatusFilter] = useState("all");
@@ -684,6 +711,18 @@ export default function Admin({ onExit }) {
               <div><small>Kuota</small><strong>{dashboardTripDetail.quota ?? "—"} peserta</strong></div>
               <div><small>Status</small><strong>{dashboardTripDetail.status==="published"?"Tayang":dashboardTripDetail.status==="draft"?"Draft":dashboardTripDetail.status || "Belum diatur"}</strong></div>
             </div>
+            <section className="admin-trip-detail-team">
+              <div className="admin-trip-detail-team-heading"><Users size={16}/><strong>Tim lapangan</strong></div>
+              {dashboardTripTeamLoading ? <p>Memuat penugasan tim…</p> : <div className="admin-trip-detail-team-grid">
+                {[
+                  ["trip_leader","Trip Leader"],
+                  ["operator_trip","Operator Trip"]
+                ].map(([role,label]) => {
+                  const member = dashboardTripTeam.find(item => item.assignment_role === role);
+                  return <div key={role}><small>{label}</small><strong>{member?.full_name || "Belum ditugaskan"}</strong></div>;
+                })}
+              </div>}
+            </section>
             <div className="admin-trip-detail-body">
               {dashboardTripDetail.meeting_point && <div><small>Titik kumpul</small><strong>{dashboardTripDetail.meeting_point}</strong></div>}
               {dashboardTripDetail.booking_fee_per_person != null && <div><small>Booking fee per peserta</small><strong>Rp {formatIDR(dashboardTripDetail.booking_fee_per_person)}</strong></div>}
