@@ -80,6 +80,8 @@ export default function Admin({ onExit }) {
   const [bookingParticipants, setBookingParticipants] = useState([]);
   const [bookingPayments, setBookingPayments] = useState([]);
   const [detailBusy, setDetailBusy] = useState(false);
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  const [paymentForm, setPaymentForm] = useState({ payment_type: "booking_fee", payment_method: "bank_transfer", amount: "", reference_number: "" });
   const [dashboard, setDashboard] = useState({ programs: 0, trips: 0, articles: 0, bookings: 0, pending: 0, participants: 0, paid: 0, recentBookings: [], featuredTrips: [], featuredPrograms: [], featuredArticles: [] });
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => dateKey(new Date()));
@@ -216,7 +218,7 @@ export default function Admin({ onExit }) {
         });
       } else {
         const config = resources[target];
-        const selection = target === "bookings" ? "*,trip_schedules(title,start_date,end_date,meeting_point)" : "*";
+        const selection = target === "bookings" ? "*,trip_schedules(title,start_date,end_date,meeting_point,departure_status)" : "*";
         const { data, error: queryError } = await supabase.from(config.table).select(selection).order("created_at", { ascending: false });
         if (queryError) throw queryError;
         if (target === "trips") {
@@ -254,10 +256,43 @@ export default function Admin({ onExit }) {
       if (pr.error) throw pr.error;
       if (pay.error) throw pay.error;
       setBookingParticipants(pr.data || []); setBookingPayments(pay.data || []);
+      setPaymentForm(current => ({ ...current, payment_type: row.booking_status === "confirmed" ? "balance" : "booking_fee", amount: row.booking_status === "confirmed" ? String(row.balance_amount || "") : String(row.booking_fee_amount || "") }));
     } catch (err) { setError(err.message || "Detail booking gagal dimuat."); }
     finally { setDetailBusy(false); }
   }
 
+
+  async function recordBookingPayment(event) {
+    event.preventDefault();
+    if (!activeBooking || !paymentForm.amount || Number(paymentForm.amount) <= 0) return;
+    setPaymentBusy(true); setError(""); setNotice("");
+    try {
+      const { error: paymentError } = await supabase.rpc("record_booking_payment", {
+        p_booking_id: activeBooking.id,
+        p_payment_type: paymentForm.payment_type,
+        p_payment_method: paymentForm.payment_method,
+        p_amount: Number(paymentForm.amount),
+        p_paid_at: new Date().toISOString(),
+        p_reference_number: paymentForm.reference_number.trim() || null,
+        p_proof_url: null
+      });
+      if (paymentError) throw paymentError;
+      setNotice("Transaksi pembayaran berhasil dicatat dan menunggu verifikasi.");
+      await openBooking(activeBooking);
+      await loadRows("bookings");
+    } catch (err) { setError(err.message || "Pembayaran gagal dicatat."); }
+    finally { setPaymentBusy(false); }
+  }
+
+  async function verifyBookingPayment(payment) {
+    if (!payment?.id || payment.verified_at) return;
+    if (!window.confirm("Verifikasi pembayaran sebesar Rp " + formatIDR(payment.amount) + "?")) return;
+    setPaymentBusy(true); setError(""); setNotice("");
+    const { error: verifyError } = await supabase.from("payments").update({ verified_at: new Date().toISOString(), verified_by: session.user.id }).eq("id", payment.id).is("verified_at", null);
+    if (verifyError) setError(verifyError.message);
+    else { setNotice("Pembayaran berhasil diverifikasi."); await openBooking(activeBooking); await loadRows("bookings"); }
+    setPaymentBusy(false);
+  }
 
   async function openTripTeam(trip) {
     setSelectedTrip(trip); setTripOpsTab("team"); setAssignmentBusy(true); setError(""); setNotice("");
@@ -742,7 +777,18 @@ export default function Admin({ onExit }) {
           <h4><Users size={17}/> Daftar peserta ({bookingParticipants.length})</h4>
           {detailBusy ? <p>Memuat data peserta…</p> : bookingParticipants.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Nama peserta</th><th>WhatsApp</th><th>Email</th><th>Kontak darurat</th></tr></thead><tbody>{bookingParticipants.map(p=><tr key={p.id}><td>{p.full_name}</td><td>{p.phone || "—"}</td><td>{p.email || "—"}</td><td>{p.emergency_contact_name || "—"} {p.emergency_contact_phone || ""}</td></tr>)}</tbody></table></div> : <p>Belum ada data nama peserta pada booking ini.</p>}
           <h4><CreditCard size={17}/> Riwayat pembayaran ({bookingPayments.length})</h4>
-          {bookingPayments.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Metode</th><th>Nominal</th><th>Verifikasi</th></tr></thead><tbody>{bookingPayments.map(p=><tr key={p.id}><td>{p.paid_at ? new Date(p.paid_at).toLocaleDateString("id-ID") : "Belum dibayar"}</td><td>{p.payment_type}</td><td>{p.payment_method}</td><td>Rp {formatIDR(p.amount)}</td><td>{p.verified_at ? "Terverifikasi" : "Menunggu verifikasi"}</td></tr>)}</tbody></table></div> : <p>Belum ada transaksi pembayaran tercatat.</p>}
+          {bookingPayments.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Metode</th><th>Nominal</th><th>Verifikasi</th><th>Aksi</th></tr></thead><tbody>{bookingPayments.map(p=><tr key={p.id}><td>{p.paid_at ? new Date(p.paid_at).toLocaleDateString("id-ID") : "Belum dibayar"}</td><td>{p.payment_type}</td><td>{p.payment_method}</td><td>Rp {formatIDR(p.amount)}</td><td>{p.verified_at ? "Terverifikasi" : "Menunggu verifikasi"}</td><td>{!p.verified_at && <button type="button" className="admin-action" disabled={paymentBusy} onClick={()=>verifyBookingPayment(p)}>Verifikasi</button>}</td></tr>)}</tbody></table></div> : <p>Belum ada transaksi pembayaran tercatat.</p>}
+          <form className="admin-editor" onSubmit={recordBookingPayment}>
+            <h4>Catat pembayaran</h4>
+            <div className="admin-form-grid">
+              <label>Jenis pembayaran<select value={paymentForm.payment_type} onChange={e=>setPaymentForm({...paymentForm,payment_type:e.target.value})}><option value="booking_fee">Booking fee</option><option value="balance" disabled={activeBooking.trip_schedules?.departure_status !== "confirmed"}>Pelunasan (setelah keberangkatan dikonfirmasi)</option><option value="other">Pembayaran lain</option></select></label>
+              <label>Metode<select value={paymentForm.payment_method} onChange={e=>setPaymentForm({...paymentForm,payment_method:e.target.value})}><option value="bank_transfer">Transfer bank</option><option value="qris">QRIS</option><option value="cash">Tunai</option><option value="other">Lainnya</option></select></label>
+              <label>Nominal (Rp)<input type="number" min="1" step="1" required value={paymentForm.amount} onChange={e=>setPaymentForm({...paymentForm,amount:e.target.value})}/></label>
+              <label>Nomor referensi / berita transfer<input value={paymentForm.reference_number} onChange={e=>setPaymentForm({...paymentForm,reference_number:e.target.value})} placeholder="Opsional"/></label>
+            </div>
+            <button className="admin-primary compact" disabled={paymentBusy}>{paymentBusy?"Memproses…":"Simpan transaksi"}</button>
+            <small>Transaksi yang dicatat belum mengubah status lunas sampai diverifikasi. Pelunasan hanya dapat dicatat setelah status keberangkatan trip dikonfirmasi.</small>
+          </form>
           {activeBooking.internal_notes && <p><strong>Catatan internal:</strong> {activeBooking.internal_notes}</p>}
         </section>}
       </div> : <div className="admin-content">
