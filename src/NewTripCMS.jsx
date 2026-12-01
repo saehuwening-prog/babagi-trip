@@ -78,7 +78,9 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const [listLoading, setListLoading] = useState(true);
   const [listMode, setListMode] = useState(true);
   const [productView, setProductView] = useState("active");
-  const [slugTouched, setSlugTouched] = useState(false);\n  const [previewOpen, setPreviewOpen] = useState(false);\n  const [previewData, setPreviewData] = useState(null);
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewData, setPreviewData] = useState(null);
 
   const completion = useMemo(() => ({
     identity: Boolean(form.program_id && cleanText(form.title) && cleanText(form.slug)),
