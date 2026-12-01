@@ -458,7 +458,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   };
 
   return <div className="admin-content new-trip-cms">
-    <div className="admin-content-head"><div><button type="button" className="admin-back-button" onClick={()=>{setListMode(true);setError("");setNotice("");}}>← Daftar Trip</button><h2>{form.id ? "Edit New Trip" : "New Trip"}</h2><p>Enam bagian pengelolaan trip BABAGI. Data tersimpan sebagai Draft.</p></div><button className="admin-action" onClick={()=>{setListMode(true);loadData();}}><ArrowLeft size={15}/> Daftar</button></div>
+    <div className="admin-content-head"><div><button type="button" className="admin-back-button nt-breadcrumb-back" onClick={()=>{setListMode(true);setError("");setNotice("");}}><ArrowLeft size={15}/> Daftar Trip</button><h2>{form.id ? "Edit New Trip" : "New Trip"}</h2><p>Enam bagian pengelolaan trip BABAGI. Data tersimpan sebagai Draft.</p></div></div>
     {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
     <form onSubmit={saveDraft}>
       <div className="nt-form-meta"><span className="admin-status">DRAFT</span><span>{form.id ? "Trip tersimpan · perubahan belum dipublikasikan" : "Trip baru · belum disimpan"}</span></div>
