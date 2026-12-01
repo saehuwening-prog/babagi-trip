@@ -17,12 +17,10 @@ const sections = [
 
 
 const navGroups = [
-  { id: "overview", label: "OVERVIEW", items: ["overview"] },
-  { id: "trip", label: "TRIP MANAGEMENT", items: ["trips"] },
-  { id: "reservation", label: "RESERVATION", items: ["bookings"] },
-  { id: "content", label: "CONTENT & BRAND", items: ["website", "articles"] },
-  { id: "operations", label: "OPERATIONS", items: ["rent"] },
-  { id: "system", label: "SYSTEM", items: ["team"] },
+  { id: "home", label: "UTAMA", items: ["overview"] },
+  { id: "journey", label: "PERJALANAN", items: ["trips", "bookings", "rent"] },
+  { id: "content", label: "KONTEN", items: ["website", "articles"] },
+  { id: "system", label: "SISTEM", items: ["team"] },
 ];
 
 const emptyForms = {

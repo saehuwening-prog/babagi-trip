@@ -138,17 +138,46 @@ function App() {
     loadPublicArticles();
     async function loadPublicSchedules() {
       if (!supabase) return;
-      const { data, error } = await supabase.from("trip_schedules").select("*,trip_products!inner(id,title,slug,trip_type,meeting_point,short_description,description,thumbnail_image_url,hero_image_url,highlights,itinerary,inclusions,exclusions,programs(name,slug,program_type,cover_image_url))").eq("status", "published").eq("trip_products.publication_status", "published").order("start_date", { ascending: true });
-      if (active && !error) setPublishedSchedules(data || []);
+      const { data, error } = await supabase
+        .from("trip_schedules")
+        .select("*,trip_products!trip_schedules_trip_product_id_fkey!inner(id,title,slug,trip_type,meeting_point,short_description,description,thumbnail_image_url,hero_image_url,highlights,itinerary,inclusions,exclusions,programs!trip_products_program_id_fkey(name,slug,program_type,cover_image_url))")
+        .eq("status", "published")
+        .eq("trip_products.publication_status", "published")
+        .order("start_date", { ascending: true });
+      if (error) {
+        console.error("BABAGI public trip refresh failed:", error);
+        return;
+      }
+      if (active) setPublishedSchedules(data || []);
     }
     loadPublicSchedules();
+
+    // Refresh public trip data whenever a visitor returns to the website.
+    // This makes newly published trips visible without requiring a hard reload.
+    const refreshVisibleTrips = () => {
+      if (document.visibilityState === "visible") loadPublicSchedules();
+    };
+    window.addEventListener("focus", refreshVisibleTrips);
+    document.addEventListener("visibilitychange", refreshVisibleTrips);
+
+    // Keep an already-open website in sync with CMS publication changes.
+    const publicationChannel = supabase
+      .channel("babagi-public-trip-publication")
+      .on("postgres_changes", { event: "*", schema: "public", table: "trip_schedules" }, loadPublicSchedules)
+      .on("postgres_changes", { event: "*", schema: "public", table: "trip_products" }, loadPublicSchedules)
+      .subscribe();
     async function loadRentVehicles() {
       if (!supabase) return;
       const { data, error } = await supabase.from("rent_vehicles").select("id,region,vehicle_name,capacity,price_per_day,min_days,inclusions").eq("is_active", true).order("region").order("price_per_day");
       if (active && !error) setRentVehicles(data || []);
     }
     loadRentVehicles();
-    return () => { active = false; };
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshVisibleTrips);
+      document.removeEventListener("visibilitychange", refreshVisibleTrips);
+      supabase?.removeChannel(publicationChannel);
+    };
   }, []);
 
   useEffect(() => {

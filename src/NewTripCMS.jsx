@@ -56,6 +56,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   });
   const [expanded, setExpanded] = useState("identity");
   const [busy, setBusy] = useState(false);
+  const [publishingScheduleId, setPublishingScheduleId] = useState(null);
   const [uploading, setUploading] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(hasRecovery ? "Isian sebelumnya berhasil dipulihkan dari penyimpanan browser. Periksa kembali sebelum menyimpan." : "");
@@ -78,7 +79,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     setListLoading(true); setError("");
     const [programResult, productResult, scheduleResult] = await Promise.all([
       supabase.from("programs").select("id,name,slug,tagline,description,program_type,is_flagship,status").order("name"),
-      supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,thumbnail_image_url,hero_image_url,programs(name)").order("updated_at", { ascending: false }),
+      supabase.from("trip_products").select("*,programs(name)").order("updated_at", { ascending: false }),
       supabase.from("trip_schedules").select("id,title,start_date,end_date,price_per_person,booking_fee_per_person,quota,status,trip_product_id").order("start_date", { ascending: true })
     ]);
     if (programResult.error) setError(programResult.error.message);
@@ -279,6 +280,72 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     } finally { setBusy(false); }
   }
 
+  async function toggleSchedulePublication(schedule) {
+    const product = scheduleProduct(schedule);
+    if (!product) {
+      setError("Jadwal ini belum terhubung dengan produk trip. Hubungkan ke produk terlebih dahulu.");
+      return;
+    }
+
+    const isPublished = schedule.status === "published";
+    setPublishingScheduleId(schedule.id);
+    setError("");
+    setNotice("");
+
+    try {
+      if (isPublished) {
+        const confirmed = window.confirm("Tarik jadwal ini dari website? Calon peserta tidak lagi dapat melihat atau memesan jadwal ini.");
+        if (!confirmed) return;
+        const { error: scheduleError } = await supabase.from("trip_schedules").update({ status: "draft" }).eq("id", schedule.id);
+        if (scheduleError) throw scheduleError;
+
+        const { data: remaining, error: remainingError } = await supabase
+          .from("trip_schedules").select("id").eq("trip_product_id", product.id).eq("status", "published").limit(1);
+        if (remainingError) throw remainingError;
+        if (!remaining?.length) {
+          const { error: productError } = await supabase.from("trip_products")
+            .update({ publication_status: "draft" }).eq("id", product.id);
+          if (productError) throw productError;
+        }
+        setNotice("Jadwal berhasil ditarik dari website.");
+      } else {
+        const missing = [];
+        if (!product.programs?.name && !product.program_id) missing.push("program induk");
+        if (!product.title?.trim()) missing.push("judul trip");
+        if (!product.slug?.trim()) missing.push("slug trip");
+        if (!(product.short_description || product.description || "").trim()) missing.push("deskripsi trip");
+        if (!(product.thumbnail_image_url || product.hero_image_url)) missing.push("foto utama");
+        if (!Array.isArray(product.itinerary) || !product.itinerary.length) missing.push("itinerary");
+        if (!schedule.start_date || !schedule.end_date) missing.push("tanggal keberangkatan");
+        if (Number(schedule.price_per_person) <= 0) missing.push("harga per peserta");
+        if (Number(schedule.quota) <= 0) missing.push("kuota");
+        if (!(schedule.meeting_point || product.meeting_point || "").trim()) missing.push("titik kumpul");
+        if (missing.length) {
+          throw new Error("Belum bisa dipublikasikan. Lengkapi: " + missing.join(", ") + ".");
+        }
+
+        const confirmed = window.confirm("Publikasikan jadwal ini ke website BABAGI sekarang?");
+        if (!confirmed) return;
+        const { error: productError } = await supabase.from("trip_products")
+          .update({ publication_status: "published" }).eq("id", product.id);
+        if (productError) throw productError;
+        const { error: scheduleError } = await supabase.from("trip_schedules")
+          .update({ status: "published" }).eq("id", schedule.id);
+        if (scheduleError) {
+          await supabase.from("trip_products").update({ publication_status: "draft" }).eq("id", product.id);
+          throw scheduleError;
+        }
+        setNotice("Trip berhasil dipublikasikan dan siap ditampilkan di website.");
+      }
+      await loadData();
+      onSaved?.();
+    } catch (e) {
+      setError(e.message || "Status publikasi gagal diperbarui.");
+    } finally {
+      setPublishingScheduleId(null);
+    }
+  }
+
   function updateList() { loadData(); }
 
   function startProgramCreate() {
@@ -361,7 +428,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
         <section className="nt-management-section nt-schedules-panel">
           <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">DEPARTURE SCHEDULES</span><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal terhubung maupun jadwal lama tetap dipertahankan.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
           <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Trip</th><th>Tanggal</th><th>Harga / Peserta</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td><><button className="admin-primary compact" onClick={()=>setSelectedSchedule(x)}>Detail Trip</button> {scheduleProduct(x) && <button className="admin-action" onClick={()=>editProduct(scheduleProduct(x))}>Edit</button>}</></td></tr>)}
+            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td><div className="nt-schedule-actions"><button className="admin-action" onClick={()=>setSelectedSchedule(x)}>Detail</button> {scheduleProduct(x) && <><button className="admin-action" onClick={()=>editProduct(scheduleProduct(x))} disabled={busy || Boolean(publishingScheduleId)}>Edit</button><button type="button" className={x.status==="published"?"admin-action danger":"admin-primary compact"} onClick={()=>toggleSchedulePublication(x)} disabled={Boolean(publishingScheduleId)} title={x.status==="published"?"Tarik jadwal dari website":"Publikasikan jadwal ke website"}>{publishingScheduleId===x.id?"Memproses…":x.status==="published"?"Tarik":"Publikasikan"}</button></>}</div></td></tr>)}
             {!scheduleRows.length && <tr><td colSpan="6" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
           </tbody></table></div>
         </section>
