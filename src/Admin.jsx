@@ -65,6 +65,7 @@ export default function Admin({ onExit }) {
   const [selectedRoleId, setSelectedRoleId] = useState("");
   const [newRole, setNewRole] = useState({ role_key: "", role_name: "", description: "", parent_role_id: "", hierarchy_level: 20 });
   const [section, setSection] = useState("overview");
+  const [tripCMSResetKey, setTripCMSResetKey] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedNavGroups, setExpandedNavGroups] = useState({ overview: true, trip: true, reservation: true, content: true, operations: true, system: true });
   const [sectionHistory, setSectionHistory] = useState([]);
@@ -86,6 +87,7 @@ export default function Admin({ onExit }) {
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => dateKey(new Date()));
   const [dashboardTripDetail, setDashboardTripDetail] = useState(null);
+  const [tripScheduleToOpen, setTripScheduleToOpen] = useState(null);
   const [dashboardTripTeam, setDashboardTripTeam] = useState([]);
   const [dashboardTripTeamLoading, setDashboardTripTeamLoading] = useState(false);
 
@@ -94,18 +96,17 @@ export default function Admin({ onExit }) {
     async function loadDashboardTripTeam() {
       if (!dashboardTripDetail?.id) { setDashboardTripTeam([]); return; }
       setDashboardTripTeamLoading(true);
-      const [assignments, members] = await Promise.all([
-        supabase.from("cms_trip_assignments").select("id,profile_id,assignment_role").eq("trip_schedule_id", dashboardTripDetail.id),
-        supabase.rpc("list_trip_assignable_members")
-      ]);
+      const assignments = await supabase
+        .from("cms_trip_assignments")
+        .select("id,profile_id,assignment_role,profiles!cms_trip_assignments_profile_id_fkey(full_name)")
+        .eq("trip_schedule_id", dashboardTripDetail.id);
       if (!alive) return;
       if (assignments.error) {
         setDashboardTripTeam([]);
       } else {
-        const memberMap = new Map((members.data || []).map(member => [member.profile_id, member.full_name]));
         setDashboardTripTeam((assignments.data || []).map(item => ({
           ...item,
-          full_name: memberMap.get(item.profile_id) || "Anggota tim"
+          full_name: item.profiles?.full_name || null
         })));
       }
       setDashboardTripTeamLoading(false);
@@ -164,7 +165,13 @@ export default function Admin({ onExit }) {
 
   function navigateSection(target) {
     setSidebarOpen(false);
-    if (!target || target === section) return;
+    if (!target) return;
+    // Re-selecting Manajemen Trip must return its workspace to the dashboard list,
+    // even when the user is currently inside the New Trip editor (same section ID).
+    if (target === section) {
+      if (target === "trips") setTripCMSResetKey(key => key + 1);
+      return;
+    }
     setSectionHistory(history => [...history, section]);
     setSection(target);
     setShowForm(false);
@@ -729,11 +736,11 @@ export default function Admin({ onExit }) {
               {(dashboardTripDetail.description || dashboardTripDetail.short_description) && <div className="admin-trip-detail-description"><small>Deskripsi</small><p>{dashboardTripDetail.short_description || dashboardTripDetail.description}</p></div>}
               {dashboardTripDetail.notes && <div className="admin-trip-detail-description"><small>Catatan</small><p>{dashboardTripDetail.notes}</p></div>}
             </div>
-            <div className="admin-trip-detail-actions"><button type="button" className="admin-action" onClick={()=>setDashboardTripDetail(null)}>Tutup</button><button type="button" className="admin-primary compact" onClick={()=>{setDashboardTripDetail(null);navigateSection("trips");}}>Buka Manajemen Trip</button></div>
+            <div className="admin-trip-detail-actions"><button type="button" className="admin-action" onClick={()=>setDashboardTripDetail(null)}>Tutup</button><button type="button" className="admin-primary compact" onClick={()=>{setTripScheduleToOpen(dashboardTripDetail.id);setDashboardTripDetail(null);navigateSection("trips");}}>Buka Manajemen Trip</button></div>
           </section>
         </div>}
         <p className="admin-hint">Data booking, peserta, dan pembayaran hanya dapat diakses oleh tim BABAGI yang memiliki izin CMS.</p>
-      </div> : section==="trips" ? <NewTripCMS user={session.user} onBack={()=>navigateSection("overview")} onSaved={()=>{setNotice("Draft New Trip tersimpan.");}} onManageTeam={openTripTeam} /> : section==="bookings" ? <div className="admin-content">
+      </div> : section==="trips" ? <NewTripCMS key={tripCMSResetKey} user={session.user} onBack={()=>navigateSection("overview")} initialScheduleId={tripScheduleToOpen} onScheduleOpened={()=>setTripScheduleToOpen(null)} onSaved={()=>{setNotice("Draft New Trip tersimpan.");}} onManageTeam={openTripTeam} /> : section==="bookings" ? <div className="admin-content">
         <div className="admin-content-head"><div><h2>Booking masuk</h2><p>{filteredBookings.length} dari {rows.length} booking · data privat</p></div><button className="admin-primary compact" onClick={()=>loadRows("bookings")} disabled={busy}><RefreshCw size={16}/>Muat ulang</button></div>
         <div className="admin-booking-kpis"><div><span>Total booking</span><strong>{rows.length}</strong></div><div><span>Menunggu</span><strong>{rows.filter(x=>["pending","awaiting_booking_fee"].includes(x.booking_status)).length}</strong></div><div><span>Terkonfirmasi</span><strong>{rows.filter(x=>x.booking_status==="confirmed").length}</strong></div><div><span>Nilai booking</span><strong>Rp {formatIDR(rows.reduce((sum,x)=>sum+Number(x.total_amount||0),0))}</strong></div></div><div className="admin-booking-toolbar"><input value={bookingSearch} onChange={e=>setBookingSearch(e.target.value)} placeholder="Cari kode, nama pemesan, WhatsApp, atau trip…"/><select value={bookingStatusFilter} onChange={e=>setBookingStatusFilter(e.target.value)}><option value="all">Semua status</option>{["pending","awaiting_booking_fee","confirmed","cancelled","completed"].map(v=><option key={v} value={v}>{v.replaceAll("_"," ")}</option>)}</select></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Kode booking</th><th>Pemesan</th><th>Perjalanan</th><th>Peserta</th><th>Total</th><th>Dibayar</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
           {filteredBookings.map(row=><tr key={row.id}><td><strong>{row.booking_code}</strong><br/><small>{new Date(row.created_at).toLocaleString("id-ID")}</small></td><td>{row.booker_name}<br/><small>{row.booker_email || "Email belum tersedia"}</small><br/><small>{row.booker_phone}</small></td><td>{row.trip_schedules?.title || "Jadwal tidak tersedia"}<br/><small>{row.trip_schedules?.start_date || "Tanggal belum ditentukan"}</small></td><td>{row.participant_count}</td><td>{formatIDR(row.total_amount)}</td><td>{formatIDR(row.paid_amount)}</td><td><span className="admin-status">{row.booking_status} / {row.payment_status}</span></td><td className="admin-row-actions"><button type="button" className="admin-action" onClick={()=>openBooking(row)}>Detail</button><select aria-label="Ubah status booking" value={row.booking_status} onChange={e=>changeBookingStatus(row,e.target.value)}>{["pending","awaiting_booking_fee","confirmed","cancelled","completed"].map(v=><option key={v} value={v}>{v}</option>)}</select></td></tr>)}
