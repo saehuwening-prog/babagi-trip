@@ -2794,3 +2794,44 @@
   .admin-shell .admin-primary,.admin-shell .admin-top-actions button{min-height:42px;font-size:14px!important}
   .admin-shell .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Website content editor: remove developer-facing guidance and keep the page practical. */
+.admin-shell .admin-page-intro{
+  margin:0 0 20px!important;
+  padding:14px 17px!important;
+  border:1px solid #dcecf9!important;
+  border-radius:10px!important;
+  background:#f2f8fe!important;
+  color:#526b80!important;
+  font-size:14px!important;
+  line-height:1.6!important;
+}
+.admin-shell .admin-editor label:has(input),
+.admin-shell .admin-editor label{font-size:14px!important}
+.admin-shell .admin-editor label input,
+.admin-shell .admin-editor label select,
+.admin-shell .admin-editor label textarea{font-size:14px!important}
+/* Jalur BABAGI: denser rows and a single compact action line. */
+.admin-shell .admin-rent-table{table-layout:fixed;width:100%}
+.admin-shell .admin-rent-table th,
+.admin-shell .admin-rent-table td{padding:10px 12px!important;vertical-align:middle}
+.admin-shell .admin-rent-table th:last-child{width:190px}
+.admin-shell .admin-rent-table td.rent-row-actions{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  gap:6px!important;white-space:nowrap;padding:10px 8px!important;
+}
+.admin-shell .admin-rent-table .rent-row-actions .admin-action,
+.admin-shell .admin-rent-table .rent-row-actions select{
+  min-height:32px!important;height:32px!important;
+  padding:5px 9px!important;border-radius:7px!important;
+  font-size:12px!important;line-height:1.2!important;
+}
+.admin-shell .admin-rent-table .rent-row-actions select{width:88px!important;min-width:88px!important}
+.admin-shell .admin-rent-table .rent-row-actions .admin-action{min-width:48px!important}
+.admin-shell .admin-rent-table tbody tr{height:54px}
+@media(max-width:900px){
+  .admin-shell .admin-rent-table th,
+  .admin-shell .admin-rent-table td{padding:8px!important}
+  .admin-shell .admin-rent-table th:last-child{width:175px}
+}
