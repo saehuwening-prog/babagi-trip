@@ -98,8 +98,8 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam, initia
     if (match) {
       setSelectedSchedule(match);
       onScheduleOpened?.();
-    } else if (scheduleRows.length === 0) {
-      setNotice("Jadwal trip ini tidak ditemukan. Data jadwal mungkin sudah diarsipkan atau dihapus.");
+    } else {
+      setNotice("Jadwal trip ini tidak ditemukan. Silakan pilih jadwal dari daftar Manajemen Trip.");
       onScheduleOpened?.();
     }
   }, [initialScheduleId, listLoading, scheduleRows]);
