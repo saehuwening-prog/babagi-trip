@@ -80,6 +80,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const [productView, setProductView] = useState("active");
   const [slugTouched, setSlugTouched] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewBusy, setPreviewBusy] = useState(false);
   const [previewData, setPreviewData] = useState(null);
 
   const completion = useMemo(() => ({
@@ -95,8 +96,8 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     setListLoading(true); setError("");
     const [programResult, productResult, scheduleResult] = await Promise.all([
       supabase.from("programs").select("id,name,slug,tagline,description,program_type,is_flagship,status").order("name"),
-      supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,thumbnail_image_url,hero_image_url,programs(name)").order("updated_at", { ascending: false }),
-      supabase.from("trip_schedules").select("id,title,start_date,end_date,price_per_person,booking_fee_per_person,quota,status,trip_product_id").order("start_date", { ascending: true })
+      supabase.from("trip_products").select("*,programs(name,slug,program_type)").order("updated_at", { ascending: false }),
+      supabase.from("trip_schedules").select("*").order("start_date", { ascending: true })
     ]);
     if (programResult.error) setError(programResult.error.message);
     else setPrograms(programResult.data || []);
@@ -302,22 +303,35 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     setPreviewOpen(true);
   }
 
-  function openSavedPreview(product) {
-    // The CMS list already has the product and its departure rows in state.
-    // Use that loaded data directly so Preview opens immediately without a
-    // second Supabase request or a button that appears unresponsive.
-    const schedules = scheduleRows
-      .filter(schedule => schedule.trip_product_id === product.id)
-      .sort((a, b) => String(a.start_date || "").localeCompare(String(b.start_date || "")));
+  async function openSavedPreview(product) {
+    if (!product?.id || previewBusy) return;
+    setPreviewBusy(true);
     setError("");
-    setPreviewData({ ...product, schedules });
-    setPreviewOpen(true);
+    try {
+      // Always preview the canonical saved record, not the compact CMS card data.
+      // This guarantees the preview contains the full description, gallery,
+      // highlights, itinerary, inclusions, exclusions, and every departure.
+      const [productResult, scheduleResult] = await Promise.all([
+        supabase.from("trip_products").select("*,programs(name,slug,program_type)").eq("id", product.id).single(),
+        supabase.from("trip_schedules").select("*").eq("trip_product_id", product.id).order("start_date", { ascending: true })
+      ]);
+      if (productResult.error) throw productResult.error;
+      if (scheduleResult.error) throw scheduleResult.error;
+      setPreviewData({ ...productResult.data, schedules: scheduleResult.data || [] });
+      setPreviewOpen(true);
+    } catch (e) {
+      setError(e.message || "Preview trip gagal dimuat.");
+    } finally {
+      setPreviewBusy(false);
+    }
   }
 
   async function publishProduct(product) {
-    if (!product?.id) return;
+    if (!product?.id || busy) return;
     if (!window.confirm(`Publikasikan “${product.title}” ke website BABAGI? Pastikan seluruh informasi dan jadwal sudah benar.`)) return;
     setBusy(true); setError(""); setNotice("");
+    let createdVersionId = null;
+    const changedSchedules = [];
     try {
       const [productResult, scheduleResult] = await Promise.all([
         supabase.from("trip_products").select("*").eq("id", product.id).single(),
@@ -328,6 +342,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
       const p = productResult.data;
       const schedules = scheduleResult.data || [];
       if (p.publication_status === "published") throw new Error("Trip ini sudah dipublikasikan.");
+      if (p.publication_status === "archived") throw new Error("Produk yang diarsipkan tidak dapat dipublikasikan. Pulihkan ke Draft terlebih dahulu.");
       if (!p.program_id || !p.title || !p.slug || !p.thumbnail_image_url || !p.hero_image_url || !p.description || !p.short_description || !p.meeting_point) {
         throw new Error("Lengkapi program, judul, slug, meeting point, deskripsi, thumbnail, dan foto hero sebelum publish.");
       }
@@ -337,40 +352,84 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
         if (!s.start_date || !s.end_date) throw new Error(`Jadwal ${index+1}: tanggal mulai dan selesai wajib diisi.`);
         if (Number(s.price_per_person) <= 0 || Number(s.booking_fee_per_person) > Number(s.price_per_person)) throw new Error(`Jadwal ${index+1}: periksa harga dan booking fee.`);
         if (!Number(s.quota)) throw new Error(`Jadwal ${index+1}: kuota wajib lebih dari nol.`);
-        if (s.departure_status === "cancelled") throw new Error(`Jadwal ${index+1} berstatus dibatalkan dan tidak dapat dipublikasikan.`);
+        if (s.departure_status === "cancelled" || s.status === "cancelled") throw new Error(`Jadwal ${index+1} berstatus dibatalkan dan tidak dapat dipublikasikan.`);
       }
+
       const now = new Date().toISOString();
+      const publishedSchedules = schedules.map(s => ({
+        ...s,
+        status: "published",
+        published_at: now,
+        title: p.title,
+        meeting_point: s.meeting_point || p.meeting_point,
+        short_description: p.short_description,
+        itinerary: p.itinerary,
+        inclusions: p.inclusions,
+        exclusions: p.exclusions,
+        thumbnail_image_url: p.thumbnail_image_url,
+        hero_image_url: p.hero_image_url
+      }));
+
+      // Keep the product hidden until every schedule and the Published snapshot
+      // are ready. If a later step fails, restore every schedule changed here.
+      for (let i = 0; i < schedules.length; i++) {
+        const original = schedules[i];
+        const published = publishedSchedules[i];
+        const rollback = {
+          status: original.status,
+          published_at: original.published_at,
+          title: original.title,
+          meeting_point: original.meeting_point,
+          short_description: original.short_description,
+          itinerary: original.itinerary,
+          inclusions: original.inclusions,
+          exclusions: original.exclusions,
+          thumbnail_image_url: original.thumbnail_image_url,
+          hero_image_url: original.hero_image_url
+        };
+        const { id, trip_product_id, created_at, updated_at, ...schedulePayload } = published;
+        const { error: scheduleError } = await supabase.from("trip_schedules").update(schedulePayload).eq("id", original.id);
+        if (scheduleError) throw scheduleError;
+        changedSchedules.push({ id: original.id, rollback });
+      }
+
       const { data: versions, error: versionsError } = await supabase.from("trip_product_versions")
         .select("version_number").eq("trip_product_id", p.id).order("version_number", { ascending: false }).limit(1);
       if (versionsError) throw versionsError;
       const versionNumber = Number(versions?.[0]?.version_number || 0) + 1;
-      const snapshot = { ...p, publication_status: "published", schedules };
+      const snapshot = { ...p, publication_status: "published", schedules: publishedSchedules };
       const { data: version, error: versionError } = await supabase.from("trip_product_versions")
         .insert({ trip_product_id: p.id, version_number: versionNumber, version_kind: "published", snapshot, created_by: user.id })
         .select("id").single();
       if (versionError) throw versionError;
+      createdVersionId = version.id;
 
-      // Publish departures first. The public query also requires the parent product to be published,
-      // so the product remains hidden until the final pointer/status update succeeds.
-      for (const s of schedules) {
-        const { error: scheduleError } = await supabase.from("trip_schedules").update({
-          status: "published", published_at: now, title: p.title,
-          meeting_point: s.meeting_point || p.meeting_point,
-          short_description: p.short_description,
-          itinerary: p.itinerary, inclusions: p.inclusions, exclusions: p.exclusions,
-          thumbnail_image_url: p.thumbnail_image_url, hero_image_url: p.hero_image_url
-        }).eq("id", s.id);
-        if (scheduleError) throw scheduleError;
-      }
-      const { error: productError } = await supabase.from("trip_products").update({
-        publication_status: "published", published_version_id: version.id, published_at: now
-      }).eq("id", p.id);
+      const { data: publishedProduct, error: productError } = await supabase.from("trip_products").update({
+        publication_status: "published",
+        published_version_id: version.id,
+        published_at: now
+      }).eq("id", p.id).eq("publication_status", p.publication_status).select("id").single();
       if (productError) throw productError;
+      if (!publishedProduct?.id) throw new Error("Status produk berubah saat publikasi berlangsung. Muat ulang CMS lalu coba lagi.");
+
       setNotice(`“${p.title}” berhasil dipublikasikan ke website.`);
       await loadData();
       setProductView("active");
-    } catch (e) { setError(e.message || "Trip gagal dipublikasikan."); }
-    finally { setBusy(false); }
+    } catch (e) {
+      // Best-effort compensation keeps a failed publication from leaving
+      // a mixture of Published and Draft schedules behind.
+      for (const item of changedSchedules.reverse()) {
+        const { error: rollbackError } = await supabase.from("trip_schedules").update(item.rollback).eq("id", item.id);
+        if (rollbackError) console.error("BABAGI publish rollback failed:", item.id, rollbackError);
+      }
+      if (createdVersionId) {
+        const { error: versionCleanupError } = await supabase.from("trip_product_versions").delete().eq("id", createdVersionId);
+        if (versionCleanupError) console.error("BABAGI unpublished version cleanup failed:", versionCleanupError);
+      }
+      setError(e.message || "Trip gagal dipublikasikan.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function updateList() { loadData(); }
@@ -470,7 +529,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
           </div>
           {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.filter(p=>productView==="active"?p.publication_status==="published":p.publication_status===productView).map(p=><article className="nt-product-card" key={p.id}>
             <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":p.publication_status==="archived"?"Arsip":"Draft"}</span></div>
-            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div className="nt-product-actions"><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><div><button type="button" className="admin-action" onClick={()=>openSavedPreview(p)} disabled={busy}><Eye size={13}/> Preview</button>{p.publication_status==="draft" && <><button type="button" className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>Edit</button><button type="button" className="admin-primary compact" onClick={()=>publishProduct(p)} disabled={busy}>Publish</button></>}</div></div></div>
+            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div className="nt-product-actions"><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><div><button type="button" className="admin-action" onClick={()=>openSavedPreview(p)} disabled={previewBusy || listLoading} aria-busy={previewBusy}><Eye size={13}/> {previewBusy ? "Memuat…" : "Preview"}</button>{p.publication_status==="draft" && <><button type="button" className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>Edit</button><button type="button" className="admin-primary compact" onClick={()=>publishProduct(p)} disabled={busy}>Publish</button></>}</div></div></div>
           </article>)}
           {!products.some(p=>productView==="active"?p.publication_status==="published":p.publication_status===productView) && <div className="nt-products-empty"><strong>{productView==="active"?"Belum ada produk aktif":productView==="draft"?"Belum ada draft trip":"Belum ada produk arsip"}</strong><span>{productView==="active"?"Produk yang sudah tayang akan muncul di sini.":productView==="draft"?"Trip yang disimpan sebagai draft akan muncul di sini.":"Produk yang diarsipkan tetap tersimpan dan dapat dilihat di sini."}</span></div>}
           </div>}
