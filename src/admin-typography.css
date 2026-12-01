@@ -86,3 +86,37 @@
 .nt-management-tabs button{border:1px solid #dce4e1;border-radius:11px;background:#fff;color:#465650;padding:13px 18px;font-size:16px;font-weight:700;white-space:nowrap}
 .nt-management-tabs button.active{background:#1d3c32;color:#fff;border-color:#1d3c32}
 @media(max-width:640px){.nt-management-tabs button{font-size:16px;min-height:48px;padding:12px 16px}}
+
+.trip-team-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.trip-team-panel-head p{margin:0;color:#68766f;font-size:15px}
+.trip-team-assignment-form{display:grid;grid-template-columns:1.3fr 1fr 1.3fr auto;gap:12px;align-items:end;padding:18px;background:#f5f8f6;border:1px solid #e2eae5;border-radius:14px;margin:18px 0}
+.trip-team-assignment-form label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:650;color:#40534a;min-width:0}
+.trip-team-assignment-form input,.trip-team-assignment-form select{width:100%;min-height:44px;border:1px solid #d7e1db;border-radius:9px;background:#fff;padding:9px 11px;font:inherit;color:#263a31}
+.trip-team-assignment-list{display:grid;gap:0}
+.trip-team-assignment-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 4px;border-bottom:1px solid #edf0ee}
+.trip-team-assignment-row>div{display:grid;gap:4px}
+.trip-team-assignment-row span,.trip-team-assignment-row small{color:#69766f;font-size:14px}
+@media(max-width:900px){.trip-team-assignment-form{grid-template-columns:1fr 1fr}.trip-team-assignment-form .trip-team-notes{grid-column:1/-1}}
+@media(max-width:640px){.trip-team-assignment-form{grid-template-columns:1fr}.trip-team-assignment-form .trip-team-notes{grid-column:auto}.trip-team-assignment-row{align-items:flex-start;flex-direction:column}.trip-team-assignment-row button{width:100%;justify-content:center}}
+
+.trip-team-at-a-glance{background:#fff;border:1px solid #dfe8e2;border-radius:14px;padding:16px 18px;margin:16px 0 10px;box-shadow:0 2px 8px rgba(30,55,43,.035)}
+.trip-team-glance-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.trip-team-glance-heading>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.trip-team-glance-heading h3{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;color:#263d32}
+.trip-team-glance-heading span{font-size:12px;color:#75837b}
+.trip-team-glance-heading button{border:0;background:transparent;color:#24513d;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:6px 2px}
+.trip-team-glance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.trip-team-glance-item{min-width:0;background:#f4f7f5;border:1px solid #e8eeea;border-radius:10px;padding:11px 12px;display:grid;gap:5px}
+.trip-team-glance-item small{font-size:11px;color:#728078;font-weight:650}
+.trip-team-glance-item strong{font-size:14px;color:#2b4035;overflow-wrap:anywhere}
+@media(max-width:900px){.trip-team-glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.trip-team-at-a-glance{padding:13px}.trip-team-glance-grid{grid-template-columns:1fr 1fr}.trip-team-glance-item{padding:9px}.trip-team-glance-item strong{font-size:13px}}
+
+.admin-trip-detail-team{margin:14px 0 4px;padding:13px 14px;background:#f4f7f5;border:1px solid #e3ebe6;border-radius:12px}
+.admin-trip-detail-team-heading{display:flex;align-items:center;gap:8px;color:#284638;margin-bottom:10px;font-size:14px}
+.admin-trip-detail-team-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-trip-detail-team-grid>div{display:grid;gap:4px;min-width:0}
+.admin-trip-detail-team-grid small{font-size:11px;color:#718078;font-weight:650}
+.admin-trip-detail-team-grid strong{font-size:13px;color:#2e4037;overflow-wrap:anywhere}
+.admin-trip-detail-team p{margin:0;color:#728078;font-size:13px}
+@media(max-width:520px){.admin-trip-detail-team-grid{grid-template-columns:1fr}}
