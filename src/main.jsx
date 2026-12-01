@@ -138,7 +138,7 @@ function App() {
     loadPublicArticles();
     async function loadPublicSchedules() {
       if (!supabase) return;
-      const { data, error } = await supabase.from("trip_schedules").select("*,trip_products!inner(id,title,slug,trip_type,meeting_point,short_description,description,thumbnail_image_url,hero_image_url,highlights,itinerary,inclusions,exclusions,programs(name,slug,program_type,cover_image_url))").eq("status", "published").eq("trip_products.publication_status", "published").order("start_date", { ascending: true });
+      const { data, error } = await supabase.from("trip_schedules").select("*,trip_products!trip_schedules_trip_product_id_fkey!inner(id,title,slug,trip_type,meeting_point,short_description,description,thumbnail_image_url,hero_image_url,highlights,itinerary,inclusions,exclusions,programs(name,slug,program_type,cover_image_url))").eq("status", "published").eq("trip_products.publication_status", "published").order("start_date", { ascending: true });
       if (active && !error) setPublishedSchedules(data || []);
     }
     loadPublicSchedules();
