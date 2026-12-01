@@ -302,19 +302,16 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     setPreviewOpen(true);
   }
 
-  async function openSavedPreview(product) {
-    setBusy(true); setError("");
-    try {
-      const [productResult, scheduleResult] = await Promise.all([
-        supabase.from("trip_products").select("*,programs(name,tagline)").eq("id", product.id).single(),
-        supabase.from("trip_schedules").select("*").eq("trip_product_id", product.id).order("start_date", { ascending: true })
-      ]);
-      if (productResult.error) throw productResult.error;
-      if (scheduleResult.error) throw scheduleResult.error;
-      setPreviewData({ ...productResult.data, schedules: scheduleResult.data || [] });
-      setPreviewOpen(true);
-    } catch (e) { setError(e.message || "Preview gagal dimuat."); }
-    finally { setBusy(false); }
+  function openSavedPreview(product) {
+    // The CMS list already has the product and its departure rows in state.
+    // Use that loaded data directly so Preview opens immediately without a
+    // second Supabase request or a button that appears unresponsive.
+    const schedules = scheduleRows
+      .filter(schedule => schedule.trip_product_id === product.id)
+      .sort((a, b) => String(a.start_date || "").localeCompare(String(b.start_date || "")));
+    setError("");
+    setPreviewData({ ...product, schedules });
+    setPreviewOpen(true);
   }
 
   async function publishProduct(product) {
