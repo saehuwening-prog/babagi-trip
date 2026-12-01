@@ -2247,3 +2247,132 @@
   text-decoration:underline;
   text-underline-offset:3px;
 }
+
+
+/* BABAGI CMS — blue accent system inspired by the supplied travel dashboard
+   Keep the existing layout and readable type scale; apply blue to actions,
+   active navigation, selected states, and interactive emphasis. */
+:root{
+  --babagi-blue:#42a5f5;
+  --babagi-blue-strong:#2996ed;
+  --babagi-blue-dark:#247fc4;
+  --babagi-blue-soft:#e8f5ff;
+  --babagi-blue-border:#cfe9fb;
+}
+.admin-primary,
+.admin-form-submit,
+.nt-form-actions .admin-primary,
+.admin-content-head .admin-primary{
+  background:var(--babagi-blue)!important;
+  border-color:var(--babagi-blue)!important;
+  color:#fff!important;
+  border-radius:9px;
+  box-shadow:0 2px 5px #42a5f51c;
+}
+.admin-primary:hover:not(:disabled),
+.admin-form-submit:hover:not(:disabled),
+.nt-form-actions .admin-primary:hover:not(:disabled){
+  background:var(--babagi-blue-strong)!important;
+  border-color:var(--babagi-blue-strong)!important;
+}
+.admin-action{
+  border-color:#d8e8f4;
+  color:#287dbb;
+  background:#fff;
+  border-radius:8px;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.admin-action:hover:not(:disabled){
+  border-color:var(--babagi-blue);
+  background:var(--babagi-blue-soft);
+  color:var(--babagi-blue-dark);
+}
+.admin-action.danger{
+  color:#a54848;
+  border-color:#f0dada;
+  background:#fff;
+}
+.admin-action.danger:hover:not(:disabled){
+  background:#fff1f1;
+  border-color:#e6bcbc;
+}
+.admin-sidebar{
+  background:#fff!important;
+  color:#52616c!important;
+  border-right:1px solid #e1e8ed;
+}
+.admin-sidebar .admin-mark{color:#172b3a!important}
+.admin-sidebar .admin-mark span{color:#71818c!important}
+.admin-side-label{color:#8998a3!important}
+.admin-sidebar>button{
+  color:#64727d!important;
+  border-radius:9px;
+  margin:3px 0;
+}
+.admin-sidebar>button.active,
+.admin-sidebar>button:hover{
+  background:var(--babagi-blue)!important;
+  color:#fff!important;
+}
+.admin-sidebar .admin-logout{color:#657581!important}
+.admin-sidebar .admin-logout:hover{background:var(--babagi-blue-soft)!important;color:var(--babagi-blue-dark)!important}
+.admin-side-bottom{border-color:#e6edf2!important;color:#52616c!important}
+.admin-side-bottom svg{color:var(--babagi-blue-dark)!important}
+.admin-side-bottom small{color:#8b99a2!important}
+.nt-product-tab.active{
+  border-color:var(--babagi-blue)!important;
+  background:var(--babagi-blue)!important;
+  color:#fff!important;
+}
+.nt-product-tab.active>span{background:#ffffff30!important;color:#fff!important}
+.nt-product-tab:hover:not(.active){
+  border-color:var(--babagi-blue-border);
+  background:var(--babagi-blue-soft);
+  color:var(--babagi-blue-dark);
+}
+.nt-section-number{
+  background:var(--babagi-blue-soft);
+  color:var(--babagi-blue-dark);
+  border-radius:8px;
+}
+.nt-complete{
+  background:#e8f5ee;
+  color:#287b55;
+  border-radius:20px;
+}
+.nt-incomplete{border-radius:20px}
+.admin-status{
+  border-radius:20px;
+}
+.admin-calendar-day.active,
+.nt-calendar-grid>button.selected,
+.admin-calendar-grid button.selected{
+  background:var(--babagi-blue)!important;
+  color:#fff!important;
+}
+.admin-calendar-day:hover,
+.nt-calendar-grid>button:hover{
+  background:var(--babagi-blue-soft);
+  color:var(--babagi-blue-dark);
+}
+.admin-notice{
+  background:#edf7ff;
+  border-color:#d6ecfb;
+  color:#356783;
+}
+.admin-hint{
+  border-color:#d9ebf7;
+}
+.admin-field input:focus,
+.admin-field select:focus,
+.admin-field textarea:focus,
+.nt-field input:focus,
+.nt-field select:focus,
+.nt-field textarea:focus{
+  outline:2px solid #b9e0fb;
+  border-color:var(--babagi-blue);
+}
+.admin-top-actions a:hover,
+.admin-top-actions button:hover{
+  color:var(--babagi-blue-dark);
+}
