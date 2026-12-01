@@ -128,7 +128,11 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
       <div><span>Anggota tim</span><strong>{assignments.length}</strong><small>{roleCoverage}/{teamRoles.length} peran operasional terisi</small></div>
       <div><span>Booking terkonfirmasi</span><strong>{confirmed}</strong><small>{bookings.length} total booking</small></div>
     </div>
-    <nav className="trip-detail-tabs">{tabs.map(([key,label])=><button key={key} type="button" className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</nav>
+    <section className="trip-team-at-a-glance">
+      <div className="trip-team-glance-heading"><div><h3><Users size={17}/> Tim yang bertugas</h3><span>{assignments.length} personel ditugaskan</span></div><button type="button" onClick={()=>setTab("team")}>Kelola Tim <span>→</span></button></div>
+      <div className="trip-team-glance-grid">{teamRoles.map(role=>{const member=assignments.find(a=>a.assignment_role===role);return <div className="trip-team-glance-item" key={role}><small>{roleLabel(role)}</small><strong>{member?(profiles[member.profile_id]?.full_name||"Anggota tim"):"Belum ditugaskan"}</strong></div>;})}</div>
+    </section>
+        <nav className="trip-detail-tabs">{tabs.map(([key,label])=><button key={key} type="button" className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</nav>
     {loading?<div className="admin-empty-state">Memuat data operasional trip…</div>:<>
       {tab==="overview"&&<div className="trip-detail-grid">
         <section className="admin-panel"><h3><CalendarDays size={18}/> Status operasional</h3><strong className="trip-detail-status">{({persiapan:"Persiapan",siap_berangkat:"Siap berangkat",berlangsung:"Berlangsung",selesai:"Selesai"})[operations?.operational_status]||"Persiapan"}</strong><p>Status operasional sesuai catatan jadwal.</p><div className="trip-detail-progress-list">{kpi.map(x=><div key={x.label}><div><b>{x.label}</b><strong>{x.value}%</strong></div><div className="trip-quota-track"><i style={{width:x.value+"%"}}/></div><small>{x.detail}</small></div>)}</div></section>
