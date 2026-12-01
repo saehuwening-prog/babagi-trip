@@ -492,7 +492,7 @@ function PublicInvoicePage({token}) {
     return ()=>{active=false;};
   },[token,lang]);
   const amountDue=invoice ? Math.max(Number(invoice.total_amount||0)-Number(invoice.paid_amount||0),0) : 0;
-  const bookingFee=Math.min(Number(invoice?.booking_fee_amount||0),amountDue);
+  const bookingFee=Math.min(Math.max(Number(invoice?.booking_fee_amount||0)-Number(invoice?.paid_amount||0),0),amountDue);
   const selectedAmount=paymentChoice==="full_payment"?amountDue:bookingFee;
   const dateLabel=value=>value?new Date(value+"T00:00:00").toLocaleDateString(lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"long",year:"numeric"}):(lang==="en"?"To be confirmed":"Menunggu konfirmasi");
   if(loading)return <><HeaderSpace/><main className="container section-pad invoice-page"><p>{lang==="en"?"Loading invoice…":"Memuat invoice…"}</p></main></>;
