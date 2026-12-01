@@ -1231,3 +1231,141 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .two-lists { grid-template-columns: 1fr; gap: 12px; }
   .two-lists > div { padding: 20px; }
 }
+
+
+/* BABAGI — compact editorial sizing for public Open Trip pages */
+.detail-page {
+  width: min(1120px, calc(100% - 56px));
+  padding-top: 22px;
+  padding-bottom: 68px;
+}
+.detail-page > .back-link { margin-bottom: 16px; }
+.detail-hero {
+  height: clamp(300px, 34vw, 420px);
+}
+.detail-hero-label {
+  left: clamp(24px, 4vw, 48px);
+  bottom: clamp(22px, 3vw, 34px);
+  max-width: 690px;
+}
+.detail-hero-label h1 {
+  font-size: clamp(36px, 4.4vw, 58px);
+  line-height: 1.02;
+  margin: 11px 0 7px;
+}
+.detail-hero-label p {
+  max-width: 500px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.detail-hero-label span { padding: 6px 9px; }
+.detail-gallery {
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 9px;
+}
+.detail-gallery img { height: clamp(100px, 10vw, 138px); }
+.detail-layout {
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: clamp(28px, 4vw, 54px);
+  padding-top: 38px;
+}
+.detail-main h2 {
+  max-width: 650px;
+  font-size: clamp(27px, 2.8vw, 35px);
+  line-height: 1.14;
+  margin: 10px 0 13px;
+}
+.body-copy { font-size: 13px; line-height: 1.75; }
+.detail-facts {
+  gap: 14px;
+  margin: 23px 0 30px;
+  padding: 18px 0;
+}
+.detail-facts div { gap: 7px; }
+.detail-facts svg { width: 16px; height: 16px; }
+.detail-facts strong { font-size: 11px; line-height: 1.45; }
+.detail-main > h2:not(:first-of-type) { margin-top: 30px; }
+.check-list { margin: 13px 0 28px; }
+.check-list li { padding: 9px 0; font-size: 12px; gap: 10px; }
+.itinerary { margin: 18px 0 30px 4px; }
+.itinerary > div { padding: 0 0 18px 20px; }
+.itinerary p { font-size: 12px; line-height: 1.7; margin-top: 6px; }
+.itinerary span { font-size: 12px; }
+.two-lists { gap: 14px; }
+.two-lists > div { padding: 17px; }
+.two-lists h3 { font-size: 17px; margin-bottom: 8px; }
+.two-lists ul { font-size: 11px; line-height: 1.7; }
+.booking-card {
+  top: 92px;
+  padding: 21px;
+  box-shadow: 0 8px 24px rgba(35,49,39,.045);
+}
+.aside-price { font-size: 25px; margin: 13px 0 4px; }
+.aside-price small { font-size: 10px; }
+.aside-rule { margin: 16px 0; }
+.aside-row { margin: 12px 0; font-size: 11px; }
+.booking-card .button { min-height: 44px; font-size: 10px; }
+.aside-note { margin-top: 11px; font-size: 9px; line-height: 1.6; }
+
+/* A single published trip should read as a compact catalogue feature, not a billboard */
+.trip-grid:has(> .trip-card:only-child) > .trip-card {
+  min-height: 285px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+}
+.trip-grid:has(> .trip-card:only-child) .trip-photo {
+  min-height: 285px;
+  height: 100%;
+}
+.trip-grid:has(> .trip-card:only-child) .trip-card-body {
+  padding: clamp(22px, 2.5vw, 34px);
+}
+.trip-grid:has(> .trip-card:only-child) .trip-card h3 {
+  font-size: clamp(25px, 2.5vw, 32px);
+  line-height: 1.12;
+  margin: 14px 0 8px;
+}
+.trip-grid:has(> .trip-card:only-child) .trip-card-body > p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.trip-grid:has(> .trip-card:only-child) .trip-card-foot {
+  margin-top: 18px;
+  padding-top: 13px;
+}
+.trip-grid:has(> .trip-card:only-child) .price strong { font-size: 17px; }
+
+@media (max-width: 850px) {
+  .detail-page { width: min(100% - 40px, 720px); }
+  .detail-hero { height: 340px; }
+  .detail-layout { grid-template-columns: minmax(0,1fr); gap: 24px; padding-top: 30px; }
+  .booking-card { order: 0; padding: 19px; }
+  .detail-main > h2:not(:first-of-type) { margin-top: 28px; }
+  .trip-grid:has(> .trip-card:only-child) > .trip-card { min-height: 260px; }
+  .trip-grid:has(> .trip-card:only-child) .trip-photo { min-height: 260px; }
+}
+@media (max-width: 600px) {
+  .detail-page { width: calc(100% - 34px); padding-top: 18px; padding-bottom: 54px; }
+  .detail-hero { height: 285px; }
+  .detail-hero-label { left: 17px; right: 15px; bottom: 17px; }
+  .detail-hero-label h1 { font-size: clamp(30px, 8.5vw, 40px); }
+  .detail-hero-label p { font-size: 12px; }
+  .detail-gallery { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .detail-gallery img,
+  .detail-gallery img:first-child { grid-column: auto; height: 88px; }
+  .detail-layout { padding-top: 26px; gap: 22px; }
+  .detail-main h2 { font-size: 27px; }
+  .body-copy,.itinerary p { font-size: 12px; }
+  .detail-facts { grid-template-columns: 1fr; gap: 12px; margin: 20px 0 26px; padding: 16px 0; }
+  .detail-facts div { display:grid; grid-template-columns:20px 70px minmax(0,1fr); align-items:center; gap:7px; }
+  .detail-facts strong { font-size: 11px; }
+  .check-list { margin-bottom: 24px; }
+  .itinerary { margin-bottom: 25px; }
+  .two-lists { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .two-lists > div { padding: 13px; }
+  .two-lists h3 { font-size: 15px; }
+  .two-lists ul { font-size: 10px; line-height: 1.6; }
+  .trip-grid:has(> .trip-card:only-child) > .trip-card { grid-template-columns: 1fr; min-height: 0; }
+  .trip-grid:has(> .trip-card:only-child) .trip-photo { min-height: 190px; height: 190px; }
+  .trip-grid:has(> .trip-card:only-child) .trip-card-body { padding: 18px; }
+}
