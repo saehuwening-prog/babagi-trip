@@ -2067,3 +2067,15 @@
 .trip-team-summary-inline>span{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #dfe5db;background:#f5f7f1;border-radius:3px;color:#344337}
 .trip-team-summary-inline>span small{margin-left:4px;color:#778173;font-size:11px}
 .trip-team-summary-inline .trip-team-unassigned{background:#fbf7ed;border-color:#eadfc6;color:#816b42}
+
+
+/* Product collection categories: active, draft, and archive */
+.nt-product-tabs{display:flex;align-items:center;gap:7px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #edf0ed;flex-wrap:wrap}
+.nt-product-tab{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:7px 11px;border:1px solid #e5ebe5;border-radius:8px;background:#fff;color:#64736a;font-size:10px;font-weight:700;cursor:pointer}
+.nt-product-tab>span{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#f0f3f0;color:#718075;font-size:9px}
+.nt-product-tab:hover{border-color:#b8c9ba;color:#365541}
+.nt-product-tab.active{border-color:#244a36;background:#244a36;color:#fff}
+.nt-product-tab.active>span{background:#ffffff24;color:#fff}
+.nt-products-empty{display:grid;place-content:center;justify-items:center;gap:6px;min-height:150px;padding:24px;border:1px dashed #dfe7df;border-radius:9px;background:#fbfcfb;text-align:center}
+.nt-products-empty strong{color:#34483a;font-size:12px}
+.nt-products-empty span{color:#87948b;font-size:10px;line-height:1.5}
