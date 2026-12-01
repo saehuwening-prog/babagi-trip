@@ -95,18 +95,17 @@ export default function Admin({ onExit }) {
     async function loadDashboardTripTeam() {
       if (!dashboardTripDetail?.id) { setDashboardTripTeam([]); return; }
       setDashboardTripTeamLoading(true);
-      const [assignments, members] = await Promise.all([
-        supabase.from("cms_trip_assignments").select("id,profile_id,assignment_role").eq("trip_schedule_id", dashboardTripDetail.id),
-        supabase.rpc("list_trip_assignable_members")
-      ]);
+      const assignments = await supabase
+        .from("cms_trip_assignments")
+        .select("id,profile_id,assignment_role,profiles!cms_trip_assignments_profile_id_fkey(full_name)")
+        .eq("trip_schedule_id", dashboardTripDetail.id);
       if (!alive) return;
       if (assignments.error) {
         setDashboardTripTeam([]);
       } else {
-        const memberMap = new Map((members.data || []).map(member => [member.profile_id, member.full_name]));
         setDashboardTripTeam((assignments.data || []).map(item => ({
           ...item,
-          full_name: memberMap.get(item.profile_id) || null
+          full_name: item.profiles?.full_name || null
         })));
       }
       setDashboardTripTeamLoading(false);
