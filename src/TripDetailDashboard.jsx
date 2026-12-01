@@ -139,7 +139,7 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
         <div className="trip-team-panel-head"><div><h3><Users size={18}/> Penugasan tim perjalanan</h3><p>{assignments.length} anggota ditugaskan pada jadwal ini. Akun staf dapat digunakan kembali di jadwal lain.</p></div></div>
         <div className="trip-team-assignment-form">
           <label>Anggota internal
-            <select value={teamMemberId} onChange={e=>setTeamMemberId(e.target.value)} disabled={teamBusy||!teamMembers.length}>
+            <select value={teamMemberId} onChange={e=>{const member=teamMembers.find(m=>m.profile_id===e.target.value);setTeamMemberId(e.target.value);setTeamRole(member?.role_key||"");}} disabled={teamBusy||!teamMembers.length}>
               <option value="">Pilih anggota staf</option>
               {teamMembers.filter(m=>!assignments.some(a=>a.profile_id===m.profile_id)).map(m=><option key={m.profile_id} value={m.profile_id}>{m.full_name} · {m.role_name}</option>)}
             </select>
@@ -147,7 +147,7 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
           <label>Peran dalam trip
             <select value={teamRole} onChange={e=>setTeamRole(e.target.value)} disabled={teamBusy}>
               <option value="">Pilih peran</option>
-              {teamRoles.map(role=><option key={role} value={role}>{roleLabel(role)}</option>)}
+              {teamMembers.filter(m=>m.profile_id===teamMemberId&&teamRoles.includes(m.role_key)).map(m=><option key={m.role_key} value={m.role_key}>{roleLabel(m.role_key)}</option>)}
             </select>
           </label>
           <label className="trip-team-notes">Catatan (opsional)
