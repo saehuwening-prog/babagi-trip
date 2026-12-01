@@ -2578,3 +2578,219 @@
   background:#e8f4fd!important;color:#247fc4!important;
 }
 .admin-auth-switch,.admin-back{color:#258bdc!important}
+
+
+/* =========================================================
+   BABAGI CMS — BLUE / TRAVELIE DESIGN SYSTEM
+   Single authoritative visual layer. Replaces the old green
+   palette without changing application structure or behavior.
+   ========================================================= */
+.admin-shell{
+  --cms-ink:#172b3a;
+  --cms-ink-soft:#425466;
+  --cms-muted:#718096;
+  --cms-line:#e2e8f0;
+  --cms-paper:#f4f8fc;
+  --cms-white:#ffffff;
+  --cms-blue:#42a5f5;
+  --cms-blue-dark:#2587d1;
+  --cms-blue-soft:#eaf5ff;
+  --cms-blue-pale:#f3f9ff;
+  --cms-danger:#d9485f;
+  min-height:100vh;
+  background:var(--cms-paper)!important;
+  color:var(--cms-ink)!important;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  font-size:15px!important;
+  line-height:1.55;
+  letter-spacing:0!important;
+}
+.admin-shell *{font-family:inherit}
+.admin-shell :where(p,small,label,span,li,td,th,button,input,select,textarea){letter-spacing:normal}
+.admin-shell :where(p,.admin-hint){font-size:15px!important;line-height:1.65;color:var(--cms-muted)}
+.admin-shell :where(small,.admin-kicker,.admin-side-label,.nt-page-eyebrow,.nt-section-eyebrow,.nt-widget-heading>span){font-size:13px!important;line-height:1.5}
+.admin-shell :where(h1,h2,h3,h4){font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;color:var(--cms-ink);letter-spacing:-.025em}
+.admin-shell .admin-sidebar{
+  width:244px;
+  flex:0 0 244px;
+  padding:25px 16px 18px;
+  background:#fff!important;
+  color:var(--cms-ink)!important;
+  border-right:1px solid var(--cms-line)!important;
+  box-shadow:none!important;
+}
+.admin-shell .admin-mark{color:var(--cms-ink)!important;font-size:22px;font-weight:800;letter-spacing:3px}
+.admin-shell .admin-mark span{color:#7b8b9a!important;font-size:10px!important;letter-spacing:2px}
+.admin-shell .admin-nav-group-toggle{
+  color:#8a98a7!important;
+  font-size:11px!important;
+  font-weight:750;
+  letter-spacing:1.1px!important;
+  background:transparent!important;
+  padding:14px 10px 8px!important;
+}
+.admin-shell .admin-nav-group-toggle:hover{color:var(--cms-blue-dark)!important}
+.admin-shell .admin-nav-group-items{display:grid;gap:5px}
+.admin-shell .admin-nav-group-items>button{
+  min-height:44px;
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:10px 12px;
+  border:0!important;border-radius:9px;
+  background:transparent!important;
+  color:#5d6b79!important;
+  font-size:14px!important;font-weight:550;
+  text-align:left;
+  transition:background .16s ease,color .16s ease;
+}
+.admin-shell .admin-nav-group-items>button svg{color:#8292a2;flex:none}
+.admin-shell .admin-nav-group-items>button:hover{
+  background:#f1f7fd!important;color:var(--cms-blue-dark)!important;
+}
+.admin-shell .admin-nav-group-items>button.active{
+  background:var(--cms-blue)!important;
+  color:#fff!important;
+  box-shadow:0 3px 9px rgba(66,165,245,.18);
+}
+.admin-shell .admin-nav-group-items>button.active svg{color:#fff!important}
+.admin-shell .admin-side-bottom{
+  color:#405264!important;border-top:1px solid var(--cms-line)!important;
+  font-size:13px!important;
+}
+.admin-shell .admin-side-bottom small{display:block;color:#8795a3!important;font-size:12px!important}
+.admin-shell .admin-logout{
+  color:#5b6b7a!important;background:#fff!important;
+  border:1px solid var(--cms-line)!important;border-radius:9px;
+  min-height:44px;padding:10px 12px;font-size:14px!important;
+}
+.admin-shell .admin-logout:hover{background:var(--cms-blue-pale)!important;color:var(--cms-blue-dark)!important}
+.admin-shell .admin-main{min-width:0;flex:1;background:var(--cms-paper)!important;padding:0 30px 48px}
+.admin-shell .admin-topbar{
+  min-height:88px;padding:20px 0!important;
+  border-bottom:1px solid var(--cms-line)!important;
+  background:transparent!important;
+}
+.admin-shell .admin-topbar-title{gap:14px}
+.admin-shell .admin-topbar-title>div>span{font-size:13px!important;color:#7b8997!important;letter-spacing:.02em!important}
+.admin-shell .admin-topbar h1{font-size:27px!important;line-height:1.25;font-weight:700!important;margin:4px 0 0!important}
+.admin-shell .admin-top-actions{gap:12px}
+.admin-shell .admin-top-actions a{color:var(--cms-blue-dark)!important;font-size:14px!important;font-weight:650}
+.admin-shell .admin-top-actions button,.admin-shell .admin-back-button,.admin-shell .admin-action{
+  min-height:40px;padding:9px 13px!important;border:1px solid var(--cms-line)!important;
+  border-radius:9px!important;background:#fff!important;color:#405264!important;
+  font-size:14px!important;font-weight:600!important;text-transform:none!important;
+}
+.admin-shell .admin-top-actions button:hover,.admin-shell .admin-back-button:hover,.admin-shell .admin-action:hover{
+  border-color:#9bcdf5!important;background:var(--cms-blue-pale)!important;color:var(--cms-blue-dark)!important;
+}
+.admin-shell .admin-primary,.admin-shell button.admin-primary{
+  min-height:44px;padding:11px 18px!important;
+  border:1px solid var(--cms-blue)!important;border-radius:9px!important;
+  background:var(--cms-blue)!important;color:#fff!important;
+  font-size:14px!important;font-weight:650!important;letter-spacing:0!important;
+  text-transform:none!important;box-shadow:0 3px 8px rgba(66,165,245,.14);
+}
+.admin-shell .admin-primary:hover:not(:disabled){background:var(--cms-blue-dark)!important;border-color:var(--cms-blue-dark)!important}
+.admin-shell .admin-primary:disabled{opacity:.55}
+.admin-shell .admin-primary.compact{min-height:40px;padding:9px 14px!important}
+.admin-shell .admin-content{padding-top:26px}
+.admin-shell .admin-content-head h2{font-size:26px!important;font-weight:700!important}
+.admin-shell .admin-content-head p{font-size:15px!important;color:var(--cms-muted)!important}
+.admin-shell .admin-welcome{
+  background:linear-gradient(105deg,#eaf5ff 0%,#f3f9ff 100%)!important;
+  border:1px solid #d9ecfc!important;border-radius:14px!important;
+  padding:24px 26px!important;
+}
+.admin-shell .admin-welcome h2{font-size:25px!important;font-weight:700!important;color:#1c3b53!important}
+.admin-shell .admin-welcome p{font-size:15px!important;color:#647d90!important}
+.admin-shell .admin-kicker{color:#5597c9!important}
+.admin-shell .admin-stat-grid>div,.admin-shell .admin-panel,.admin-shell .admin-editor,
+.admin-shell .admin-role-manager,.admin-shell .admin-table-wrap{
+  background:#fff!important;border:1px solid var(--cms-line)!important;
+  border-radius:12px!important;box-shadow:0 2px 8px rgba(29,55,79,.035);
+}
+.admin-shell .admin-stat-grid span{font-size:14px!important;color:#758596!important}
+.admin-shell .admin-stat-grid strong{font-family:inherit!important;font-size:27px!important;font-weight:750!important;color:var(--cms-ink)!important}
+.admin-shell .admin-table th{background:#f3f7fb!important;color:#66788a!important;font-size:13px!important}
+.admin-shell .admin-table td{font-size:14px!important;color:#34485a}
+.admin-shell .admin-table select,.admin-shell .admin-editor input,.admin-shell .admin-editor select,
+.admin-shell .admin-editor textarea,.admin-shell .admin-login input{
+  min-height:46px;border:1px solid #d8e2ec!important;border-radius:8px!important;
+  background:#fff!important;color:var(--cms-ink)!important;
+  font:15px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+}
+.admin-shell .admin-editor label,.admin-shell .admin-login label{
+  color:#425466!important;font-size:14px!important;font-weight:650!important;
+  letter-spacing:0!important;text-transform:none!important;
+}
+.admin-shell :where(input,select,textarea):focus{
+  outline:3px solid rgba(66,165,245,.15)!important;border-color:var(--cms-blue)!important;
+}
+.admin-shell .admin-status{
+  background:var(--cms-blue-soft)!important;color:#287db8!important;
+  border:1px solid #d6ebfc;border-radius:20px!important;font-size:13px!important;
+}
+.admin-shell .admin-alert{border-color:#f3c6cd!important;background:#fff4f5!important;color:#a72e43!important}
+.admin-shell .admin-notice{border-color:#cce6fa!important;background:#f0f8ff!important;color:#286b9c!important}
+.admin-shell .admin-empty{color:#8795a3!important;font-size:15px!important}
+.admin-shell .nt-management-tabs button,.admin-shell .trip-detail-tabs button{
+  background:#fff!important;color:#526477!important;border:1px solid var(--cms-line)!important;
+  border-radius:9px!important;font-size:14px!important;min-height:42px;
+}
+.admin-shell .nt-management-tabs button.active,.admin-shell .trip-detail-tabs button.active{
+  background:var(--cms-blue)!important;color:#fff!important;border-color:var(--cms-blue)!important;
+}
+.admin-shell .nt-management-dashboard .nt-dashboard-stat,
+.admin-shell .trip-detail-kpis>div{background:#fff!important;border:1px solid var(--cms-line)!important}
+.admin-shell .nt-management-dashboard .nt-dashboard-stat strong,
+.admin-shell .trip-detail-kpis strong{color:var(--cms-ink)!important;font-family:inherit!important}
+.admin-shell .nt-program-card,.admin-shell .nt-product-card,.admin-shell .nt-calendar-card,
+.admin-shell .trip-detail-grid .admin-panel,.admin-shell .trip-detail-dashboard>.admin-panel{
+  background:#fff!important;border-color:var(--cms-line)!important;
+}
+.admin-shell .nt-program-card strong,.admin-shell .nt-product-info>strong,
+.admin-shell .nt-calendar-detail>strong,.admin-shell .nt-upcoming-card strong{color:var(--cms-ink)!important}
+.admin-shell .trip-detail-status{color:var(--cms-blue-dark)!important}
+.admin-shell .trip-detail-progress-list .trip-quota-track i{background:var(--cms-blue)!important}
+.admin-shell .trip-detail-tabs button.active{box-shadow:0 3px 8px rgba(66,165,245,.16)}
+.admin-shell .trip-team-at-a-glance,.admin-shell .admin-trip-detail-team{
+  background:var(--cms-blue-pale)!important;border-color:#d9ecfc!important;
+}
+.admin-shell .trip-team-glance-heading h3,.admin-shell .admin-trip-detail-team-heading{color:#245b83!important}
+.admin-shell .trip-team-glance-item{background:#fff!important;border-color:#e2edf6!important}
+.admin-shell .trip-team-assignment-form{background:#f5f9fd!important;border-color:#dfeaf4!important}
+.admin-shell .trip-team-glance-item small,.admin-shell .admin-trip-detail-team-grid small{font-size:13px!important}
+.admin-shell .trip-team-glance-item strong,.admin-shell .admin-trip-detail-team-grid strong{font-size:15px!important}
+.admin-shell .admin-upload-button{background:var(--cms-blue-soft)!important;border:1px solid #cfe7fb!important;color:#287db8!important;border-radius:8px!important}
+.admin-shell .admin-auth-switch{color:var(--cms-blue-dark)!important}
+.admin-shell .admin-login{border-radius:14px!important;border-color:var(--cms-line)!important}
+.admin-shell .admin-login h1{font-family:inherit!important;font-size:30px!important;font-weight:750!important;color:var(--cms-ink)!important}
+.admin-shell .admin-login p{font-size:15px!important;color:var(--cms-muted)!important}
+.admin-shell .admin-back{font-size:14px!important;color:var(--cms-blue-dark)!important}
+.admin-shell .admin-back-button{font-size:13px!important;min-height:34px;padding:6px 10px!important}
+.admin-shell .admin-side-label{color:#8997a5!important}
+.admin-shell .admin-role-manager h3,.admin-shell .admin-editor-head h3{font-family:inherit!important;font-size:21px!important;font-weight:700!important}
+.admin-shell .admin-permission-grid>label{background:#f7faff!important;border-color:var(--cms-line)!important}
+.admin-shell .admin-permission-grid strong{color:var(--cms-ink)!important}
+.admin-shell .admin-permission-grid small{font-size:13px!important;color:var(--cms-muted)!important}
+
+/* Remove legacy green/forest styling from all nested CMS modules. */
+.admin-shell :where(.active,.selected,[aria-current="page"]){
+  --legacy-active-bg:var(--cms-blue);
+}
+.admin-shell .admin-sidebar button.active{background:var(--cms-blue)!important;color:#fff!important}
+.admin-shell :where(.admin-primary,.admin-status,.nt-management-tabs button.active,.trip-detail-tabs button.active){accent-color:var(--cms-blue)}
+.admin-shell :where(.admin-panel,.admin-editor,.admin-role-manager,.nt-program-card,.nt-product-card){color:var(--cms-ink)}
+@media(max-width:900px){
+  .admin-shell .admin-sidebar{width:230px;flex-basis:230px}
+  .admin-shell .admin-main{padding:0 20px 40px}
+}
+@media(max-width:640px){
+  .admin-shell{font-size:15px!important}
+  .admin-shell .admin-sidebar{width:100%;flex-basis:auto;background:#fff!important}
+  .admin-shell .admin-main{padding:0 14px 32px}
+  .admin-shell .admin-topbar{min-height:72px;padding:14px 0!important}
+  .admin-shell .admin-topbar h1{font-size:23px!important}
+  .admin-shell .admin-content-head{align-items:flex-start;flex-direction:column}
+  .admin-shell .admin-primary,.admin-shell .admin-top-actions button{min-height:42px;font-size:14px!important}
+  .admin-shell .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
