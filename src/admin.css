@@ -2502,3 +2502,79 @@
   .admin-sidebar{width:100%!important}
   .admin-sidebar>button.active{box-shadow:inset 0 3px 0 #1976d2!important}
 }
+
+
+/* FINAL SIDEBAR CONTRAST FIX — no green, no white navigation text */
+.admin-sidebar{
+  background:#ffffff!important;
+  color:#34495b!important;
+  border-right:1px solid #e2eaf1!important;
+  box-shadow:none!important;
+}
+.admin-sidebar .admin-mark,
+.admin-sidebar .admin-mark:visited{
+  color:#1c2b38!important;
+}
+.admin-sidebar .admin-mark span{color:#8493a1!important}
+.admin-sidebar .admin-side-label,
+.admin-sidebar .admin-side-label *{
+  color:#8a98a5!important;
+}
+.admin-sidebar>button,
+.admin-sidebar>button:visited{
+  background:transparent!important;
+  color:#526575!important;
+  border:0!important;
+  box-shadow:none!important;
+  font-family:'Poppins','Inter',sans-serif!important;
+  font-weight:500!important;
+}
+.admin-sidebar>button svg{color:#718596!important}
+.admin-sidebar>button.active,
+.admin-sidebar>button[aria-current="page"]{
+  background:#e8f4fd!important;
+  color:#1976d2!important;
+  box-shadow:inset 3px 0 0 #42a5f5!important;
+  font-weight:600!important;
+}
+.admin-sidebar>button.active svg,
+.admin-sidebar>button[aria-current="page"] svg{color:#258bdc!important}
+.admin-sidebar>button:hover:not(.active){
+  background:#f2f8fc!important;
+  color:#247fc4!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.admin-sidebar .admin-side-bottom{
+  background:#fff!important;
+  color:#34495b!important;
+  border-top:1px solid #e5edf3!important;
+}
+.admin-sidebar .admin-side-bottom,
+.admin-sidebar .admin-side-bottom *{color:#526575!important}
+.admin-sidebar .admin-side-bottom svg{color:#258bdc!important}
+.admin-sidebar .admin-side-bottom small{color:#8493a1!important}
+.admin-sidebar .admin-logout{
+  background:#fff!important;
+  color:#526575!important;
+  border-top:1px solid #e5edf3!important;
+}
+.admin-sidebar .admin-logout svg{color:#718596!important}
+.admin-sidebar .admin-logout:hover{
+  background:#f2f8fc!important;
+  color:#247fc4!important;
+}
+/* Remove legacy forest/olive accents from remaining shared components */
+.admin-notice,.admin-hint{
+  background:#edf7ff!important;border-color:#d6ecfb!important;color:#386d95!important;
+}
+.admin-upload-button{
+  background:#e8f4fd!important;border-color:#cfe7fa!important;color:#247fc4!important;
+}
+.nt-complete,.admin-status{
+  background:#e8f4fd!important;color:#247fc4!important;
+}
+.nt-section-number{
+  background:#e8f4fd!important;color:#247fc4!important;
+}
+.admin-auth-switch,.admin-back{color:#258bdc!important}
