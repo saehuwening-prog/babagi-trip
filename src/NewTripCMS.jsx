@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
-import { Plus, Save, Eye, ChevronDown, ChevronUp, Trash2, UploadCloud, ArrowLeft, RefreshCw } from "lucide-react";
+import { Plus, Save, Eye, ChevronDown, ChevronUp, Trash2, UploadCloud, ArrowLeft, RefreshCw, X, CalendarDays, MapPin, Clock3 } from "lucide-react";
 
 const blankSchedule = () => ({
   id: null, start_date: "", end_date: "", duration_label: "", meeting_point: "",
@@ -21,6 +21,23 @@ const money = value => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0
 const parseMoney = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const parseLines = value => String(value || "").split("\n").map(x => x.trim()).filter(Boolean);
 const cleanText = value => String(value ?? "").trim();
+const formatTripDate = value => value ? new Date(value + "T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "Tanggal belum diatur";
+async function prepareTripImage(file) {
+  if (file.size > 20 * 1024 * 1024) throw new Error("File asli maksimal 20 MB sebelum diprosingkat.");
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1080 / bitmap.width, 1350 / bitmap.height);
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Browser tidak dapat memproses gambar.");
+  context.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close?.();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.84));
+  if (!blob) throw new Error("Gambar gagal dikompres. Coba file JPG atau PNG.");
+  return new File([blob], (file.name.replace(/\\.[^.]+$/, "") || "babagi-trip") + ".webp", { type: "image/webp" });
+}
 
 const sections = [
   ["identity", "01", "Identitas Trip", "Program induk, jenis perjalanan, judul, dan URL trip."],
@@ -61,7 +78,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const [listLoading, setListLoading] = useState(true);
   const [listMode, setListMode] = useState(true);
   const [productView, setProductView] = useState("active");
-  const [slugTouched, setSlugTouched] = useState(false);
+  const [slugTouched, setSlugTouched] = useState(false);\n  const [previewOpen, setPreviewOpen] = useState(false);\n  const [previewData, setPreviewData] = useState(null);
 
   const completion = useMemo(() => ({
     identity: Boolean(form.program_id && cleanText(form.title) && cleanText(form.slug)),
@@ -164,20 +181,21 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     finally { setBusy(false); }
   }
 
-  async function uploadImage(file, field, galleryIndex = null) {
+  async function uploadImage(file, field) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) { setError("File harus berupa gambar."); return; }
-    if (file.size > 8 * 1024 * 1024) { setError("Ukuran gambar maksimal 8 MB."); return; }
+    if (!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)) { setError("Gunakan foto JPG, PNG, WebP, atau AVIF."); return; }
     setUploading(field); setError(""); setNotice("");
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const path = `trip-products/${Date.now()}-${crypto.randomUUID()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("babagi-media").upload(path, file, { cacheControl: "3600", upsert: false });
+      const optimized = await prepareTripImage(file);
+      if (optimized.size > 8 * 1024 * 1024) throw new Error("Hasil kompresi masih lebih dari 8 MB. Pilih foto lain.");
+      // trip-covers is the approved Storage prefix for trip media, including Operator Trip uploads.
+      const path = `trip-covers/${Date.now()}-${crypto.randomUUID()}.webp`;
+      const { error: uploadError } = await supabase.storage.from("babagi-media").upload(path, optimized, { cacheControl: "31536000", upsert: false, contentType: "image/webp" });
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from("babagi-media").getPublicUrl(path);
       if (field === "gallery") update("gallery", [...form.gallery, data.publicUrl]);
       else update(field, data.publicUrl);
-      setNotice("Foto berhasil diunggah.");
+      setNotice(`Foto dioptimalkan ke ${optimized.name} · ${Math.round(optimized.size/1024)} KB · maksimal 1080 × 1350 px.`);
     } catch (e) { setError(e.message || "Foto gagal diunggah."); }
     finally { setUploading(""); }
   }
@@ -277,6 +295,85 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     } finally { setBusy(false); }
   }
 
+  function openFormPreview() {
+    setPreviewData({ ...form, schedules: form.schedules || [] });
+    setPreviewOpen(true);
+  }
+
+  async function openSavedPreview(product) {
+    setBusy(true); setError("");
+    try {
+      const [productResult, scheduleResult] = await Promise.all([
+        supabase.from("trip_products").select("*,programs(name,tagline)").eq("id", product.id).single(),
+        supabase.from("trip_schedules").select("*").eq("trip_product_id", product.id).order("start_date", { ascending: true })
+      ]);
+      if (productResult.error) throw productResult.error;
+      if (scheduleResult.error) throw scheduleResult.error;
+      setPreviewData({ ...productResult.data, schedules: scheduleResult.data || [] });
+      setPreviewOpen(true);
+    } catch (e) { setError(e.message || "Preview gagal dimuat."); }
+    finally { setBusy(false); }
+  }
+
+  async function publishProduct(product) {
+    if (!product?.id) return;
+    if (!window.confirm(`Publikasikan “${product.title}” ke website BABAGI? Pastikan seluruh informasi dan jadwal sudah benar.`)) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const [productResult, scheduleResult] = await Promise.all([
+        supabase.from("trip_products").select("*").eq("id", product.id).single(),
+        supabase.from("trip_schedules").select("*").eq("trip_product_id", product.id).order("start_date", { ascending: true })
+      ]);
+      if (productResult.error) throw productResult.error;
+      if (scheduleResult.error) throw scheduleResult.error;
+      const p = productResult.data;
+      const schedules = scheduleResult.data || [];
+      if (p.publication_status === "published") throw new Error("Trip ini sudah dipublikasikan.");
+      if (!p.program_id || !p.title || !p.slug || !p.thumbnail_image_url || !p.hero_image_url || !p.description || !p.short_description || !p.meeting_point) {
+        throw new Error("Lengkapi program, judul, slug, meeting point, deskripsi, thumbnail, dan foto hero sebelum publish.");
+      }
+      if (!p.itinerary?.length || !p.highlights?.length) throw new Error("Lengkapi highlight dan itinerary sebelum publish.");
+      if (!schedules.length) throw new Error("Tambahkan minimal satu jadwal keberangkatan.");
+      for (const [index, s] of schedules.entries()) {
+        if (!s.start_date || !s.end_date) throw new Error(`Jadwal ${index+1}: tanggal mulai dan selesai wajib diisi.`);
+        if (Number(s.price_per_person) <= 0 || Number(s.booking_fee_per_person) > Number(s.price_per_person)) throw new Error(`Jadwal ${index+1}: periksa harga dan booking fee.`);
+        if (!Number(s.quota)) throw new Error(`Jadwal ${index+1}: kuota wajib lebih dari nol.`);
+        if (s.departure_status === "cancelled") throw new Error(`Jadwal ${index+1} berstatus dibatalkan dan tidak dapat dipublikasikan.`);
+      }
+      const now = new Date().toISOString();
+      const { data: versions, error: versionsError } = await supabase.from("trip_product_versions")
+        .select("version_number").eq("trip_product_id", p.id).order("version_number", { ascending: false }).limit(1);
+      if (versionsError) throw versionsError;
+      const versionNumber = Number(versions?.[0]?.version_number || 0) + 1;
+      const snapshot = { ...p, publication_status: "published", schedules };
+      const { data: version, error: versionError } = await supabase.from("trip_product_versions")
+        .insert({ trip_product_id: p.id, version_number: versionNumber, version_kind: "published", snapshot, created_by: user.id })
+        .select("id").single();
+      if (versionError) throw versionError;
+
+      // Publish departures first. The public query also requires the parent product to be published,
+      // so the product remains hidden until the final pointer/status update succeeds.
+      for (const s of schedules) {
+        const { error: scheduleError } = await supabase.from("trip_schedules").update({
+          status: "published", published_at: now, title: p.title,
+          meeting_point: s.meeting_point || p.meeting_point,
+          short_description: p.short_description,
+          itinerary: p.itinerary, inclusions: p.inclusions, exclusions: p.exclusions,
+          thumbnail_image_url: p.thumbnail_image_url, hero_image_url: p.hero_image_url
+        }).eq("id", s.id);
+        if (scheduleError) throw scheduleError;
+      }
+      const { error: productError } = await supabase.from("trip_products").update({
+        publication_status: "published", published_version_id: version.id, published_at: now
+      }).eq("id", p.id);
+      if (productError) throw productError;
+      setNotice(`“${p.title}” berhasil dipublikasikan ke website.`);
+      await loadData();
+      setProductView("active");
+    } catch (e) { setError(e.message || "Trip gagal dipublikasikan."); }
+    finally { setBusy(false); }
+  }
+
   function updateList() { loadData(); }
 
   function startProgramCreate() {
@@ -374,7 +471,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
           </div>
           {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.filter(p=>productView==="active"?p.publication_status==="published":p.publication_status===productView).map(p=><article className="nt-product-card" key={p.id}>
             <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":p.publication_status==="archived"?"Arsip":"Draft"}</span></div>
-            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status!=="draft"}>{p.publication_status==="draft"?"Edit":p.publication_status==="archived"?"Diarsipkan":"Terkunci"}</button></div></div>
+            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div className="nt-product-actions"><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><div><button type="button" className="admin-action" onClick={()=>openSavedPreview(p)} disabled={busy}><Eye size={13}/> Preview</button>{p.publication_status==="draft" && <><button type="button" className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>Edit</button><button type="button" className="admin-primary compact" onClick={()=>publishProduct(p)} disabled={busy}>Publish</button></>}</div></div></div>
           </article>)}
           {!products.some(p=>productView==="active"?p.publication_status==="published":p.publication_status===productView) && <div className="nt-products-empty"><strong>{productView==="active"?"Belum ada produk aktif":productView==="draft"?"Belum ada draft trip":"Belum ada produk arsip"}</strong><span>{productView==="active"?"Produk yang sudah tayang akan muncul di sini.":productView==="draft"?"Trip yang disimpan sebagai draft akan muncul di sini.":"Produk yang diarsipkan tetap tersimpan dan dapat dilihat di sini."}</span></div>}
           </div>}
@@ -409,7 +506,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   </div>;
 
   const field = (label, key, type = "text", required = false, hint = "") => <label className="nt-field">{label}{hint && <small>{hint}</small>}{type === "textarea" ? <textarea rows="4" value={form[key] || ""} onChange={e=>update(key,e.target.value)} required={required}/> : <input type={type} value={form[key] ?? ""} onChange={e=>update(key,e.target.value)} required={required}/>}</label>;
-  const imageField = (label, key, required = false) => <div className="nt-field"><label>{label}{required && <span> · Wajib</span>}</label>{form[key] && <img className="nt-image-preview" src={form[key]} alt={label}/>}<input type="url" placeholder="URL gambar" value={form[key] || ""} onChange={e=>update(key,e.target.value)} required={required}/><label className="nt-upload"><UploadCloud size={16}/>{uploading===key?"Mengunggah…":"Pilih & unggah foto"}<input type="file" accept="image/*" onChange={e=>uploadImage(e.target.files?.[0],key)} disabled={Boolean(uploading)||busy}/></label></div>;
+  const imageField = (label, key, required = false) => <div className="nt-field"><label>{label}{required && <span> · Wajib</span>}</label>{form[key] && <img className="nt-image-preview" src={form[key]} alt={label}/>}<input type="url" placeholder="URL gambar" value={form[key] || ""} onChange={e=>update(key,e.target.value)} required={required}/><label className="nt-upload"><UploadCloud size={16}/>{uploading===key?"Mengoptimalkan & mengunggah…":"Pilih & unggah foto"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>uploadImage(e.target.files?.[0],key)} disabled={Boolean(uploading)||busy}/></label><small>Otomatis dikompres ke WebP, maksimal 1080 × 1350 px.</small></div>;
   const sectionContent = {
     identity: <div className="nt-grid">
       <label className="nt-field">Jenis Trip<select value={form.trip_type} onChange={e=>update("trip_type",e.target.value)}><option value="open_trip">Open Trip</option><option value="private_trip">Private Trip</option></select></label>
@@ -442,7 +539,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
       {field("Deskripsi Lengkap","description","textarea",false,"Cerita dan gambaran lengkap pengalaman trip.")}
       {imageField("Thumbnail Katalog","thumbnail_image_url",false)}
       {imageField("Hero Halaman Detail","hero_image_url")}
-      <div className="nt-field nt-gallery"><label>Galeri Foto</label><div className="nt-gallery-grid">{form.gallery.map((url,index)=><div key={url+index}><img src={url} alt={`Galeri ${index+1}`}/><button type="button" onClick={()=>update("gallery",form.gallery.filter((_,i)=>i!==index))}>Hapus</button></div>)}</div><label className="nt-upload"><UploadCloud size={16}/>{uploading==="gallery"?"Mengunggah…":"Tambah foto galeri"}<input type="file" accept="image/*" onChange={e=>uploadImage(e.target.files?.[0],"gallery")} disabled={Boolean(uploading)||busy}/></label></div>
+      <div className="nt-field nt-gallery"><label>Galeri Foto</label><div className="nt-gallery-grid">{form.gallery.map((url,index)=><div key={url+index}><img src={url} alt={`Galeri ${index+1}`}/><button type="button" onClick={()=>update("gallery",form.gallery.filter((_,i)=>i!==index))}>Hapus</button></div>)}</div><label className="nt-upload"><UploadCloud size={16}/>{uploading==="gallery"?"Mengoptimalkan & mengunggah…":"Tambah foto galeri"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>uploadImage(e.target.files?.[0],"gallery")} disabled={Boolean(uploading)||busy}/></label><small>Setiap foto otomatis diubah ke WebP, maksimal 1080 × 1350 px.</small></div>
     </div>,
     experience: <div className="nt-grid">
       <label className="nt-field nt-wide">Highlights <small>Satu poin per baris.</small><textarea rows="4" value={form.highlights.join("\n")} onChange={e=>update("highlights",parseLines(e.target.value))}/></label>
@@ -469,7 +566,22 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
         </button>
         {expanded===key && <div className="nt-section-body">{sectionContent[key]}</div>}
       </section>)}
-      <div className="nt-form-actions"><button type="button" className="admin-action" onClick={()=>{setListMode(true);loadData();}}>Batal</button><button type="submit" className="admin-primary" disabled={busy||Boolean(uploading)}><Save size={16}/>{busy?"Menyimpan…":"Simpan Draft"}</button></div>
+      <div className="nt-form-actions"><button type="button" className="admin-action" onClick={()=>{setListMode(true);loadData();}}>Batal</button><button type="button" className="admin-action" onClick={openFormPreview} disabled={Boolean(uploading)}><Eye size={16}/> Preview</button><button type="submit" className="admin-primary" disabled={busy||Boolean(uploading)}><Save size={16}/>{busy?"Menyimpan…":"Simpan Draft"}</button></div>
     </form>
+    {previewOpen && previewData && <div className="nt-preview-backdrop" role="dialog" aria-modal="true" aria-label="Preview halaman trip">
+      <section className="nt-preview-window">
+        <header className="nt-preview-toolbar"><div><span>PUBLIC PAGE PREVIEW</span><strong>Pratinjau Trip BABAGI</strong><small>Ini hanya preview CMS, belum otomatis tampil di website.</small></div><button type="button" className="admin-action" onClick={()=>setPreviewOpen(false)}><X size={17}/> Tutup</button></header>
+        <div className="nt-preview-content">
+          <div className="nt-preview-hero">{previewData.hero_image_url || previewData.thumbnail_image_url ? <img src={previewData.hero_image_url || previewData.thumbnail_image_url} alt={previewData.title}/> : <div className="nt-preview-placeholder">Foto hero belum diunggah</div>}<div><span>{programs.find(x=>x.id===previewData.program_id)?.name || "BABAGI EXPERIENCE"}</span><h1>{previewData.title || "Judul Trip"}</h1><p>{previewData.short_description || "Ringkasan pengalaman perjalanan akan tampil di sini."}</p></div></div>
+          <div className="nt-preview-body"><main><span className="nt-section-eyebrow">TENTANG PERJALANAN</span><h2>{previewData.title || "Judul Trip"}</h2><p>{previewData.description || "Deskripsi lengkap perjalanan belum diisi."}</p>
+            <div className="nt-preview-facts">{(previewData.schedules||[]).map((s,i)=><div key={s.id||i}><CalendarDays size={15}/><strong>{formatTripDate(s.start_date)}{s.end_date && s.end_date!==s.start_date?" – "+formatTripDate(s.end_date):""}</strong><small>{s.duration_label || "Durasi belum diatur"} · {s.meeting_point || previewData.meeting_point || "Meeting point belum diatur"}</small></div>)}</div>
+            {previewData.highlights?.length>0 && <section><h3>Yang akan kamu alami</h3><ul>{previewData.highlights.map((x,i)=><li key={i}>{x}</li>)}</ul></section>}
+            {previewData.itinerary?.length>0 && <section><h3>Rangkaian perjalanan</h3>{previewData.itinerary.map((x,i)=><article key={i}><strong>{x.day || "Agenda"}{x.title?" · "+x.title:""}</strong><p>{x.description}</p></article>)}</section>}
+            <div className="nt-preview-columns"><section><h3>Termasuk</h3><ul>{(previewData.inclusions||[]).map((x,i)=><li key={i}>{x}</li>)}</ul></section><section><h3>Tidak termasuk</h3><ul>{(previewData.exclusions||[]).map((x,i)=><li key={i}>{x}</li>)}</ul></section></div>
+          </main><aside><span>INFORMASI PERJALANAN</span>{(previewData.schedules||[]).map((s,i)=><article key={s.id||i}><strong>Rp {money(s.price_per_person)}</strong><small>per peserta · kuota {s.quota || "—"}</small><p><CalendarDays size={14}/> {formatTripDate(s.start_date)}</p><p><Clock3 size={14}/> {s.duration_label || "Durasi belum diatur"}</p><p><MapPin size={14}/> {s.meeting_point || previewData.meeting_point || "Meeting point belum diatur"}</p></article>)}</aside></div>
+          {previewData.gallery?.length>0 && <div className="nt-preview-gallery">{previewData.gallery.map((url,i)=><img key={url+i} src={url} alt={"Galeri "+(i+1)}/>)}</div>}
+        </div>
+      </section>
+    </div>}
   </div>;
 }
