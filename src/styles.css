@@ -1424,3 +1424,168 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .trip-grid .trip-photo { max-height: 260px; }
   .trip-grid .trip-photo img { max-height: 260px; }
 }
+
+
+/* BABAGI — compact trip snapshot cards (catalogue-first hierarchy) */
+.trip-grid,
+.trip-grid:has(> .trip-card:only-child) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+.trip-grid > .trip-card,
+.trip-grid:has(> .trip-card:only-child) > .trip-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  min-width: 0;
+  min-height: 0;
+  align-self: start;
+  border: 1px solid #e7e8e1;
+  background: #fff;
+  overflow: hidden;
+}
+.trip-grid .trip-photo,
+.trip-grid:has(> .trip-card:only-child) .trip-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  background: #e8ebe5;
+  border: 0;
+}
+.trip-grid .trip-photo img,
+.trip-grid:has(> .trip-card:only-child) .trip-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: none;
+  object-fit: cover;
+  transition: transform .45s ease;
+}
+.trip-grid .trip-photo:hover img { transform: scale(1.035); }
+.trip-grid .trip-photo > span {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  padding: 6px 9px;
+  background: rgba(248,248,243,.95);
+  color: #34443a;
+  font-size: 9px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.trip-grid .trip-card-body,
+.trip-grid:has(> .trip-card:only-child) .trip-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 17px 18px 16px;
+}
+.trip-grid .trip-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  color: #788178;
+  font-size: 10px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: .35px;
+}
+.trip-grid .trip-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.trip-grid .trip-meta span:last-child { text-align: right; }
+.trip-grid .trip-card h3,
+.trip-grid:has(> .trip-card:only-child) .trip-card h3 {
+  margin: 11px 0 8px;
+  color: #26352d;
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.2;
+  letter-spacing: -.45px;
+}
+.trip-grid .trip-card-date {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 1px;
+  color: #68746b;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.trip-grid .trip-card-date svg { flex: 0 0 auto; margin-top: 1px; }
+.trip-grid .trip-card-foot,
+.trip-grid:has(> .trip-card:only-child) .trip-card-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid #eceee8;
+}
+.trip-grid .trip-card-foot .price small {
+  display: block;
+  margin-bottom: 4px;
+  color: #7c857c;
+  font-size: 9px;
+}
+.trip-grid .trip-card-foot .price strong,
+.trip-grid:has(> .trip-card:only-child) .price strong {
+  color: #34483a;
+  font-size: 17px;
+  font-weight: 650;
+}
+.trip-grid .detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid #35483a;
+  background: transparent;
+  color: #26372d;
+  font-size: 10px;
+  letter-spacing: .45px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .trip-grid,
+  .trip-grid:has(> .trip-card:only-child) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .trip-grid,
+  .trip-grid:has(> .trip-card:only-child) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .trip-grid > .trip-card,
+  .trip-grid:has(> .trip-card:only-child) > .trip-card { max-width: none; }
+  .trip-grid .trip-photo,
+  .trip-grid:has(> .trip-card:only-child) .trip-photo { aspect-ratio: 1 / 1; }
+  .trip-grid .trip-card-body,
+  .trip-grid:has(> .trip-card:only-child) .trip-card-body { padding: 12px; }
+  .trip-grid .trip-meta { font-size: 8px; gap: 5px; }
+  .trip-grid .trip-meta svg { width: 10px; height: 10px; }
+  .trip-grid .trip-card h3,
+  .trip-grid:has(> .trip-card:only-child) .trip-card h3 { font-size: 15px; margin: 8px 0 6px; }
+  .trip-grid .trip-card-date { font-size: 9px; }
+  .trip-grid .trip-card-foot,
+  .trip-grid:has(> .trip-card:only-child) .trip-card-foot { align-items: flex-start; flex-direction: column; gap: 8px; margin-top: 11px; padding-top: 10px; }
+  .trip-grid .trip-card-foot .price strong { font-size: 14px; }
+  .trip-grid .detail-link { font-size: 9px; }
+}
