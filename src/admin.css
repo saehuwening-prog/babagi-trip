@@ -2355,3 +2355,14 @@
  .booking-detail-modal{max-height:calc(100vh - 16px);padding:17px 14px 20px}
  .booking-detail-modal .admin-stat-grid strong{font-size:18px}
 }
+
+/* Trip participant manifest status indicators */
+.trip-manifest-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.trip-manifest-heading h4{margin:0 0 5px}
+.trip-manifest-heading p{margin:0;color:#7b8984;font-size:12px}
+.trip-manifest-legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.manifest-status{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.2;white-space:nowrap}
+.manifest-book{background:#eaf2fb;color:#28649b;border:1px solid #c9def2}
+.manifest-paid{background:#e7f5ee;color:#24734d;border:1px solid #c4e5d3}
+.manifest-cancel{background:#fff0ef;color:#b34b45;border:1px solid #f0ceca}
+.trip-ops-section .admin-table td .manifest-status{vertical-align:middle}
