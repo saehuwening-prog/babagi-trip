@@ -79,7 +79,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     setListLoading(true); setError("");
     const [programResult, productResult, scheduleResult] = await Promise.all([
       supabase.from("programs").select("id,name,slug,tagline,description,program_type,is_flagship,status").order("name"),
-      supabase.from("trip_products").select("id,title,slug,trip_type,publication_status,updated_at,thumbnail_image_url,hero_image_url,programs(name)").order("updated_at", { ascending: false }),
+      supabase.from("trip_products").select("*,programs(name)").order("updated_at", { ascending: false }),
       supabase.from("trip_schedules").select("id,title,start_date,end_date,price_per_person,booking_fee_per_person,quota,status,trip_product_id").order("start_date", { ascending: true })
     ]);
     if (programResult.error) setError(programResult.error.message);
