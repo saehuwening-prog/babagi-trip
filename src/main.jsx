@@ -100,7 +100,7 @@ function App() {
     if (path === "/jalur-babagi") return { page: "rent" };
     if (path === "/journal") return { page: "journal" };
     if (path.startsWith("/journal/")) return { page: "article", slug: path.slice("/journal/".length) };
-    if (path === "/booking") return { page: "booking", scheduleId: new URLSearchParams(window.location.search).get("schedule") || "" };
+    if (path === "/booking") return { page: "booking", scheduleId: new URLSearchParams(window.location.search).get("schedule") || "" };\n    if (path.startsWith("/invoice/")) return { page: "invoice", token: path.slice("/invoice/".length) };
     if (path === "/about") return { page: "home", section: "approach" };
     return { page: "home" };
   };
@@ -259,9 +259,21 @@ function App() {
     });
     setBookingSubmitting(false);
     if (bookingError) { alert(bookingError.message || "Pendaftaran belum berhasil disimpan."); return; }
-    setBookingResult({ ...bookingReview, code: bookingCode });
+    const { data: invoiceToken, error: invoiceError } = await supabase.rpc("get_public_invoice_by_booking", {
+      p_booking_code: bookingCode,
+      p_booker_email: bookingReview.email
+    });
     setBookingReview(null);
     setBookingName(""); setBookingEmail(""); setBookingPhone(""); setBookingCount("1"); setBookingParticipantNames([""]);
+    if (invoiceError || !invoiceToken) {
+      setBookingResult({ ...bookingReview, code: bookingCode });
+      alert("Booking tersimpan, tetapi invoice belum dapat dibuka. Simpan kode booking: " + bookingCode);
+      return;
+    }
+    const invoicePath = "/invoice/" + invoiceToken;
+    window.history.pushState({}, "", invoicePath);
+    setRoute({ page: "invoice", token: invoiceToken });
+    setPage("invoice");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -293,7 +305,7 @@ function App() {
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} siteContent={siteContent}/>}
     {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go} siteContent={siteContent}/>}
     {page === "detail" && <TripDetail trip={localTrip(websiteTrips.find(t=>t.slug===route.slug) || selected,lang)} go={go}/>}
-    {page === "booking" && <BookingForm lang={lang} siteContent={siteContent} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantNames,setBookingParticipantNames,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
+    {page === "invoice" && <PublicInvoicePage token={route.token}/> }\n    {page === "booking" && <BookingForm lang={lang} siteContent={siteContent} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantNames,setBookingParticipantNames,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
 
     <Footer go={go}/>
   </div></LanguageContext.Provider>;
@@ -455,6 +467,53 @@ function BookingForm({siteContent=[],bookingName,setBookingName,bookingEmail,set
       {!publishedSchedules.length && <small>{lang==="en"?"No trips are currently open for booking. Please check again soon.":"Belum ada jadwal yang dibuka untuk pendaftaran. Silakan cek kembali setelah jadwal dipublikasikan."}</small>}
       <small>{lang==="en"?"Your information is used only to process this booking.":"Data yang kamu kirim digunakan untuk memproses pendaftaran perjalanan ini."}</small>
     </form>}
+  </main></>;
+}
+
+function PublicInvoicePage({token}) {
+  const {lang}=useLanguage();
+  const [invoice,setInvoice]=useState(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const [paymentChoice,setPaymentChoice]=useState("booking_fee");
+  useEffect(()=>{
+    let active=true;
+    async function load(){
+      if(!supabase || !token){setError(lang==="en"?"Invoice link is invalid.":"Tautan invoice tidak valid.");setLoading(false);return;}
+      const {data,error:loadError}=await supabase.rpc("get_public_invoice_by_token",{p_public_token:token});
+      if(!active)return;
+      if(loadError || !data){setError(lang==="en"?"Invoice could not be found. Please contact BABAGI.":"Invoice tidak ditemukan. Silakan hubungi tim BABAGI.");}
+      else setInvoice(data);
+      setLoading(false);
+    }
+    load();
+    return ()=>{active=false;};
+  },[token,lang]);
+  const amountDue=invoice ? Math.max(Number(invoice.total_amount||0)-Number(invoice.paid_amount||0),0) : 0;
+  const bookingFee=Math.min(Number(invoice?.booking_fee_amount||0),amountDue);
+  const selectedAmount=paymentChoice==="full_payment"?amountDue:bookingFee;
+  const dateLabel=value=>value?new Date(value+"T00:00:00").toLocaleDateString(lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"long",year:"numeric"}):(lang==="en"?"To be confirmed":"Menunggu konfirmasi");
+  if(loading)return <><HeaderSpace/><main className="container section-pad invoice-page"><p>{lang==="en"?"Loading invoice…":"Memuat invoice…"}</p></main></>;
+  if(error)return <><HeaderSpace/><main className="container section-pad invoice-page"><div className="invoice-panel"><h1>{lang==="en"?"Invoice unavailable":"Invoice tidak tersedia"}</h1><p>{error}</p><a className="text-link" href="/booking">{lang==="en"?"Back to booking":"Kembali ke booking"} <ArrowRight size={14}/></a></div></main></>;
+  return <><HeaderSpace/><main className="container section-pad invoice-page">
+    <div className="invoice-heading"><div><div className="eyebrow">BABAGI · {lang==="en"?"PAYMENT SUMMARY":"RINGKASAN PEMBAYARAN"}</div><h1 className="page-title">{lang==="en"?"Your invoice":"Invoice perjalananmu"}</h1><p>{lang==="en"?"Your booking has been recorded. Review the invoice and choose how you would like to pay.":"Pendaftaran berhasil dicatat. Periksa rincian tagihan dan pilih jenis pembayaran."}</p></div><span className="invoice-status">{invoice.invoice_status==="paid"?(lang==="en"?"Paid":"Lunas"):(lang==="en"?"Awaiting payment":"Menunggu pembayaran")}</span></div>
+    <section className="invoice-panel">
+      <div className="invoice-meta"><div><span>{lang==="en"?"INVOICE NUMBER":"NOMOR INVOICE"}</span><strong>{invoice.invoice_number}</strong></div><div><span>{lang==="en"?"BOOKING CODE":"KODE BOOKING"}</span><strong>{invoice.booking_code}</strong></div><div><span>{lang==="en"?"ISSUED":"DITERBITKAN"}</span><strong>{new Date(invoice.issued_at).toLocaleDateString(lang==="en"?"en-GB":"id-ID")}</strong></div></div>
+      <div className="invoice-divider"/>
+      <div className="invoice-trip"><span>{lang==="en"?"TRIP":"PERJALANAN"}</span><h2>{invoice.trip_title}</h2><p>{dateLabel(invoice.start_date)}{invoice.end_date?" – "+dateLabel(invoice.end_date):""}</p><p>{invoice.participant_count} {lang==="en"?"traveller(s)":"peserta"}</p></div>
+      <div className="invoice-trip"><span>{lang==="en"?"BOOKER":"PEMESAN"}</span><strong>{invoice.booker_name}</strong><p>{invoice.booker_email} · {invoice.booker_phone}</p><div className="invoice-participants">{(invoice.participants||[]).map((person,index)=><p key={index}>{index+1}. {person.full_name}</p>)}</div></div>
+      <div className="invoice-divider"/>
+      <div className="invoice-amounts"><div><span>{lang==="en"?"Trip value":"Nilai perjalanan"} ({invoice.participant_count} × {money(invoice.unit_price,lang)})</span><strong>{money(invoice.total_amount,lang)}</strong></div><div><span>{lang==="en"?"Paid":"Sudah dibayar"}</span><strong>{money(invoice.paid_amount,lang)}</strong></div><div className="invoice-grand-total"><span>{lang==="en"?"Outstanding amount":"Sisa tagihan"}</span><strong>{money(amountDue,lang)}</strong></div></div>
+    </section>
+    {amountDue>0&&<section className="invoice-payment">
+      <div className="eyebrow">{lang==="en"?"PAYMENT OPTION":"PILIHAN PEMBAYARAN"}</div><h2>{lang==="en"?"Choose your payment":"Pilih pembayaran"}</h2>
+      <button type="button" className={paymentChoice==="booking_fee"?"invoice-choice selected":"invoice-choice"} onClick={()=>setPaymentChoice("booking_fee")}><span><strong>{lang==="en"?"Booking Fee":"Booking Fee"}</strong><small>{lang==="en"?"Secure your registration":"Amankan pendaftaranmu"}</small></span><strong>{money(bookingFee,lang)}</strong><span className="invoice-radio">{paymentChoice==="booking_fee"?"●":"○"}</span></button>
+      <button type="button" className={paymentChoice==="full_payment"?"invoice-choice selected":"invoice-choice"} onClick={()=>setPaymentChoice("full_payment")}><span><strong>{lang==="en"?"Full Payment":"Full Payment"}</strong><small>{lang==="en"?"Pay the full outstanding amount":"Lunasi seluruh tagihan"}</small></span><strong>{money(amountDue,lang)}</strong><span className="invoice-radio">{paymentChoice==="full_payment"?"●":"○"}</span></button>
+      <div className="invoice-pay-total"><span>{lang==="en"?"Selected payment amount":"Nominal pembayaran dipilih"}</span><strong>{money(selectedAmount,lang)}</strong></div>
+      <button type="button" className="button dark-button full" disabled>{lang==="en"?"Payment gateway coming soon":"Payment gateway akan segera tersedia"} <ArrowRight size={16}/></button>
+      <p className="invoice-gateway-note">{lang==="en"?"Online payment is being prepared. No payment will be processed on this page yet.":"Integrasi pembayaran online sedang disiapkan. Belum ada transaksi yang diproses melalui halaman ini."}</p>
+    </section>}
+    {amountDue<=0&&<div className="invoice-paid-note">{lang==="en"?"This invoice has been fully paid. Thank you.":"Invoice ini sudah lunas. Terima kasih."}</div>}
   </main></>;
 }
 
