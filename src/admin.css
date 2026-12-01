@@ -2079,3 +2079,135 @@
 .nt-products-empty{display:grid;place-content:center;justify-items:center;gap:6px;min-height:150px;padding:24px;border:1px dashed #dfe7df;border-radius:9px;background:#fbfcfb;text-align:center}
 .nt-products-empty strong{color:#34483a;font-size:12px}
 .nt-products-empty span{color:#87948b;font-size:10px;line-height:1.5}
+
+
+/* BABAGI CMS — global readability correction
+   Preserve the established font family, colors, hierarchy, and layout.
+   Increase undersized interface text; do not compress typography to fit. */
+.admin-shell{font-size:15px}
+.admin-shell p{line-height:1.65}
+.admin-sidebar>button{font-size:14px}
+.admin-side-label,.admin-topbar>div:first-child>span,
+.admin-overview-wide .admin-welcome .admin-kicker,
+.nt-page-eyebrow,.nt-section-eyebrow,
+.nt-widget-heading>span{font-size:11px;letter-spacing:.8px}
+.admin-topbar h1{font-size:27px}
+.admin-overview-wide .admin-welcome h2{font-size:22px}
+.admin-overview-wide .admin-welcome p{font-size:14px;line-height:1.65}
+.admin-overview-wide .admin-dashboard-stats>div>span{font-size:13px}
+.admin-overview-wide .admin-dashboard-stats>div>small{font-size:12px}
+.admin-overview-wide .admin-panel-head h3{font-size:18px}
+.admin-overview-wide .admin-panel-head span{font-size:11px}
+.admin-overview-wide .admin-action{font-size:13px;min-height:38px;padding:8px 12px}
+.admin-overview-trip-image>div{font-size:13px}
+.admin-overview-trip-image>.admin-status{font-size:11px}
+.admin-overview-trip-info>small{font-size:12px}
+.admin-overview-trip-info>strong{font-size:15px;line-height:1.45}
+.admin-overview-trip-info b,.admin-overview-trip-info>div span{font-size:13px}
+.admin-overview-wide .admin-recent-main strong{font-size:14px}
+.admin-overview-wide .admin-recent-main small,.admin-overview-wide .admin-recent-meta small{font-size:12px}
+.admin-overview-wide .admin-recent-meta b{font-size:14px}
+.admin-calendar-month strong{font-size:14px}
+.admin-calendar-weekday{font-size:12px}
+.admin-calendar-day{min-height:36px;font-size:13px}
+.admin-calendar-selected>strong{font-size:13px}
+.admin-calendar-selected>small{font-size:12px}
+.admin-calendar-selected>button,.admin-calendar-today{font-size:13px}
+.admin-aside-trip>span,.admin-aside-trip small{font-size:12px}
+.admin-aside-trip strong{font-size:14px}
+.admin-finance-panel .admin-mini-metric span{font-size:12px}
+.admin-finance-panel .admin-mini-metric strong{font-size:15px}
+.admin-overview-wide>.admin-hint{font-size:13px;line-height:1.65}
+
+/* Trip management dashboard */
+.nt-management-dashboard .admin-content-head h2{font-size:26px}
+.nt-management-dashboard .admin-content-head p{font-size:14px;line-height:1.6}
+.nt-management-dashboard .nt-dashboard-stat span{font-size:13px}
+.nt-management-dashboard .nt-dashboard-stat strong{font-size:26px}
+.nt-management-dashboard .nt-dashboard-stat small{font-size:12px}
+.nt-management-dashboard .nt-dashboard-section-head h3{font-size:18px}
+.nt-management-dashboard .nt-dashboard-section-head p{font-size:13px;line-height:1.55}
+.nt-management-dashboard .nt-dashboard-count{font-size:13px}
+.nt-program-card strong{font-size:14px}
+.nt-program-card small{font-size:12px}
+.nt-program-card .admin-status{font-size:12px}
+.nt-program-card .admin-action{min-height:36px;padding:7px 11px;font-size:13px}
+.nt-product-image>div{font-size:14px}
+.nt-product-image>.admin-status{font-size:12px}
+.nt-product-info>small{font-size:12px}
+.nt-product-info>strong{font-size:15px;line-height:1.45}
+.nt-product-info>div>span{font-size:12px}
+.nt-product-info .admin-action{min-height:38px;padding:8px 12px;font-size:13px}
+.nt-management-dashboard .admin-table{font-size:14px}
+.nt-management-dashboard .admin-table th{font-size:12px}
+.nt-management-dashboard .admin-table td{padding:14px 12px;font-size:14px}
+.nt-management-dashboard .admin-table td small{font-size:12px}
+.nt-widget-heading h3{font-size:18px}
+.nt-calendar-month strong{font-size:14px}
+.nt-calendar-grid>span{font-size:12px}
+.nt-calendar-grid>button{min-height:36px;font-size:13px}
+.nt-calendar-detail>strong,.nt-calendar-detail>div>b{font-size:13px}
+.nt-calendar-detail>div>small,.nt-calendar-detail>small{font-size:12px;line-height:1.5}
+.nt-calendar-today{font-size:13px}
+.nt-upcoming-image{font-size:12px}
+.nt-upcoming-card small,.nt-upcoming-card em{font-size:12px}
+.nt-upcoming-card strong{font-size:14px;line-height:1.45}
+.nt-widget-empty{font-size:14px;line-height:1.6}
+.nt-product-tab{min-height:42px;padding:9px 14px;font-size:14px}
+.nt-product-tab>span{min-width:23px;height:23px;font-size:12px}
+.nt-products-empty strong{font-size:16px}
+.nt-products-empty span{font-size:14px;line-height:1.6}
+
+/* Trip editor, team assignment, dialogs, and all form controls */
+.new-trip-cms{font-size:15px}
+.new-trip-cms .admin-content-head h2{font-size:26px}
+.new-trip-cms .admin-content-head p{font-size:14px;line-height:1.6}
+.new-trip-cms .nt-field{font-size:14px;line-height:1.5}
+.new-trip-cms .nt-field>small,
+.new-trip-cms .nt-section-copy small{font-size:13px;line-height:1.55}
+.new-trip-cms .nt-field input,
+.new-trip-cms .nt-field select,
+.new-trip-cms .nt-field textarea{font-size:15px;line-height:1.55;min-height:46px}
+.new-trip-cms .nt-section-toggle{min-height:70px}
+.new-trip-cms .nt-section-copy strong{font-size:16px}
+.new-trip-cms .nt-section-number{font-size:14px}
+.new-trip-cms .nt-complete,.new-trip-cms .nt-incomplete{font-size:12px}
+.new-trip-cms .nt-form-meta{font-size:13px}
+.new-trip-cms .nt-form-actions .admin-action,
+.new-trip-cms .nt-form-actions .admin-primary{font-size:14px;min-height:44px}
+.admin-trip-detail-head span{font-size:12px}
+.admin-trip-detail-head h2{font-size:23px}
+.admin-trip-detail-hero>div{font-size:14px}
+.admin-trip-detail-stats small,.admin-trip-detail-body small{font-size:13px}
+.admin-trip-detail-stats strong,.admin-trip-detail-body strong{font-size:15px}
+.admin-trip-detail-description p{font-size:14px;line-height:1.7}
+.trip-team-summary-inline{font-size:14px;line-height:1.5}
+.trip-team-summary-inline>span small{font-size:13px}
+.admin-role-create label,.admin-role-permissions>label{font-size:14px}
+.admin-permission-grid strong{font-size:14px}
+.admin-permission-grid small{font-size:13px}
+.admin-status{font-size:12px}
+.admin-action{font-size:13px;min-height:40px;padding:9px 12px}
+.admin-table{font-size:14px}
+.admin-table th{font-size:12px}
+.admin-table td{font-size:14px;line-height:1.55}
+.admin-table td small{font-size:12px}
+.admin-hint{font-size:14px;line-height:1.65}
+.admin-notice,.admin-alert{font-size:14px;line-height:1.6}
+
+/* Readable on smaller screens too */
+@media(max-width:800px){
+  .admin-overview-wide .admin-panel-head h3,
+  .nt-management-dashboard .nt-dashboard-section-head h3,
+  .nt-widget-heading h3{font-size:17px}
+  .nt-management-dashboard .admin-table td{font-size:13px}
+}
+@media(max-width:560px){
+  .admin-sidebar>button{font-size:14px}
+  .admin-overview-wide .admin-welcome h2{font-size:20px}
+  .admin-overview-wide .admin-welcome p{font-size:14px}
+  .nt-management-dashboard .admin-content-head h2,
+  .new-trip-cms .admin-content-head h2{font-size:23px}
+  .nt-product-info>strong{font-size:15px}
+  .admin-trip-detail-head h2{font-size:20px}
+}
