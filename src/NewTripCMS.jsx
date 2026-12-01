@@ -36,7 +36,7 @@ async function prepareTripImage(file) {
   bitmap.close?.();
   const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.84));
   if (!blob) throw new Error("Gambar gagal dikompres. Coba file JPG atau PNG.");
-  return new File([blob], (file.name.replace(/\\.[^.]+$/, "") || "babagi-trip") + ".webp", { type: "image/webp" });
+  return new File([blob], (file.name.replace(/\.[^.]+$/, "") || "babagi-trip") + ".webp", { type: "image/webp" });
 }
 
 const sections = [
