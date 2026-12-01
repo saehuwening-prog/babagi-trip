@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
-import { ArrowLeft, RefreshCw, Users, ClipboardCheck, CreditCard, FileText, UserRound, Pencil, CalendarDays } from "lucide-react";
+import { ArrowLeft, RefreshCw, Users, ClipboardCheck, CreditCard, FileText, UserRound, Pencil, CalendarDays, UserPlus, Trash2 } from "lucide-react";
 
 const money = value => new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(value||0));
 const dateLabel = value => value ? new Date(value+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "Belum diatur";
@@ -14,6 +14,7 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
   const [participants,setParticipants]=useState([]),[payments,setPayments]=useState([]);
   const [operations,setOperations]=useState(null),[report,setReport]=useState(null),[notes,setNotes]=useState([]);
   const [tab,setTab]=useState("overview");
+  const [teamMembers,setTeamMembers]=useState([]),[teamMemberId,setTeamMemberId]=useState(""),[teamRole,setTeamRole]=useState(""),[teamNotes,setTeamNotes]=useState(""),[teamBusy,setTeamBusy]=useState(false);
 
   const load=async()=>{
     setRefreshing(true);setError("");setWarnings({});
@@ -43,12 +44,15 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
         else setPayments(pe.data||[]);
       } else {setParticipants([]);setPayments([]);}
 
-      const profileIds=(a.data||[]).map(x=>x.profile_id).filter(Boolean);
-      if(profileIds.length) {
-        const pr=await supabase.from("profiles").select("id,full_name").in("id",profileIds);
-        if(pr.error){setProfiles({});setWarnings(old=>({...old,team:"Nama anggota tim dibatasi oleh izin direktori akun."}));}
-        else setProfiles(Object.fromEntries((pr.data||[]).map(x=>[x.id,x])));
-      } else setProfiles({});
+      const memberResult=await supabase.rpc("list_trip_assignable_members");
+      if(memberResult.error){setTeamMembers([]);setProfiles({});setWarnings(old=>({...old,team:memberResult.error.message||"Daftar anggota internal tidak dapat diakses."}));}
+      else {
+        const members=memberResult.data||[];
+        setTeamMembers(members);
+        setProfiles(Object.fromEntries(members.map(x=>[x.profile_id,{id:x.profile_id,full_name:x.full_name,role_key:x.role_key,role_name:x.role_name}])));
+        setWarnings(old=>({...old,team:""}));
+        setTeamMemberId(current=>current||members.find(m=>!(a.data||[]).some(x=>x.profile_id===m.profile_id))?.profile_id||"");
+      }
     } catch(e) {
       setError(e.message||"Data operasional trip gagal dimuat.");
     } finally {setLoading(false);setRefreshing(false);}
@@ -71,6 +75,35 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
     {label:"Administrasi peserta",value:bookings.length?Math.min(100,Math.round(participants.length/Math.max(1,bookings.filter(b=>b.booking_status!=="cancelled").reduce((s,b)=>s+Number(b.participant_count||0),0))*100)):0,detail:participants.length+" data peserta tercatat"},
     {label:"Laporan pasca-trip",value:reportComplete?100:0,detail:reportComplete?"Laporan sudah mulai diisi":"Laporan belum diisi"}
   ],[checklistPct,done,checklist.length,teamPct,roleCoverage,bookings,participants,reportComplete]);
+
+  const addTeamMember=async()=>{
+    if(!teamMemberId||!teamRole)return;
+    if(assignments.some(x=>x.assignment_role==="trip_leader")&&teamRole==="trip_leader"){
+      setError("Jadwal ini sudah memiliki Trip Leader. Hapus atau ubah penugasan lama terlebih dahulu.");return;
+    }
+    setTeamBusy(true);setError("");
+    try{
+      const {data:userData}=await supabase.auth.getUser();
+      const {error:e}=await supabase.from("cms_trip_assignments").insert({
+        trip_schedule_id:schedule.id,profile_id:teamMemberId,assignment_role:teamRole,
+        assigned_by:userData?.user?.id||null,notes:teamNotes.trim()||null
+      });
+      if(e)throw e;
+      setTeamNotes("");setTeamRole("");
+      await load();
+    }catch(e){setError(e.message||"Penugasan anggota gagal disimpan.");}
+    finally{setTeamBusy(false);}
+  };
+  const removeTeamMember=async(row)=>{
+    if(!window.confirm("Hapus penugasan anggota ini dari jadwal trip? Akun staf tidak akan dihapus."))return;
+    setTeamBusy(true);setError("");
+    try{
+      const {error:e}=await supabase.from("cms_trip_assignments").delete().eq("id",row.id);
+      if(e)throw e;
+      await load();
+    }catch(e){setError(e.message||"Penugasan gagal dihapus.");}
+    finally{setTeamBusy(false);}
+  };
 
   const toggleChecklist=async(item,checked)=>{
     setError("");
@@ -102,7 +135,35 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
         <section className="admin-panel"><h3><CreditCard size={18}/> Ringkasan keuangan</h3>{warnings.payments&&<p>{warnings.payments}</p>}<div className="trip-detail-money"><span>Harga per peserta</span><strong>Rp {money(schedule.price_per_person)}</strong></div><div className="trip-detail-money"><span>Booking fee per peserta</span><strong>Rp {money(schedule.booking_fee_per_person)}</strong></div><div className="trip-detail-money"><span>Pembayaran terverifikasi</span><strong>Rp {money(verifiedPaid)}</strong></div><div className="trip-detail-money"><span>Total tagihan booking</span><strong>Rp {money(bookings.filter(b=>b.booking_status!=="cancelled").reduce((s,b)=>s+Number(b.total_amount||0),0))}</strong></div></section>
       </div>}
       {tab==="checklist"&&<section className="admin-panel"><h3><ClipboardCheck size={18}/> Checklist kesiapan trip</h3>{checklist.length?checklist.map(item=><label className="trip-check-item" key={item.id}><input type="checkbox" checked={Boolean(item.is_completed)} onChange={e=>toggleChecklist(item,e.target.checked)}/><span><strong>{item.item_label}</strong><small>{item.category||"Operasional"}{item.completed_at?" · "+new Date(item.completed_at).toLocaleString("id-ID"):""}</small></span><em>{item.is_completed?"Selesai":"Belum selesai"}</em></label>):<p>Belum ada item checklist untuk jadwal ini.</p>}</section>}
-      {tab==="team"&&<section className="admin-panel"><h3><Users size={18}/> Progress tim perjalanan</h3><p>{assignments.length} anggota ditugaskan pada jadwal ini.</p>{teamRoles.map(role=>{const rows=assignments.filter(a=>a.assignment_role===role);return <div className="trip-detail-team-row" key={role}><strong>{roleLabel(role)}</strong><span>{rows.length?rows.map(a=>profiles[a.profile_id]?.full_name||"Anggota tim").join(", "):"Belum ditugaskan"}</span></div>;})}</section>}
+      {tab==="team"&&<section className="admin-panel">
+        <div className="trip-team-panel-head"><div><h3><Users size={18}/> Penugasan tim perjalanan</h3><p>{assignments.length} anggota ditugaskan pada jadwal ini. Akun staf dapat digunakan kembali di jadwal lain.</p></div></div>
+        <div className="trip-team-assignment-form">
+          <label>Anggota internal
+            <select value={teamMemberId} onChange={e=>setTeamMemberId(e.target.value)} disabled={teamBusy||!teamMembers.length}>
+              <option value="">Pilih anggota staf</option>
+              {teamMembers.filter(m=>!assignments.some(a=>a.profile_id===m.profile_id)).map(m=><option key={m.profile_id} value={m.profile_id}>{m.full_name} · {m.role_name}</option>)}
+            </select>
+          </label>
+          <label>Peran dalam trip
+            <select value={teamRole} onChange={e=>setTeamRole(e.target.value)} disabled={teamBusy}>
+              <option value="">Pilih peran</option>
+              {teamRoles.map(role=><option key={role} value={role}>{roleLabel(role)}</option>)}
+            </select>
+          </label>
+          <label className="trip-team-notes">Catatan (opsional)
+            <input value={teamNotes} onChange={e=>setTeamNotes(e.target.value)} placeholder="Contoh: penanggung jawab rombongan 1"/>
+          </label>
+          <button className="admin-primary compact" type="button" onClick={addTeamMember} disabled={teamBusy||!teamMemberId||!teamRole}><UserPlus size={16}/> {teamBusy?"Menyimpan…":"Tambah Anggota"}</button>
+        </div>
+        {warnings.team&&<p className="trip-detail-kpi-note">{warnings.team}</p>}
+        <div className="trip-team-assignment-list">
+          {assignments.length?assignments.map(row=><div className="trip-team-assignment-row" key={row.id}>
+            <div><strong>{profiles[row.profile_id]?.full_name||"Anggota tim"}</strong><span>{roleLabel(row.assignment_role)}</span>{row.notes&&<small>{row.notes}</small>}</div>
+            <button className="admin-action" type="button" onClick={()=>removeTeamMember(row)} disabled={teamBusy}><Trash2 size={15}/> Hapus penugasan</button>
+          </div>):<p>Belum ada anggota yang ditugaskan pada jadwal ini.</p>}
+        </div>
+        {!teamMembers.length&&!warnings.team&&<p className="trip-detail-kpi-note">Belum ada akun staf aktif dengan role yang dapat ditugaskan. Buat akun dan tetapkan role melalui menu Pengguna &amp; Role.</p>}
+      </section>}
       {tab==="participants"&&<section className="admin-panel"><h3><UserRound size={18}/> Manifest peserta ({participants.length})</h3><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Nama</th><th>Telepon</th><th>Email</th><th>Booking</th></tr></thead><tbody>{participants.map(p=><tr key={p.id}><td>{p.full_name}</td><td>{p.phone||"—"}</td><td>{p.email||"—"}</td><td>{bookings.find(b=>b.id===p.booking_id)?.booking_code||"—"}</td></tr>)}{!participants.length&&<tr><td colSpan="4">Belum ada peserta terdaftar.</td></tr>}</tbody></table></div></section>}
       {tab==="kpi"&&<section className="admin-panel"><h3><ClipboardCheck size={18}/> KPI Operator Trip</h3><p>Indikator ini menunjukkan progres yang tercatat pada sistem, bukan penilaian subjektif atau skor akhir individu.</p><div className="trip-detail-progress-list">{kpi.map(x=><div key={x.label}><div><b>{x.label}</b><strong>{x.value}%</strong></div><div className="trip-quota-track"><i style={{width:x.value+"%"}}/></div><small>{x.detail}</small></div>)}</div><div className="trip-detail-kpi-note"><b>Catatan evaluasi:</b> KPI individu Trip Leader akan ditampilkan setelah aktivitas dan identitas pelaksana tercatat konsisten. Saat ini angka yang ditampilkan adalah progres operasional jadwal.</div></section>}
       {tab==="report"&&<section className="admin-panel"><h3><FileText size={18}/> Laporan pasca-trip</h3>{report?<><p>{report.summary||"Ringkasan belum diisi."}</p><p><b>Peserta aktual:</b> {report.actual_participant_count??"Belum dicatat"}</p><p><b>Kendala:</b> {report.issues||"Tidak ada catatan kendala."}</p></>:<p>Laporan pasca-trip belum tersedia.</p>}{notes.length>0&&<><h4>Catatan Trip Leader</h4>{notes.map(n=><article className="trip-note-entry" key={n.id}><small>{new Date(n.created_at).toLocaleString("id-ID")}</small><p>{n.note_text}</p></article>)}</>}</section>}
