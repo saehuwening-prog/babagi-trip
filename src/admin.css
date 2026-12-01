@@ -2244,3 +2244,12 @@
   .admin-topbar h1{font-size:16px}
   .admin-top-actions button{min-height:38px;padding:7px 8px;font-size:10px}
 }
+
+
+/* Compact schedule actions and calmer CMS navigation grouping */
+.nt-schedule-actions{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.nt-schedule-actions .admin-action,.nt-schedule-actions .admin-primary{min-height:30px;padding:5px 8px;font-size:10px;line-height:1.2;border-radius:7px}
+.nt-schedule-actions .admin-primary.compact{min-height:30px;padding:5px 9px}
+.admin-nav-group-toggle{padding-top:13px;padding-bottom:7px}
+.admin-nav-group-items{gap:3px}
+@media(max-width:700px){.nt-schedule-actions{flex-wrap:wrap;white-space:normal}}
