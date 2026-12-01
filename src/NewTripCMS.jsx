@@ -60,6 +60,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const [notice, setNotice] = useState(hasRecovery ? "Isian sebelumnya berhasil dipulihkan dari penyimpanan browser. Periksa kembali sebelum menyimpan." : "");
   const [listLoading, setListLoading] = useState(true);
   const [listMode, setListMode] = useState(true);
+  const [productView, setProductView] = useState("active");
   const [slugTouched, setSlugTouched] = useState(false);
 
   const completion = useMemo(() => ({
@@ -343,8 +344,8 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
       <div className="nt-management-main">
         <div className="nt-dashboard-stats">
           <div className="nt-dashboard-stat"><span>Total Program</span><strong>{programs.length}</strong><small>Program BABAGI</small></div>
-          <div className="nt-dashboard-stat"><span>Produk Aktif</span><strong>{products.filter(p=>p.publication_status!=="archived").length}</strong><small>Draft & published</small></div>
-          <div className="nt-dashboard-stat"><span>Trip Published</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tampil di website</small></div>
+          <div className="nt-dashboard-stat"><span>Produk Aktif</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tayang di website</small></div>
+          <div className="nt-dashboard-stat"><span>Draft</span><strong>{products.filter(p=>p.publication_status==="draft").length}</strong><small>Belum dipublikasikan</small></div>
           <div className="nt-dashboard-stat"><span>Jadwal Mendatang</span><strong>{upcomingSchedules.length}</strong><small>Keberangkatan berikutnya</small></div>
         </div>
         <section className="nt-management-section nt-program-panel">
@@ -365,11 +366,18 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
           <div className="nt-program-grid">{programs.map(p=><article className="nt-program-card" key={p.id}><div><strong>{p.name}</strong><small>{p.tagline || "Experience Program"}</small></div><span className={"admin-status status-"+p.status}>{p.status==="published"?"Tayang":p.status}</span><button className="admin-action" onClick={()=>startProgramEdit(p)}>Edit</button></article>)}</div>
         </section>
         <section className="nt-management-section nt-products-panel">
-          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">TRIP COLLECTION</span><h3 className="nt-list-section-title">Produk Trip</h3><p>Produk dan pengalaman yang dikelola BABAGI.</p></div><span className="nt-dashboard-count">{products.length} produk</span></div>
-          {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.map(p=><article className="nt-product-card" key={p.id}>
+          <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">TRIP COLLECTION</span><h3 className="nt-list-section-title">Produk Trip</h3><p>Produk aktif, draft, dan arsip dikelola dalam kategori terpisah.</p></div><span className="nt-dashboard-count">{products.filter(p=>p.publication_status==="published").length} aktif · {products.filter(p=>p.publication_status==="draft").length} draft · {products.filter(p=>p.publication_status==="archived").length} arsip</span></div>
+          <div className="nt-product-tabs" role="tablist" aria-label="Kategori produk trip">
+            <button type="button" className="nt-product-tab active" role="tab" aria-selected="true">Produk Aktif <span>{products.filter(p=>p.publication_status==="published").length}</span></button>
+            <button type="button" className="nt-product-tab" role="tab" aria-selected="false" onClick={()=>setProductView("draft")}>Draft <span>{products.filter(p=>p.publication_status==="draft").length}</span></button>
+            <button type="button" className="nt-product-tab" role="tab" aria-selected="false" onClick={()=>setProductView("archived")}>Arsip <span>{products.filter(p=>p.publication_status==="archived").length}</span></button>
+          </div>
+          {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.filter(p=>productView==="active"?p.publication_status==="published":p.publication_status===productView).map(p=><article className="nt-product-card" key={p.id}>
             <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":p.publication_status==="archived"?"Arsip":"Draft"}</span></div>
             <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy || p.publication_status!=="draft"}>{p.publication_status==="draft"?"Edit":p.publication_status==="archived"?"Diarsipkan":"Terkunci"}</button></div></div>
-          </article>)}</div>}
+          </article>)}
+          {!products.some(p=>productView==="active"?p.publication_status==="published":p.publication_status===productView) && <div className="nt-products-empty"><strong>{productView==="active"?"Belum ada produk aktif":productView==="draft"?"Belum ada draft trip":"Belum ada produk arsip"}</strong><span>{productView==="active"?"Produk yang sudah tayang akan muncul di sini.":productView==="draft"?"Trip yang disimpan sebagai draft akan muncul di sini.":"Produk yang diarsipkan tetap tersimpan dan dapat dilihat di sini."}</span></div>}
+          </div>}
         </section>
         <section className="nt-management-section nt-schedules-panel">
           <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">DEPARTURE SCHEDULES</span><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal terhubung maupun jadwal lama tetap dipertahankan.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
