@@ -491,6 +491,24 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   const calendarSchedules = scheduleRows.filter(x=>x.start_date===selectedCalendarDate || x.end_date===selectedCalendarDate);
   const calendarTripDates = new Set(scheduleRows.flatMap(x=>[x.start_date,x.end_date]).filter(Boolean));
 
+  const previewModal = previewOpen && previewData ? (
+<div className="nt-preview-backdrop" role="dialog" aria-modal="true" aria-label="Preview halaman trip">
+      <section className="nt-preview-window">
+        <header className="nt-preview-toolbar"><div><span>PUBLIC PAGE PREVIEW</span><strong>Pratinjau Trip BABAGI</strong><small>Ini hanya preview CMS, belum otomatis tampil di website.</small></div><button type="button" className="admin-action" onClick={()=>setPreviewOpen(false)}><X size={17}/> Tutup</button></header>
+        <div className="nt-preview-content">
+          <div className="nt-preview-hero">{previewData.hero_image_url || previewData.thumbnail_image_url ? <img src={previewData.hero_image_url || previewData.thumbnail_image_url} alt={previewData.title}/> : <div className="nt-preview-placeholder">Foto hero belum diunggah</div>}<div><span>{programs.find(x=>x.id===previewData.program_id)?.name || "BABAGI EXPERIENCE"}</span><h1>{previewData.title || "Judul Trip"}</h1><p>{previewData.short_description || "Ringkasan pengalaman perjalanan akan tampil di sini."}</p></div></div>
+          <div className="nt-preview-body"><main><span className="nt-section-eyebrow">TENTANG PERJALANAN</span><h2>{previewData.title || "Judul Trip"}</h2><p>{previewData.description || "Deskripsi lengkap perjalanan belum diisi."}</p>
+            <div className="nt-preview-facts">{(previewData.schedules||[]).map((s,i)=><div key={s.id||i}><CalendarDays size={15}/><strong>{formatTripDate(s.start_date)}{s.end_date && s.end_date!==s.start_date?" – "+formatTripDate(s.end_date):""}</strong><small>{s.duration_label || "Durasi belum diatur"} · {s.meeting_point || previewData.meeting_point || "Meeting point belum diatur"}</small></div>)}</div>
+            {previewData.highlights?.length>0 && <section><h3>Yang akan kamu alami</h3><ul>{previewData.highlights.map((x,i)=><li key={i}>{x}</li>)}</ul></section>}
+            {previewData.itinerary?.length>0 && <section><h3>Rangkaian perjalanan</h3>{previewData.itinerary.map((x,i)=><article key={i}><strong>{x.day || "Agenda"}{x.title?" · "+x.title:""}</strong><p>{x.description}</p></article>)}</section>}
+            <div className="nt-preview-columns"><section><h3>Termasuk</h3><ul>{(previewData.inclusions||[]).map((x,i)=><li key={i}>{x}</li>)}</ul></section><section><h3>Tidak termasuk</h3><ul>{(previewData.exclusions||[]).map((x,i)=><li key={i}>{x}</li>)}</ul></section></div>
+          </main><aside><span>INFORMASI PERJALANAN</span>{(previewData.schedules||[]).map((s,i)=><article key={s.id||i}><strong>Rp {money(s.price_per_person)}</strong><small>per peserta · kuota {s.quota || "—"}</small><p><CalendarDays size={14}/> {formatTripDate(s.start_date)}</p><p><Clock3 size={14}/> {s.duration_label || "Durasi belum diatur"}</p><p><MapPin size={14}/> {s.meeting_point || previewData.meeting_point || "Meeting point belum diatur"}</p></article>)}</aside></div>
+          {previewData.gallery?.length>0 && <div className="nt-preview-gallery">{previewData.gallery.map((url,i)=><img key={url+i} src={url} alt={"Galeri "+(i+1)}/>)}</div>}
+        </div>
+      </section>
+    </div>
+  ) : null;
+
   if (listMode) return <div className="admin-content new-trip-cms nt-management-dashboard">
     <div className="admin-content-head"><div><span className="nt-page-eyebrow">TRIP MANAGEMENT</span><h2>Manajemen Trip</h2><p>Kelola program BABAGI, produk trip, dan seluruh jadwal keberangkatan dalam satu tempat.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
     {error && <div className="admin-alert">{error}</div>}
@@ -561,6 +579,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
       </aside>
     </div>
     <p className="admin-hint">Semua pembuatan dan pengeditan trip dilakukan di halaman ini. Data jadwal lama tetap ditampilkan dan dipertahankan.</p>
+    {previewModal}
   </div>;
 
   const field = (label, key, type = "text", required = false, hint = "") => <label className="nt-field">{label}{hint && <small>{hint}</small>}{type === "textarea" ? <textarea rows="4" value={form[key] || ""} onChange={e=>update(key,e.target.value)} required={required}/> : <input type={type} value={form[key] ?? ""} onChange={e=>update(key,e.target.value)} required={required}/>}</label>;
@@ -626,20 +645,6 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
       </section>)}
       <div className="nt-form-actions"><button type="button" className="admin-action" onClick={()=>{setListMode(true);loadData();}}>Batal</button><button type="button" className="admin-action" onClick={openFormPreview} disabled={Boolean(uploading)}><Eye size={16}/> Preview</button><button type="submit" className="admin-primary" disabled={busy||Boolean(uploading)}><Save size={16}/>{busy?"Menyimpan…":"Simpan Draft"}</button></div>
     </form>
-    {previewOpen && previewData && <div className="nt-preview-backdrop" role="dialog" aria-modal="true" aria-label="Preview halaman trip">
-      <section className="nt-preview-window">
-        <header className="nt-preview-toolbar"><div><span>PUBLIC PAGE PREVIEW</span><strong>Pratinjau Trip BABAGI</strong><small>Ini hanya preview CMS, belum otomatis tampil di website.</small></div><button type="button" className="admin-action" onClick={()=>setPreviewOpen(false)}><X size={17}/> Tutup</button></header>
-        <div className="nt-preview-content">
-          <div className="nt-preview-hero">{previewData.hero_image_url || previewData.thumbnail_image_url ? <img src={previewData.hero_image_url || previewData.thumbnail_image_url} alt={previewData.title}/> : <div className="nt-preview-placeholder">Foto hero belum diunggah</div>}<div><span>{programs.find(x=>x.id===previewData.program_id)?.name || "BABAGI EXPERIENCE"}</span><h1>{previewData.title || "Judul Trip"}</h1><p>{previewData.short_description || "Ringkasan pengalaman perjalanan akan tampil di sini."}</p></div></div>
-          <div className="nt-preview-body"><main><span className="nt-section-eyebrow">TENTANG PERJALANAN</span><h2>{previewData.title || "Judul Trip"}</h2><p>{previewData.description || "Deskripsi lengkap perjalanan belum diisi."}</p>
-            <div className="nt-preview-facts">{(previewData.schedules||[]).map((s,i)=><div key={s.id||i}><CalendarDays size={15}/><strong>{formatTripDate(s.start_date)}{s.end_date && s.end_date!==s.start_date?" – "+formatTripDate(s.end_date):""}</strong><small>{s.duration_label || "Durasi belum diatur"} · {s.meeting_point || previewData.meeting_point || "Meeting point belum diatur"}</small></div>)}</div>
-            {previewData.highlights?.length>0 && <section><h3>Yang akan kamu alami</h3><ul>{previewData.highlights.map((x,i)=><li key={i}>{x}</li>)}</ul></section>}
-            {previewData.itinerary?.length>0 && <section><h3>Rangkaian perjalanan</h3>{previewData.itinerary.map((x,i)=><article key={i}><strong>{x.day || "Agenda"}{x.title?" · "+x.title:""}</strong><p>{x.description}</p></article>)}</section>}
-            <div className="nt-preview-columns"><section><h3>Termasuk</h3><ul>{(previewData.inclusions||[]).map((x,i)=><li key={i}>{x}</li>)}</ul></section><section><h3>Tidak termasuk</h3><ul>{(previewData.exclusions||[]).map((x,i)=><li key={i}>{x}</li>)}</ul></section></div>
-          </main><aside><span>INFORMASI PERJALANAN</span>{(previewData.schedules||[]).map((s,i)=><article key={s.id||i}><strong>Rp {money(s.price_per_person)}</strong><small>per peserta · kuota {s.quota || "—"}</small><p><CalendarDays size={14}/> {formatTripDate(s.start_date)}</p><p><Clock3 size={14}/> {s.duration_label || "Durasi belum diatur"}</p><p><MapPin size={14}/> {s.meeting_point || previewData.meeting_point || "Meeting point belum diatur"}</p></article>)}</aside></div>
-          {previewData.gallery?.length>0 && <div className="nt-preview-gallery">{previewData.gallery.map((url,i)=><img key={url+i} src={url} alt={"Galeri "+(i+1)}/>)}</div>}
-        </div>
-      </section>
-    </div>}
+    {previewModal}
   </div>;
 }
