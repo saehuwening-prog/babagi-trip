@@ -32,7 +32,7 @@ const sections = [
   ["seo", "06", "SEO & Publikasi", "Metadata pencarian dan status penyimpanan trip."]
 ];
 
-export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
+export default function NewTripCMS({ user, onBack, onSaved, onManageTeam, initialScheduleId, onScheduleOpened }) {
   const recoveryKey = `babagi-new-trip-recovery:${user?.id || "anonymous"}`;
   const [hasRecovery] = useState(() => {
     try {
@@ -91,6 +91,18 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   }
 
   useEffect(() => { loadData(); }, []);
+
+  useEffect(() => {
+    if (!initialScheduleId || listLoading) return;
+    const match = scheduleRows.find(row => row.id === initialScheduleId);
+    if (match) {
+      setSelectedSchedule(match);
+      onScheduleOpened?.();
+    } else if (scheduleRows.length === 0) {
+      setNotice("Jadwal trip ini tidak ditemukan. Data jadwal mungkin sudah diarsipkan atau dihapus.");
+      onScheduleOpened?.();
+    }
+  }, [initialScheduleId, listLoading, scheduleRows]);
 
   // Keep an in-progress form recoverable if the browser reloads or the tab is closed.
   // This is browser-only storage; it does not write anything to Supabase.
