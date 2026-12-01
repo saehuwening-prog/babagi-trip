@@ -2211,3 +2211,39 @@
   .nt-product-info>strong{font-size:15px}
   .admin-trip-detail-head h2{font-size:20px}
 }
+
+
+/* Contextual back navigation: quiet text link, not a large secondary button */
+.admin-topbar-title>.admin-back-button{
+  min-height:32px!important;
+  padding:5px 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#607366!important;
+  font:600 13px/1.3 "DM Sans",Inter,sans-serif!important;
+  gap:6px;
+}
+.admin-topbar-title>.admin-back-button:hover:not(:disabled){
+  background:transparent!important;
+  color:#244a36!important;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.new-trip-cms .nt-breadcrumb-back{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:28px;
+  padding:3px 0!important;
+  margin:0 0 8px;
+  border:0!important;
+  background:transparent!important;
+  color:#607366!important;
+  font:600 13px/1.3 "DM Sans",Inter,sans-serif!important;
+}
+.new-trip-cms .nt-breadcrumb-back:hover{
+  color:#244a36!important;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
