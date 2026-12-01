@@ -2253,3 +2253,11 @@
 .admin-nav-group-toggle{padding-top:13px;padding-bottom:7px}
 .admin-nav-group-items{gap:3px}
 @media(max-width:700px){.nt-schedule-actions{flex-wrap:wrap;white-space:normal}}
+
+/* Booking detail opens as a focused modal instead of extending the page */
+.booking-modal-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(15,28,22,.58);display:flex;align-items:center;justify-content:center;padding:28px;overflow-y:auto}
+.booking-detail-modal{width:min(1080px,100%);max-height:calc(100vh - 56px);overflow-y:auto;margin:0!important;box-shadow:0 24px 80px rgba(0,0,0,.24);border:1px solid #dfe5df;border-radius:16px}
+.booking-detail-modal .admin-editor-head{position:sticky;top:-1px;z-index:2;background:#fff;padding-bottom:16px;border-bottom:1px solid #e8ece7}
+.booking-detail-modal .admin-stat-grid{margin:22px 0}
+.booking-detail-modal .admin-table-wrap{max-height:260px;overflow:auto}
+@media(max-width:700px){.booking-modal-backdrop{padding:10px;align-items:flex-end}.booking-detail-modal{max-height:calc(100vh - 20px);border-radius:16px 16px 8px 8px;padding:18px}.booking-detail-modal .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
