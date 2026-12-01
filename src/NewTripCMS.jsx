@@ -360,8 +360,8 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam, initia
       <div className="nt-management-main">
         <div className="nt-dashboard-stats">
           <div className="nt-dashboard-stat"><span>Total Program</span><strong>{programs.length}</strong><small>Program BABAGI</small></div>
-          <div className="nt-dashboard-stat"><span>Total Produk Trip</span><strong>{products.length}</strong><small>Open Trip & Private Trip</small></div>
-          <div className="nt-dashboard-stat"><span>Trip Published</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tampil di website</small></div>
+          <div className="nt-dashboard-stat"><span>Produk Aktif</span><strong>{products.filter(p=>p.publication_status!=="archived").length}</strong><small>Open Trip & Private Trip</small></div>
+          <div className="nt-dashboard-stat"><span>Trip Tayang</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tampil di website</small></div>
           <div className="nt-dashboard-stat"><span>Jadwal Mendatang</span><strong>{upcomingSchedules.length}</strong><small>Keberangkatan berikutnya</small></div>
         </div>
         <div className="nt-management-tabs" role="tablist" aria-label="Area manajemen trip">
@@ -381,10 +381,10 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam, initia
         {managementTab==="products" && (
         <section className="nt-management-section nt-products-panel">
           <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">TRIP COLLECTION</span><h3 className="nt-list-section-title">Produk Trip</h3><p>Produk dan pengalaman yang dikelola BABAGI.</p></div><span className="nt-dashboard-count">{products.length} produk</span></div>
-          {listLoading ? <p>Memuat produk trip…</p> : <div className="nt-product-cards">{products.map(p=><article className="nt-product-card" key={p.id}>
-            <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":"Draft"}</span></div>
-            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span><button className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>{p.publication_status==="draft"?"Edit":"Lihat"}</button></div></div>
-          </article>)}</div>}
+          {listLoading ? <p>Memuat produk trip…</p> : products.length ? <div className="nt-product-cards">{products.map(p=><article className={"nt-product-card"+(p.publication_status==="archived"?" is-archived":"")} key={p.id}>
+            <div className="nt-product-image">{p.thumbnail_image_url || p.hero_image_url ? <img src={p.thumbnail_image_url || p.hero_image_url} alt={p.title}/> : <div><span>Foto trip belum tersedia</span></div>}<span className={"admin-status status-"+p.publication_status}>{p.publication_status==="published"?"Tayang":p.publication_status==="archived"?"Arsip":"Draft"}</span></div>
+            <div className="nt-product-info"><small>{p.programs?.name || (p.trip_type==="private_trip"?"Private Trip":"Open Trip")}</small><strong>{p.title}</strong><div><span>{p.trip_type==="private_trip"?"Private Trip":"Open Trip"}</span>{p.publication_status==="archived"?<span className="nt-archived-label">Produk diarsipkan</span>:<button className="admin-action" onClick={()=>editProduct(p)} disabled={busy}>Kelola</button>}</div></div>
+          </article>)}</div> : <div className="admin-empty-state"><strong>Belum ada produk trip aktif</strong><span>Buat produk pertama melalui tombol New Trip di bagian atas.</span><button type="button" className="admin-primary compact" onClick={resetForm}><Plus size={15}/> Buat New Trip</button></div>}
         </section>
         )}
         {managementTab==="programs" && (
