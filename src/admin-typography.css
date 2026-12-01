@@ -86,3 +86,15 @@
 .nt-management-tabs button{border:1px solid #dce4e1;border-radius:11px;background:#fff;color:#465650;padding:13px 18px;font-size:16px;font-weight:700;white-space:nowrap}
 .nt-management-tabs button.active{background:#1d3c32;color:#fff;border-color:#1d3c32}
 @media(max-width:640px){.nt-management-tabs button{font-size:16px;min-height:48px;padding:12px 16px}}
+
+.trip-team-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.trip-team-panel-head p{margin:0;color:#68766f;font-size:15px}
+.trip-team-assignment-form{display:grid;grid-template-columns:1.3fr 1fr 1.3fr auto;gap:12px;align-items:end;padding:18px;background:#f5f8f6;border:1px solid #e2eae5;border-radius:14px;margin:18px 0}
+.trip-team-assignment-form label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:650;color:#40534a;min-width:0}
+.trip-team-assignment-form input,.trip-team-assignment-form select{width:100%;min-height:44px;border:1px solid #d7e1db;border-radius:9px;background:#fff;padding:9px 11px;font:inherit;color:#263a31}
+.trip-team-assignment-list{display:grid;gap:0}
+.trip-team-assignment-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 4px;border-bottom:1px solid #edf0ee}
+.trip-team-assignment-row>div{display:grid;gap:4px}
+.trip-team-assignment-row span,.trip-team-assignment-row small{color:#69766f;font-size:14px}
+@media(max-width:900px){.trip-team-assignment-form{grid-template-columns:1fr 1fr}.trip-team-assignment-form .trip-team-notes{grid-column:1/-1}}
+@media(max-width:640px){.trip-team-assignment-form{grid-template-columns:1fr}.trip-team-assignment-form .trip-team-notes{grid-column:auto}.trip-team-assignment-row{align-items:flex-start;flex-direction:column}.trip-team-assignment-row button{width:100%;justify-content:center}}
