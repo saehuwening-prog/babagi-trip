@@ -111,3 +111,12 @@
 .trip-team-glance-item strong{font-size:14px;color:#2b4035;overflow-wrap:anywhere}
 @media(max-width:900px){.trip-team-glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.trip-team-at-a-glance{padding:13px}.trip-team-glance-grid{grid-template-columns:1fr 1fr}.trip-team-glance-item{padding:9px}.trip-team-glance-item strong{font-size:13px}}
+
+.admin-trip-detail-team{margin:14px 0 4px;padding:13px 14px;background:#f4f7f5;border:1px solid #e3ebe6;border-radius:12px}
+.admin-trip-detail-team-heading{display:flex;align-items:center;gap:8px;color:#284638;margin-bottom:10px;font-size:14px}
+.admin-trip-detail-team-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-trip-detail-team-grid>div{display:grid;gap:4px;min-width:0}
+.admin-trip-detail-team-grid small{font-size:11px;color:#718078;font-weight:650}
+.admin-trip-detail-team-grid strong{font-size:13px;color:#2e4037;overflow-wrap:anywhere}
+.admin-trip-detail-team p{margin:0;color:#728078;font-size:13px}
+@media(max-width:520px){.admin-trip-detail-team-grid{grid-template-columns:1fr}}
