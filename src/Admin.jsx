@@ -256,7 +256,8 @@ export default function Admin({ onExit }) {
       if (pr.error) throw pr.error;
       if (pay.error) throw pay.error;
       setBookingParticipants(pr.data || []); setBookingPayments(pay.data || []);
-      setPaymentForm(current => ({ ...current, payment_type: row.booking_status === "confirmed" ? "balance" : "booking_fee", amount: row.booking_status === "confirmed" ? String(row.balance_amount || "") : String(row.booking_fee_amount || "") }));
+      const canPayBalance = row.booking_status === "confirmed" && row.trip_schedules?.departure_status === "confirmed";
+      setPaymentForm(current => ({ ...current, payment_type: canPayBalance ? "balance" : "booking_fee", amount: canPayBalance ? String(row.balance_amount || "") : String(row.booking_fee_amount || "") }));
     } catch (err) { setError(err.message || "Detail booking gagal dimuat."); }
     finally { setDetailBusy(false); }
   }
