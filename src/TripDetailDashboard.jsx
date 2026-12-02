@@ -15,6 +15,9 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
   const [operations,setOperations]=useState(null),[report,setReport]=useState(null),[notes,setNotes]=useState([]);
   const [tab,setTab]=useState("overview");
   const [teamMembers,setTeamMembers]=useState([]),[teamMemberId,setTeamMemberId]=useState(""),[teamRole,setTeamRole]=useState(""),[teamNotes,setTeamNotes]=useState(""),[teamBusy,setTeamBusy]=useState(false);
+  const [noteText,setNoteText]=useState("");
+  const [noteType,setNoteType]=useState("operasional");
+  const [noteBusy,setNoteBusy]=useState(false);
 
   const load=async()=>{
     setRefreshing(true);setError("");setWarnings({});
@@ -113,6 +116,28 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
     finally{setTeamBusy(false);}
   };
 
+  const saveOperationalNote=async()=>{
+    const text=noteText.trim();
+    if(!text)return;
+    setNoteBusy(true);setError("");
+    try{
+      const {data:userData,error:userError}=await supabase.auth.getUser();
+      if(userError)throw userError;
+      const authorId=userData?.user?.id;
+      if(!authorId)throw new Error("Sesi akun tidak ditemukan. Silakan masuk kembali.");
+      const {error:insertError}=await supabase.from("trip_leader_notes").insert({
+        trip_schedule_id:schedule.id,
+        author_id:authorId,
+        note_type:noteType,
+        note_text:text
+      });
+      if(insertError)throw insertError;
+      setNoteText("");
+      await load();
+    }catch(e){setError(e.message||"Catatan operasional gagal disimpan.");}
+    finally{setNoteBusy(false);}
+  };
+
   const toggleChecklist=async(item,checked)=>{
     setError("");
     const {data:userData}=await supabase.auth.getUser();
@@ -178,7 +203,26 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
       </section>}
       {tab==="participants"&&<section className="admin-panel"><h3><UserRound size={18}/> Manifest peserta ({participants.length})</h3><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Nama peserta</th><th>Telepon pemesan</th><th>Email pemesan</th><th>Kode booking</th></tr></thead><tbody>{participants.map(p=>{const booking=bookings.find(b=>b.id===p.booking_id);return <tr key={p.id}><td>{p.full_name}</td><td>{booking?.booker_phone||p.phone||"—"}</td><td>{booking?.booker_email||p.email||"—"}</td><td>{booking?.booking_code||"—"}</td></tr>})}{!participants.length&&<tr><td colSpan="4">Belum ada peserta terdaftar.</td></tr>}</tbody></table></div></section>}
       {tab==="kpi"&&<section className="admin-panel"><h3><ClipboardCheck size={18}/> KPI & aktivitas tim</h3><p>Ringkasan progres jadwal dan aktivitas yang tercatat atas nama personel yang ditugaskan. Data ini bersifat faktual, bukan penilaian subjektif.</p><div className="trip-detail-progress-list">{kpi.map(x=><div key={x.label}><div><b>{x.label}</b><strong>{x.value}%</strong></div><div className="trip-quota-track"><i style={{width:x.value+"%"}}/></div><small>{x.detail}</small></div>)}</div><h4>Aktivitas per personel</h4>{memberActivity.length?<div className="trip-detail-table-wrap"><table><thead><tr><th>Personel</th><th>Peran</th><th>Checklist diselesaikan</th><th>Catatan dibuat</th><th>Aktivitas terakhir</th></tr></thead><tbody>{memberActivity.map(member=><tr key={member.id}><td><b>{member.memberName}</b></td><td>{roleLabel(member.assignment_role)}</td><td>{member.completedCount}</td><td>{member.noteCount}</td><td>{member.latestActivity?new Date(member.latestActivity).toLocaleString("id-ID"):"Belum ada aktivitas"}</td></tr>)}</tbody></table></div>:<p>Belum ada personel yang ditugaskan pada jadwal ini.</p>}<div className="trip-detail-kpi-note"><b>Catatan:</b> Aktivitas dihitung dari checklist yang diselesaikan dan catatan Trip Leader yang dibuat oleh akun personel terkait. Aktivitas yang belum dicatat atas akun masing-masing tidak masuk perhitungan.</div></section>}
-      {tab==="report"&&<section className="admin-panel"><h3><FileText size={18}/> Laporan pasca-trip</h3>{report?<><p>{report.summary||"Ringkasan belum diisi."}</p><p><b>Peserta aktual:</b> {report.actual_participant_count??"Belum dicatat"}</p><p><b>Kendala:</b> {report.issues||"Tidak ada catatan kendala."}</p></>:<p>Laporan pasca-trip belum tersedia.</p>}{notes.length>0&&<><h4>Catatan Trip Leader</h4>{notes.map(n=><article className="trip-note-entry" key={n.id}><small>{new Date(n.created_at).toLocaleString("id-ID")}</small><p>{n.note_text}</p></article>)}</>}</section>}
+      {tab==="report"&&<section className="admin-panel"><h3><FileText size={18}/> Laporan & catatan operasional</h3>
+        <div className="trip-note-composer">
+          <h4>Tambah catatan operasional</h4>
+          <p>Catatan otomatis tersimpan atas nama akun yang sedang masuk.</p>
+          <div className="trip-note-form-row">
+            <label>Jenis catatan
+              <select value={noteType} onChange={e=>setNoteType(e.target.value)} disabled={noteBusy}>
+                <option value="operasional">Operasional</option><option value="peserta">Peserta</option><option value="insiden">Insiden</option><option value="vendor">Vendor</option><option value="transportasi">Transportasi</option>
+              </select>
+            </label>
+            <label className="trip-note-text-label">Isi catatan
+              <textarea value={noteText} onChange={e=>setNoteText(e.target.value)} placeholder="Tulis perkembangan, kendala, atau tindak lanjut di lapangan..." rows={3} disabled={noteBusy}/>
+            </label>
+            <button className="admin-primary compact" type="button" onClick={saveOperationalNote} disabled={noteBusy||!noteText.trim()}>{noteBusy?"Menyimpan…":"Simpan catatan"}</button>
+          </div>
+        </div>
+        {report?<><h4>Ringkasan laporan pasca-trip</h4><p>{report.summary||"Ringkasan belum diisi."}</p><p><b>Peserta aktual:</b> {report.actual_participant_count??"Belum dicatat"}</p><p><b>Kendala:</b> {report.issues||"Tidak ada catatan kendala."}</p></>:<p>Laporan pasca-trip belum tersedia.</p>}
+        <h4>Riwayat catatan ({notes.length})</h4>
+        {notes.length?notes.map(n=><article className="trip-note-entry" key={n.id}><small>{profiles[n.author_id]?.full_name||"Personel"} · {({operasional:"Operasional",peserta:"Peserta",insiden:"Insiden",vendor:"Vendor",transportasi:"Transportasi"})[n.note_type]||"Catatan"} · {new Date(n.created_at).toLocaleString("id-ID")}</small><p>{n.note_text}</p></article>):<p>Belum ada catatan operasional untuk jadwal ini.</p>}
+      </section>}
     </>}
   </div>;
 }
