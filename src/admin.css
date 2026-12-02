@@ -2382,3 +2382,17 @@
 .trip-note-entry small{display:block;color:#6d8297;font-weight:700}
 .trip-note-entry p{margin:7px 0 0;color:#30465a;line-height:1.6;white-space:pre-wrap}
 @media(max-width:760px){.trip-note-form-row{grid-template-columns:1fr}.trip-note-form-row .admin-primary{width:100%}}
+
+
+.trip-checklist-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.trip-checklist-heading h3{margin:0;display:flex;align-items:center;gap:8px}
+.trip-checklist-heading p{margin:7px 0 0;color:#74879a;font-size:13px}
+.trip-checklist-heading>strong{color:#276da8;font-size:22px}
+.trip-checklist-add{display:grid;grid-template-columns:minmax(180px,1fr) 180px auto;gap:10px;margin:14px 0 18px;padding:14px;background:#f5f9fd;border:1px solid #dce8f3;border-radius:11px}
+.trip-checklist-add input,.trip-checklist-add select{min-width:0;min-height:42px;padding:10px 12px;border:1px solid #ccdae8;border-radius:8px;background:#fff;color:#29445e;font:500 13px "DM Sans",sans-serif}
+.trip-checklist-add input:focus,.trip-checklist-add select:focus{outline:3px solid rgba(54,130,194,.14);border-color:#438dce}
+.trip-checklist-add .admin-primary{min-height:42px;white-space:nowrap}
+.trip-detail-dashboard .trip-check-item{border-bottom:1px solid #edf1f5}
+.trip-detail-dashboard .trip-check-item input{accent-color:#2879b9}
+.trip-detail-dashboard .trip-check-item em{color:#60758b}
+@media(max-width:760px){.trip-checklist-add{grid-template-columns:1fr}.trip-checklist-add .admin-primary{width:100%}}
