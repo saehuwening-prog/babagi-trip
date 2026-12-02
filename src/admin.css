@@ -2366,3 +2366,19 @@
 .manifest-paid{background:#e7f5ee;color:#24734d;border:1px solid #c4e5d3}
 .manifest-cancel{background:#fff0ef;color:#b34b45;border:1px solid #f0ceca}
 .trip-ops-section .admin-table td .manifest-status{vertical-align:middle}
+
+
+/* Operational notes composer */
+.trip-note-composer{margin:18px 0 24px;padding:18px;border:1px solid #d8e4ef;border-radius:12px;background:#f7faff}
+.trip-note-composer h4{margin:0 0 5px;color:#244c70}
+.trip-note-composer>p{margin:0 0 14px;color:#718398;font-size:13px}
+.trip-note-form-row{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(260px,2fr) auto;align-items:end;gap:12px}
+.trip-note-form-row label{display:grid;gap:7px;color:#536b82;font-size:12px;font-weight:700}
+.trip-note-form-row select,.trip-note-form-row textarea{width:100%;min-height:42px;padding:11px 12px;border:1px solid #cbdbea;border-radius:9px;background:#fff;color:#243b52;font:500 13px "DM Sans",sans-serif}
+.trip-note-form-row textarea{resize:vertical;line-height:1.5}
+.trip-note-form-row select:focus,.trip-note-form-row textarea:focus{outline:3px solid rgba(47,130,205,.15);border-color:#438dce}
+.trip-note-form-row .admin-primary{min-height:42px;white-space:nowrap}
+.trip-note-entry{margin:10px 0;padding:13px 15px;border:1px solid #e0e8ef;border-radius:10px;background:#fff}
+.trip-note-entry small{display:block;color:#6d8297;font-weight:700}
+.trip-note-entry p{margin:7px 0 0;color:#30465a;line-height:1.6;white-space:pre-wrap}
+@media(max-width:760px){.trip-note-form-row{grid-template-columns:1fr}.trip-note-form-row .admin-primary{width:100%}}
