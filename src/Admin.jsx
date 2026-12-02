@@ -686,7 +686,7 @@ export default function Admin({ onExit }) {
           <div className="admin-overview-main">
             <div className="admin-stat-grid admin-dashboard-stats">
               <div><span><CalendarDays size={15}/> Program</span><strong>{dashboard.programs}</strong><small>Program tersimpan</small></div>
-              <div><span><Layers size={15}/> Jadwal Trip</span><strong>{dashboard.trips}</strong><small>Total jadwal</small></div>
+              <button type="button" className="admin-dashboard-stat-link" onClick={()=>navigateSection("trips")} aria-label="Buka Manajemen Trip"><span><Layers size={15}/> Jadwal Trip</span><strong>{dashboard.trips}</strong><small>Total jadwal · Buka Manajemen Trip →</small></button>
               <div><span><ClipboardList size={15}/> Booking</span><strong>{dashboard.bookings}</strong><small>{dashboard.participants} peserta terdaftar</small></div>
               <div><span><ShieldCheck size={15}/> Menunggu Persetujuan</span><strong>{dashboard.pending}</strong><small>Akun CMS baru</small></div>
             </div>
