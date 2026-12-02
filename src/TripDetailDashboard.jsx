@@ -9,7 +9,7 @@ const roleLabel = value => ({trip_leader:"Trip Leader",operator_trip:"Operator T
 export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
   const [loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false);
   const [error,setError]=useState(""),[warnings,setWarnings]=useState({});
-  const [checklist,setChecklist]=useState([]),[assignments,setAssignments]=useState([]);
+  const [checklist,setChecklist]=useState([]),[assignments,setAssignments]=useState([]);\n  const [newChecklistLabel,setNewChecklistLabel]=useState(""),[newChecklistCategory,setNewChecklistCategory]=useState("operasional"),[checklistBusy,setChecklistBusy]=useState(false);
   const [profiles,setProfiles]=useState({}),[bookings,setBookings]=useState([]);
   const [participants,setParticipants]=useState([]),[payments,setPayments]=useState([]);
   const [operations,setOperations]=useState(null),[report,setReport]=useState(null),[notes,setNotes]=useState([]);
@@ -138,6 +138,23 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
     finally{setNoteBusy(false);}
   };
 
+  const addChecklistItem=async(e)=>{
+    e.preventDefault();
+    const label=newChecklistLabel.trim();
+    if(!label)return;
+    setChecklistBusy(true);setError("");
+    try{
+      const nextOrder=checklist.reduce((max,item)=>Math.max(max,Number(item.sort_order||0)),0)+10;
+      const {data,error:insertError}=await supabase.from("trip_checklist_items").insert({
+        trip_schedule_id:schedule.id,item_label:label,category:newChecklistCategory,sort_order:nextOrder
+      }).select("*").single();
+      if(insertError)throw insertError;
+      setChecklist(old=>[...old,data].sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0)));
+      setNewChecklistLabel("");
+    }catch(e){setError(e.message||"Item checklist gagal ditambahkan.");}
+    finally{setChecklistBusy(false);}
+  };
+
   const toggleChecklist=async(item,checked)=>{
     setError("");
     const {data:userData}=await supabase.auth.getUser();
@@ -171,7 +188,7 @@ export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
         <section className="admin-panel"><h3><CalendarDays size={18}/> Status operasional</h3><strong className="trip-detail-status">{({persiapan:"Persiapan",siap_berangkat:"Siap berangkat",berlangsung:"Berlangsung",selesai:"Selesai"})[operations?.operational_status]||"Persiapan"}</strong><p>Status operasional sesuai catatan jadwal.</p><div className="trip-detail-progress-list">{kpi.map(x=><div key={x.label}><div><b>{x.label}</b><strong>{x.value}%</strong></div><div className="trip-quota-track"><i style={{width:x.value+"%"}}/></div><small>{x.detail}</small></div>)}</div></section>
         <section className="admin-panel"><h3><CreditCard size={18}/> Ringkasan keuangan</h3>{warnings.payments&&<p>{warnings.payments}</p>}<div className="trip-detail-money"><span>Harga per peserta</span><strong>Rp {money(schedule.price_per_person)}</strong></div><div className="trip-detail-money"><span>Booking fee per peserta</span><strong>Rp {money(schedule.booking_fee_per_person)}</strong></div><div className="trip-detail-money"><span>Pembayaran terverifikasi</span><strong>Rp {money(verifiedPaid)}</strong></div><div className="trip-detail-money"><span>Total tagihan booking</span><strong>Rp {money(bookings.filter(b=>b.booking_status!=="cancelled").reduce((s,b)=>s+Number(b.total_amount||0),0))}</strong></div></section>
       </div>}
-      {tab==="checklist"&&<section className="admin-panel"><h3><ClipboardCheck size={18}/> Checklist kesiapan trip</h3>{checklist.length?checklist.map(item=><label className="trip-check-item" key={item.id}><input type="checkbox" checked={Boolean(item.is_completed)} onChange={e=>toggleChecklist(item,e.target.checked)}/><span><strong>{item.item_label}</strong><small>{item.category||"Operasional"}{item.completed_at?" · "+new Date(item.completed_at).toLocaleString("id-ID"):""}</small></span><em>{item.is_completed?"Selesai":"Belum selesai"}</em></label>):<p>Belum ada item checklist untuk jadwal ini.</p>}</section>}
+      {tab==="checklist"&&<section className="admin-panel"><div className="trip-checklist-heading"><div><h3><ClipboardCheck size={18}/> Checklist kesiapan trip</h3><p>{done} dari {checklist.length} tugas selesai · checklist standar otomatis tersedia untuk setiap jadwal</p></div><strong>{checklistPct}%</strong></div><form className="trip-checklist-add" onSubmit={addChecklistItem}><input value={newChecklistLabel} onChange={e=>setNewChecklistLabel(e.target.value)} placeholder="Tambah tugas khusus untuk trip ini…" required/><select value={newChecklistCategory} onChange={e=>setNewChecklistCategory(e.target.value)}><option value="operasional">Operasional</option><option value="vendor">Vendor</option><option value="transportasi">Transportasi</option><option value="tim">Tim</option><option value="peserta">Peserta</option><option value="keuangan">Keuangan</option><option value="perlengkapan">Perlengkapan</option><option value="komunikasi">Komunikasi</option><option value="keselamatan">Keselamatan</option></select><button className="admin-primary compact" disabled={checklistBusy||!newChecklistLabel.trim()}><Plus size={15}/>{checklistBusy?"Menambahkan…":"Tambah item"}</button></form>{checklist.length?checklist.map(item=><label className="trip-check-item" key={item.id}><input type="checkbox" checked={Boolean(item.is_completed)} onChange={e=>toggleChecklist(item,e.target.checked)}/><span><strong>{item.item_label}</strong><small>{item.category||"Operasional"}{item.completed_at?" · "+new Date(item.completed_at).toLocaleString("id-ID"):""}</small></span><em>{item.is_completed?"Selesai":"Belum selesai"}</em></label>):<p>Belum ada item checklist. Muat ulang jadwal untuk mengambil template standar.</p>}</section>}
       {tab==="team"&&<section className="admin-panel">
         <div className="trip-team-panel-head"><div><h3><Users size={18}/> Penugasan tim perjalanan</h3><p>{assignments.length} anggota ditugaskan pada jadwal ini. Akun staf dapat digunakan kembali di jadwal lain.</p></div></div>
         <div className="trip-team-assignment-form">
