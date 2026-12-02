@@ -2404,3 +2404,12 @@
 .admin-dashboard-stats .admin-dashboard-stat-link>span{display:flex;align-items:center;gap:7px}
 .admin-dashboard-stats .admin-dashboard-stat-link>strong{font-size:inherit}
 .admin-dashboard-stats .admin-dashboard-stat-link>small{color:#3979ad}
+
+.trip-check-item-managed{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(180px,1fr) minmax(170px,.8fr);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #e9ede5}
+.trip-check-item-title{display:grid;gap:5px;min-width:0}
+.trip-check-item-title strong{font-size:14px;color:#26372e}
+.trip-check-item-title small,.trip-check-control small{font-size:11px;color:#7a8478}
+.trip-check-control{display:grid;gap:6px;min-width:0}
+.trip-check-control select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dfe5da;background:#fff;color:#26372e;border-radius:7px;font:13px 'Plus Jakarta Sans','Inter',Arial,sans-serif}
+@media(max-width:760px){.trip-check-item-managed{grid-template-columns:1fr 1fr}.trip-check-item-title{grid-column:1/-1}}
+@media(max-width:480px){.trip-check-item-managed{grid-template-columns:1fr}}
