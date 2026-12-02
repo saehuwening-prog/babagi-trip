@@ -2396,3 +2396,12 @@
 .trip-detail-dashboard .trip-check-item input{accent-color:#2879b9}
 .trip-detail-dashboard .trip-check-item em{color:#60758b}
 @media(max-width:760px){.trip-checklist-add{grid-template-columns:1fr}.trip-checklist-add .admin-primary{width:100%}}
+
+
+/* Dashboard KPI card navigation */
+.admin-dashboard-stats .admin-dashboard-stat-link{appearance:none;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;border-radius:14px;background:transparent;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.admin-dashboard-stats .admin-dashboard-stat-link:hover{background:#f2f7fc;border-color:#d9e7f4;transform:translateY(-1px)}
+.admin-dashboard-stats .admin-dashboard-stat-link:focus-visible{outline:3px solid rgba(49,126,190,.25);outline-offset:3px}
+.admin-dashboard-stats .admin-dashboard-stat-link>span{display:flex;align-items:center;gap:7px}
+.admin-dashboard-stats .admin-dashboard-stat-link>strong{font-size:inherit}
+.admin-dashboard-stats .admin-dashboard-stat-link>small{color:#3979ad}
