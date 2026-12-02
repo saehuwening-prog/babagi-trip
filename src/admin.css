@@ -2413,3 +2413,13 @@
 .trip-check-control select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dfe5da;background:#fff;color:#26372e;border-radius:7px;font:13px 'Plus Jakarta Sans','Inter',Arial,sans-serif}
 @media(max-width:760px){.trip-check-item-managed{grid-template-columns:1fr 1fr}.trip-check-item-title{grid-column:1/-1}}
 @media(max-width:480px){.trip-check-item-managed{grid-template-columns:1fr}}
+
+.trip-readiness-list{display:grid;gap:10px;margin:16px 0}
+.trip-readiness-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #e3eaf0;border-radius:9px;background:#fbfdff}
+.trip-readiness-row>span{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800}
+.trip-readiness-ok{background:#e7f5ed;color:#24734d}
+.trip-readiness-pending{background:#fff3e5;color:#a56519}
+.trip-readiness-row>div{display:grid;gap:3px}
+.trip-readiness-row b{font-size:12px;color:#2b4358}
+.trip-readiness-row small,.trip-readiness-hint{font-size:11px;color:#718398;line-height:1.5}
+.trip-readiness-hint{display:block;margin-top:8px}
