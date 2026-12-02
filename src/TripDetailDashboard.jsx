@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
-import { ArrowLeft, RefreshCw, Users, ClipboardCheck, CreditCard, FileText, UserRound, Pencil, CalendarDays, UserPlus, Trash2 } from "lucide-react";
+import { ArrowLeft, RefreshCw, Users, ClipboardCheck, CreditCard, FileText, UserRound, Pencil, CalendarDays, UserPlus, Trash2, Plus } from "lucide-react";
 
 const money = value => new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(value||0));
 const dateLabel = value => value ? new Date(value+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "Belum diatur";
@@ -9,7 +9,8 @@ const roleLabel = value => ({trip_leader:"Trip Leader",operator_trip:"Operator T
 export default function TripDetailDashboard({schedule,product,onBack,onEdit}) {
   const [loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false);
   const [error,setError]=useState(""),[warnings,setWarnings]=useState({});
-  const [checklist,setChecklist]=useState([]),[assignments,setAssignments]=useState([]);\n  const [newChecklistLabel,setNewChecklistLabel]=useState(""),[newChecklistCategory,setNewChecklistCategory]=useState("operasional"),[checklistBusy,setChecklistBusy]=useState(false);
+  const [checklist,setChecklist]=useState([]),[assignments,setAssignments]=useState([]);
+  const [newChecklistLabel,setNewChecklistLabel]=useState(""),[newChecklistCategory,setNewChecklistCategory]=useState("operasional"),[checklistBusy,setChecklistBusy]=useState(false);
   const [profiles,setProfiles]=useState({}),[bookings,setBookings]=useState([]);
   const [participants,setParticipants]=useState([]),[payments,setPayments]=useState([]);
   const [operations,setOperations]=useState(null),[report,setReport]=useState(null),[notes,setNotes]=useState([]);
