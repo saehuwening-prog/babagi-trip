@@ -3,12 +3,11 @@ import { ArrowUpRight, ArrowRight, MapPin, CalendarDays, Clock3, Waves } from "l
 import "./ocean-escape.css";
 
 const photos = {
-  hero: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2400&q=92",
-  island: "https://upload.wikimedia.org/wikipedia/commons/7/7d/Biawak_2019-09-09_Sentinel_2_SR.jpg",
-  boat: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=90",
-  coast: "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1400&q=90",
-  sea: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=90",
-  biawak: "https://upload.wikimedia.org/wikipedia/commons/7/7d/Biawak_2019-09-09_Sentinel_2_SR.jpg"
+  hero: "https://images.unsplash.com/photo-1738528418555-32ca3188255b?auto=format&fit=crop&w=2400&q=90",
+  island: "https://images.unsplash.com/photo-1738528418555-32ca3188255b?auto=format&fit=crop&w=1800&q=90",
+  boat: "https://images.unsplash.com/photo-1738513967468-a7b72622bb0e?auto=format&fit=crop&w=1400&q=90",
+  coast: "https://images.unsplash.com/photo-1781436331655-baa6dfc31903?auto=format&fit=crop&w=1400&q=90",
+  sea: "https://images.unsplash.com/photo-1738513967468-a7b72622bb0e?auto=format&fit=crop&w=1800&q=90"
 };
 
 const copy = {
@@ -30,7 +29,7 @@ const copy = {
     note: "Kuota dan konfirmasi keberangkatan mengikuti informasi terbaru dari tim BABAGI.",
     call: "KALI INI, PILIH DIRIMU", join: "AMBIL JATAH JEDAMU",
     last: "Biar email", last2: "menunggu", last3: "sebentar.", lastp: "Akhir pekan ini, waktunya kamu yang jadi prioritas.",
-    credit: "Citra satelit Kepulauan Biawak: Sentinel-2 / Copernicus, diolah oleh RXerself · CC BY-SA 3.0 IGO."
+    credit: "Foto ilustrasi: Unsplash — Bernd Dittrich dan Zidhan Ibrahim. Bukan dokumentasi lokasi Pulau Biawak."
   },
   en: {
     nav: "BOOK YOUR SEAT", eyebrow: "FOR THOSE WHO KEEP SAYING: MAYBE WHEN THINGS SLOW DOWN.",
@@ -50,7 +49,7 @@ const copy = {
     note: "Availability and departure confirmation are subject to the latest update from the BABAGI team.",
     call: "MAKE TIME FOR YOURSELF", join: "CLAIM YOUR TIME OFF",
     last: "Let your inbox", last2: "wait", last3: "a little.", lastp: "This weekend, make yourself the priority.",
-    credit: "Biawak Islands satellite image: Sentinel-2 / Copernicus, processed by RXerself · CC BY-SA 3.0 IGO."
+    credit: "Illustrative photography: Unsplash — Bernd Dittrich and Zidhan Ibrahim. Not actual photos of Biawak Island."
   }
 };
 
@@ -74,7 +73,7 @@ export default function OceanEscapeLanding({ go, openTrip, websiteTrips = [] }) 
     </section>
 
     <section className="oe-photo-story">
-      <div className="oe-story-large"><img src={photos.island} alt={lang === "id" ? "Citra satelit gugusan Kepulauan Biawak" : "Satellite image of the Biawak Islands cluster"}/><span>{lang === "id" ? "01 — GUGUSAN KEPULAUAN BIAWAK" : "01 — BIAWAK ISLANDS CLUSTER"}</span></div>
+      <div className="oe-story-large"><img src={photos.island} alt={lang === "id" ? "Pemandangan udara pulau tropis dengan laut biru jernih" : "Aerial view of a tropical island with clear blue water"}/><span>{lang === "id" ? "01 — GUGUSAN KEPULAUAN BIAWAK" : "01 — BIAWAK ISLANDS CLUSTER"}</span></div>
       <div className="oe-story-small"><img src={photos.boat} alt={lang === "id" ? "Perahu di perairan tropis" : "Boat on tropical waters"}/><span>{t.flow}</span></div>
       <div className="oe-story-wide"><img src={photos.coast} alt={lang === "id" ? "Garis pantai tropis" : "Tropical coastline"}/><span>{t.stay}</span></div>
       <div className="oe-story-caption"><span>{t.noA}<br/>{t.noB}</span><p>{t.story}</p></div>
@@ -105,6 +104,6 @@ export default function OceanEscapeLanding({ go, openTrip, websiteTrips = [] }) 
       <div className="oe-last-inner"><span className="oe-overline">03 / 04 — {t.call}</span><h2>{t.last}<br/><i>{t.last2}</i><br/>{t.last3}</h2><p>{t.lastp}</p><button className="oe-book-button" onClick={startBooking}>{t.join} <ArrowRight size={18}/></button></div>
       <div className="oe-last-footer"><span>BABAGI® — MINDFUL TRIP</span><span>LEAVE THE NOISE. FIND THE BLUE.</span></div>
     </section>
-    <footer className="oe-image-credit"><span>{t.credit}</span><a href="https://commons.wikimedia.org/wiki/File:Biawak_2019-09-09_Sentinel_2_SR.jpg" target="_blank" rel="noreferrer">IMAGE SOURCE / WIKIMEDIA COMMONS</a></footer>
+    <footer className="oe-image-credit"><span>{t.credit}</span><a href="https://unsplash.com/license" target="_blank" rel="noreferrer">IMAGE SOURCE / UNSPLASH</a></footer>
   </main>;
 }
