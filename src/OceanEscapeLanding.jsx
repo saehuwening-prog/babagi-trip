@@ -3,10 +3,10 @@ import { ArrowRight, MapPin, CalendarDays, Clock3, Waves, Compass, Camera, Heart
 import "./ocean-escape.css";
 
 const photos = {
-  hero: "https://images.unsplash.com/photo-1738528418555-32ca3188255b?auto=format&fit=crop&w=2400&q=90",
-  biawak: "https://images.unsplash.com/photo-1738528418555-32ca3188255b?auto=format&fit=crop&w=1400&q=88",
-  gosong: "https://images.unsplash.com/photo-1781436331655-baa6dfc31903?auto=format&fit=crop&w=1400&q=88",
-  sea: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2000&q=88"
+  hero: "https://cdn.shopify.com/s/files/1/0179/4388/7926/files/image4_222e20ae-a9b6-499c-87b9-a866adc20b1d.png?format=auto&v=1770622992&width=2000",
+  biawak: "https://images.pexels.com/photos/36823811/pexels-photo-36823811.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  gosong: "https://images.pexels.com/photos/18619494/pexels-photo-18619494.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  sea: "https://www.mwtourism.com/blog/maldives_snorkeling_coral_reef.png"
 };
 
 function SectionLabel({ children }) {
