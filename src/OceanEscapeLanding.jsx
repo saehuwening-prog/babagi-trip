@@ -1,109 +1,85 @@
-import React, { useState } from "react";
-import { ArrowUpRight, ArrowRight, MapPin, CalendarDays, Clock3, Waves } from "lucide-react";
+import React from "react";
+import { ArrowRight, MapPin, CalendarDays, Clock3, Waves } from "lucide-react";
 import "./ocean-escape.css";
 
 const photos = {
   hero: "https://images.unsplash.com/photo-1738528418555-32ca3188255b?auto=format&fit=crop&w=2400&q=90",
-  island: "https://images.unsplash.com/photo-1738528418555-32ca3188255b?auto=format&fit=crop&w=1800&q=90",
-  boat: "https://images.unsplash.com/photo-1738513967468-a7b72622bb0e?auto=format&fit=crop&w=1400&q=90",
-  coast: "https://images.unsplash.com/photo-1781436331655-baa6dfc31903?auto=format&fit=crop&w=1400&q=90",
-  sea: "https://images.unsplash.com/photo-1738513967468-a7b72622bb0e?auto=format&fit=crop&w=1800&q=90"
+  biawak: "https://images.unsplash.com/photo-1738528418555-32ca3188255b?auto=format&fit=crop&w=1400&q=88",
+  gosong: "https://images.unsplash.com/photo-1781436331655-baa6dfc31903?auto=format&fit=crop&w=1400&q=88",
+  closing: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2000&q=88"
 };
 
-const copy = {
-  id: {
-    nav: "PESAN TEMPAT", eyebrow: "UNTUK KAMU YANG SELALU BILANG: NANTI KALAU SUDAH SENGGANG.",
-    line1: "SENIN—JUMAT", line2: "SELALU ON.", line3: "AKHIR PEKAN INI", line4: "GILIRANMU.",
-    coverA: "Bukan kabur dari kerja.", coverB: "Cuma ingat hidup di luar kerja.",
-    index: "PULAU BIAWAK — INDONESIA", side: "SEBUAH PENGINGAT / 001",
-    overline: "KALENDER PENUH. WAKTU UNTUK DIRI SENDIRI?",
-    manifestoA: "Bukan sekadar liburan.", manifestoB: "Berhenti jadi orang yang harus selalu ada.",
-    closeA: "Kamu boleh tidak selalu ada.", closeB: "Saatnya hadir untuk diri sendiri.",
-    find: "01 — LIHAT LEBIH JAUH", flow: "02 — TINGGALKAN NOTIFIKASI", stay: "03 — HADIR SEPENUHNYA",
-    noA: "TIDAK HARUS SELALU AVAILABLE.", noB: "TIDAK SEMUA PESAN HARUS DIBALAS.",
-    story: "Sesekali, hadir saja untuk dirimu sendiri. Tidak untuk pekerjaan, tidak untuk tuntutan siapa pun.",
-    chapter: "AMBIL JEDA YANG TERTUNDA", discover: "LIHAT RENCANA PERJALANAN",
-    brief: "DETAIL PERJALANAN", when: "TANGGAL", where: "LOKASI",
-    duration: "DURASI", departure: "KEBERANGKATAN", from: "MULAI DARI",
-    person: "/ ORANG", book: "AKU MAU IKUT — PESAN TEMPAT",
-    note: "Kuota dan konfirmasi keberangkatan mengikuti informasi terbaru dari tim BABAGI.",
-    call: "KALI INI, PILIH DIRIMU", join: "AMBIL JATAH JEDAMU",
-    last: "Biar email", last2: "menunggu", last3: "sebentar.", lastp: "Akhir pekan ini, waktunya kamu yang jadi prioritas.",
-    credit: "Foto ilustrasi: Unsplash — Bernd Dittrich dan Zidhan Ibrahim. Bukan dokumentasi lokasi Pulau Biawak."
-  },
-  en: {
-    nav: "BOOK YOUR SEAT", eyebrow: "FOR THOSE WHO KEEP SAYING: MAYBE WHEN THINGS SLOW DOWN.",
-    line1: "MONDAY TO FRIDAY", line2: "ALWAYS ON.", line3: "THIS WEEKEND", line4: "IS YOURS.",
-    coverA: "Not running away from work.", coverB: "Just making room for life.",
-    index: "BIAWAK ISLAND — INDONESIA", side: "A LITTLE REMINDER / 001",
-    overline: "FULL CALENDAR. WHEN WAS YOUR LAST DAY OFF?",
-    manifestoA: "More than a holiday.", manifestoB: "A moment to stop being everyone’s go-to person.",
-    closeA: "You don’t have to be always available.", closeB: "It’s time to show up for yourself.",
-    find: "01 — LOOK CLOSER", flow: "02 — LEAVE THE NOTIFICATIONS", stay: "03 — BE FULLY PRESENT",
-    noA: "YOU DON’T HAVE TO BE ALWAYS ON.", noB: "NOT EVERY MESSAGE NEEDS A REPLY.",
-    story: "Sometimes, just be there for yourself. Not for work. Not for everyone else’s expectations.",
-    chapter: "TAKE THAT LONG-OVERDUE BREAK", discover: "EXPLORE THE ITINERARY",
-    brief: "TRIP DETAILS", when: "DATE", where: "LOCATION",
-    duration: "DURATION", departure: "DEPARTURE", from: "STARTING FROM",
-    person: "/ PERSON", book: "COUNT ME IN — BOOK A SEAT",
-    note: "Availability and departure confirmation are subject to the latest update from the BABAGI team.",
-    call: "MAKE TIME FOR YOURSELF", join: "CLAIM YOUR TIME OFF",
-    last: "Let your inbox", last2: "wait", last3: "a little.", lastp: "This weekend, make yourself the priority.",
-    credit: "Illustrative photography: Unsplash — Bernd Dittrich and Zidhan Ibrahim. Not actual photos of Biawak Island."
-  }
-};
-
-export default function OceanEscapeLanding({ go, openTrip, websiteTrips = [] }) {
-  const [lang, setLang] = useState("id");
-  const t = copy[lang];
+export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
   const trip = websiteTrips.find(item => item.slug === "ocean-escape");
-  const showTrip = () => trip ? openTrip(trip) : go("trips");
-  const startBooking = () => trip?.id ? go("booking", trip.id) : go("trips");
+  const startBooking = () => go("booking", trip?.id || "");
 
-  return <main className="ocean-campaign oe-editorial" lang={lang}>
-    <section className="oe-cover" style={{backgroundImage:`linear-gradient(180deg,rgba(3,24,34,.1) 20%,rgba(3,24,34,.72) 100%),url("${photos.hero}")`}}>
-      <header className="oe-topbar"><a className="oe-wordmark" href="#top">BABAGI<span>®</span></a><span>MINDFUL TRIP / 2026</span><div className="oe-nav-actions"><div className="oe-language" aria-label="Choose language"><button className={lang === "id" ? "active" : ""} onClick={() => setLang("id")}>ID</button><span>/</span><button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>EN</button></div><button onClick={startBooking}>{t.nav} <ArrowUpRight size={15}/></button></div></header>
-      <div className="oe-cover-copy" id="top"><div className="oe-eyebrow"><span/> {t.eyebrow}</div><h1>{t.line1}<br/><i>{t.line2}</i><br/>{t.line3}<br/><i>{t.line4}</i></h1><div className="oe-cover-bottom"><p>{t.coverA}<br/><strong>{t.coverB}</strong></p><button className="oe-circle-cta" onClick={showTrip} aria-label="Explore Ocean Escape"><ArrowUpRight size={25}/></button></div></div>
-      <div className="oe-cover-index"><span>01 / 04</span><span>{t.index}</span></div>
-    </section>
+  return (
+    <main className="ocean-campaign oe-pas">
+      <section className="oe-hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(3,24,34,.68) 0%, rgba(3,24,34,.2) 68%, rgba(3,24,34,.08) 100%), url("${photos.hero}")` }}>
+        <div className="oe-hero-top">
+          <a className="oe-brand" href="/">BABAGI<span>MINDFUL TRIP</span></a>
+          <button className="oe-nav-book" onClick={startBooking}>BOOKING <ArrowRight size={15}/></button>
+        </div>
+        <div className="oe-hero-content">
+          <span className="oe-kicker">BABAGI PRESENTS · A MINDFUL TRIP</span>
+          <h1>OCEAN<br/><i>ESCAPE.</i></h1>
+          <p className="oe-hero-line">Sejenak, lepaskan semuanya.</p>
+          <div className="oe-hero-meta">
+            <span><MapPin size={15}/> Pulau Biawak & Pulau Gosong</span>
+            <span><CalendarDays size={15}/> 5–6 Desember 2026</span>
+            <span><Clock3 size={15}/> 2 Hari 1 Malam</span>
+          </div>
+          <div className="oe-hero-price">Rp888.000 <small>/ orang</small></div>
+          <button className="oe-primary-cta" onClick={startBooking}>JOIN THE JOURNEY <ArrowRight size={17}/></button>
+        </div>
+        <span className="oe-hero-caption">LEAVE THE NOISE. FIND THE BLUE.</span>
+      </section>
 
-    <section className="oe-manifesto oe-pad">
-      <div className="oe-side-label">{t.side}</div>
-      <div className="oe-manifesto-main"><p className="oe-overline">{t.overline}</p><h2>{t.manifestoA}<br/><i>{t.manifestoB}</i></h2><div className="oe-manifesto-foot"><span>{t.closeA}<br/>{t.closeB}</span><span className="oe-stamp">TAKE<br/>A BREAK<br/>↘</span></div></div>
-    </section>
+      <section className="oe-problem">
+        <div className="oe-problem-title">
+          <span className="oe-kicker oe-dark-kicker">01 — PROBLEM</span>
+          <h2>Selalu tersedia<br/>untuk semua orang.<br/><i>Kapan untuk dirimu sendiri?</i></h2>
+        </div>
+        <p>Pekerjaan, pesan, tanggung jawab. Hari-hari terasa penuh, bahkan ketika sebenarnya kita butuh jeda.</p>
+      </section>
 
-    <section className="oe-photo-story">
-      <div className="oe-story-large"><img src={photos.island} alt={lang === "id" ? "Pemandangan udara pulau tropis dengan laut biru jernih" : "Aerial view of a tropical island with clear blue water"}/><span>{lang === "id" ? "01 — GUGUSAN KEPULAUAN BIAWAK" : "01 — BIAWAK ISLANDS CLUSTER"}</span></div>
-      <div className="oe-story-small"><img src={photos.boat} alt={lang === "id" ? "Perahu di perairan tropis" : "Boat on tropical waters"}/><span>{t.flow}</span></div>
-      <div className="oe-story-wide"><img src={photos.coast} alt={lang === "id" ? "Garis pantai tropis" : "Tropical coastline"}/><span>{t.stay}</span></div>
-      <div className="oe-story-caption"><span>{t.noA}<br/>{t.noB}</span><p>{t.story}</p></div>
-    </section>
+      <section className="oe-agitate" style={{ backgroundImage: `linear-gradient(90deg, rgba(3,31,42,.08), rgba(3,31,42,.82)), url("${photos.closing}")` }}>
+        <div className="oe-agitate-copy">
+          <span className="oe-kicker">02 — AGITATE</span>
+          <h2>Kamu boleh<br/><i>tidak selalu ada.</i></h2>
+          <p>Tidak semua hal harus diselesaikan hari ini.<br/>Sesekali, beri ruang untuk dirimu sendiri.</p>
+        </div>
+      </section>
 
-    <section className="oe-trip-intro oe-pad">
-      <div className="oe-trip-label"><span>{t.chapter}</span><span>02 / 04</span></div>
-      <h2>OCEAN<br/><i>ESCAPE.</i></h2>
-      <div className="oe-trip-bottom"><p>{lang === "id" ? "48 jam jauh dari rutinitas. Dekat lagi dengan hal-hal yang bikin kamu merasa hidup." : "48 hours away from the routine. Closer to what makes you feel alive."}</p><button className="oe-outline-cta" onClick={showTrip}>{t.discover} <ArrowUpRight size={16}/></button></div>
-    </section>
+      <section className="oe-solution">
+        <div className="oe-solution-copy">
+          <span className="oe-kicker oe-dark-kicker">03 — SOLUTION</span>
+          <h2>Pergi sejenak.<br/><i>Pulang ke diri.</i></h2>
+          <p>Dua hari menjelajahi Pulau Biawak dan Pulau Gosong. Menikmati laut, mengenal kehidupan bawah air, dan menemukan pengalaman baru.</p>
+          <div className="oe-activities">
+            <span><Waves size={17}/> Snorkeling</span>
+            <span><Waves size={17}/> Free Diving</span>
+            <span><MapPin size={17}/> Island Exploration</span>
+          </div>
+        </div>
+        <div className="oe-destinations">
+          <figure><img src={photos.biawak} alt="Lanskap pulau tropis dan laut biru"/><figcaption>PULAU BIAWAK</figcaption></figure>
+          <figure><img src={photos.gosong} alt="Pulau kecil dengan perairan laut jernih"/><figcaption>PULAU GOSONG</figcaption></figure>
+        </div>
+      </section>
 
-    <section className="oe-details">
-      <div className="oe-details-image"><img src={photos.sea} alt={lang === "id" ? "Ombak laut biru" : "Blue ocean waves"}/><span>YOUR OUT OF OFFICE MOMENT.</span></div>
-      <div className="oe-details-panel">
-        <div className="oe-overline">{t.brief}</div>
-        <h3>Pulau Biawak<br/><i>& Pulau Gosong</i></h3>
-        <div className="oe-detail-row"><CalendarDays/><div><small>{t.when}</small><strong>05—06 DECEMBER 2026</strong></div></div>
-        <div className="oe-detail-row"><MapPin/><div><small>{t.where}</small><strong>{lang === "id" ? "INDRAMAYU, JAWA BARAT" : "INDRAMAYU, WEST JAVA"}</strong></div></div>
-        <div className="oe-detail-row"><Clock3/><div><small>{t.duration}</small><strong>{lang === "id" ? "2 HARI · 1 MALAM" : "2 DAYS · 1 NIGHT"}</strong></div></div>
-        <div className="oe-detail-row"><Waves/><div><small>{t.departure}</small><strong>{lang === "id" ? "BANDUNG" : "BANDUNG"}</strong></div></div>
-        <div className="oe-price"><span>{t.from}</span><strong>Rp888.000</strong><small>{t.person}</small></div>
-        <button className="oe-book-button" onClick={startBooking}>{t.book} <ArrowRight size={18}/></button>
-        <p className="oe-note">{t.note}</p>
-      </div>
-    </section>
-
-    <section className="oe-last-call" style={{backgroundImage:`linear-gradient(90deg,rgba(4,24,34,.6),rgba(4,24,34,.05)),url("${photos.hero}")`}}>
-      <div className="oe-last-inner"><span className="oe-overline">03 / 04 — {t.call}</span><h2>{t.last}<br/><i>{t.last2}</i><br/>{t.last3}</h2><p>{t.lastp}</p><button className="oe-book-button" onClick={startBooking}>{t.join} <ArrowRight size={18}/></button></div>
-      <div className="oe-last-footer"><span>BABAGI® — MINDFUL TRIP</span><span>LEAVE THE NOISE. FIND THE BLUE.</span></div>
-    </section>
-    <footer className="oe-image-credit"><span>{t.credit}</span><a href="https://unsplash.com/license" target="_blank" rel="noreferrer">IMAGE SOURCE / UNSPLASH</a></footer>
-  </main>;
+      <section className="oe-final" style={{ backgroundImage: `linear-gradient(90deg, rgba(3,25,35,.78), rgba(3,25,35,.2)), url("${photos.hero}")` }}>
+        <div className="oe-final-copy">
+          <span className="oe-kicker">04 — YOUR TIME</span>
+          <h2>Mungkin ini jeda<br/><i>yang sedang kamu butuhkan.</i></h2>
+          <div className="oe-final-meta">5–6 DESEMBER 2026 <span/> 2 HARI 1 MALAM <span/> START BANDUNG</div>
+          <div className="oe-final-price">Rp888.000 <small>/ orang</small></div>
+          <button className="oe-primary-cta" onClick={startBooking}>JOIN OCEAN ESCAPE <ArrowRight size={17}/></button>
+          <small className="oe-booking-note">Booking melalui website resmi BABAGI.</small>
+        </div>
+        <div className="oe-final-footer"><span>BABAGI · MINDFUL TRIP</span><span>PERGI SEJENAK. PULANG KE DIRI.</span></div>
+      </section>
+      <div className="oe-mobile-book"><span>Rp888.000 <small>/ orang</small></span><button onClick={startBooking}>BOOKING <ArrowRight size={16}/></button></div>
+    </main>
+  );
 }
