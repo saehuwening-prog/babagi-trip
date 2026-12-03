@@ -77,7 +77,7 @@ export default function OceanEscapeLanding({ go, openTrip, websiteTrips = [] }) 
     <section className="oe-offer oe-wrap">
       <div className="oe-offer-card">
         <div><div className="oe-kicker">YOUR NEXT LITTLE ESCAPE</div><h2>OCEAN ESCAPE</h2><p>Pulau Biawak & Pulau Gosong · 5–6 Desember 2026</p></div>
-        <div className="oe-offer-price"><span>INVESTASI PERJALANAN</span><strong>Rp777.000</strong><small>per orang</small><button className="oe-button oe-button-dark" onClick={startBooking}>Amankan seat <ArrowRight size={17}/></button></div>
+        <div className="oe-offer-price"><span>INVESTASI PERJALANAN</span><strong>Rp888.000</strong><small>per orang</small><button className="oe-button oe-button-dark" onClick={startBooking}>Amankan seat <ArrowRight size={17}/></button></div>
       </div>
       <p className="oe-offer-note">Keberangkatan, ketersediaan seat, dan detail booking mengikuti konfirmasi jadwal dari tim BABAGI.</p>
     </section>
