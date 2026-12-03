@@ -4,7 +4,7 @@ import "./ocean-escape.css";
 
 const photos = {
   hero: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2400&q=92",
-  island: "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1400&q=90",
+  island: "https://upload.wikimedia.org/wikipedia/commons/7/7d/Biawak_2019-09-09_Sentinel_2_SR.jpg",
   boat: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=90",
   coast: "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1400&q=90",
   sea: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=90",
@@ -74,7 +74,7 @@ export default function OceanEscapeLanding({ go, openTrip, websiteTrips = [] }) 
     </section>
 
     <section className="oe-photo-story">
-      <div className="oe-story-large"><img src={photos.island} alt={lang === "id" ? "Pemandangan pulau tropis sebagai inspirasi perjalanan" : "Tropical island scenery for travel inspiration"}/><span>{t.find}</span></div>
+      <div className="oe-story-large"><img src={photos.island} alt={lang === "id" ? "Citra satelit gugusan Kepulauan Biawak" : "Satellite image of the Biawak Islands cluster"}/><span>{lang === "id" ? "01 — GUGUSAN KEPULAUAN BIAWAK" : "01 — BIAWAK ISLANDS CLUSTER"}</span></div>
       <div className="oe-story-small"><img src={photos.boat} alt={lang === "id" ? "Perahu di perairan tropis" : "Boat on tropical waters"}/><span>{t.flow}</span></div>
       <div className="oe-story-wide"><img src={photos.coast} alt={lang === "id" ? "Garis pantai tropis" : "Tropical coastline"}/><span>{t.stay}</span></div>
       <div className="oe-story-caption"><span>{t.noA}<br/>{t.noB}</span><p>{t.story}</p></div>
