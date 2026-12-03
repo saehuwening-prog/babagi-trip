@@ -5,6 +5,7 @@ import "./styles.css";
 import { supabase } from "./lib/supabase";
 import Admin from "./Admin";
 import ResetPassword from "./ResetPassword";
+import OceanEscapeLanding from "./OceanEscapeLanding";
 
 const trips = [
   {
@@ -95,6 +96,7 @@ function App() {
     if (path === "/reset-password") return { page: "reset-password" };
     if (path === "/admin" || path.startsWith("/admin/") || new URLSearchParams(window.location.search).get("admin") === "1") return { page: "admin" };
     if (path === "/full-moon-escape") return { page: "fullmoon" };
+    if (path === "/ocean-escape") return { page: "ocean-campaign" };
     if (path === "/open-trip") return { page: "trips" };
     if (path.startsWith("/open-trip/")) return { page: "detail", slug: path.slice("/open-trip/".length) };
     if (path === "/jalur-babagi") return { page: "rent" };
@@ -199,7 +201,7 @@ function App() {
   useEffect(() => { if (route.page === "article" && route.slug && publishedArticles.length) { const found=publishedArticles.find(a=>a.slug===route.slug); if(found) setJournalArticle({...found,image:found.cover_image_url,body:found.body_markdown}); } },[route.page,route.slug,publishedArticles]);
   const websiteTrips = useMemo(() => publishedSchedules.map(scheduleToTrip), [publishedSchedules]);
   const visibleTrips = useMemo(() => filter === "semua" ? websiteTrips : websiteTrips.filter(t => t.category === filter), [filter,websiteTrips]);
-  const paths = { home: "/", fullmoon: "/full-moon-escape", trips: "/open-trip", rent: "/jalur-babagi", journal: "/journal", booking: "/booking", admin: "/admin" };
+  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", trips: "/open-trip", rent: "/jalur-babagi", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
     const nextUrl = new URL(nextPath, window.location.origin);
@@ -288,6 +290,7 @@ function App() {
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
           <button onClick={() => go("home")}>{tx(lang,"Beranda")}</button>
           <button onClick={() => go("fullmoon")}>Full Moon Escape</button>
+          <button onClick={() => go("ocean-campaign")}>Ocean Escape</button>
           <button onClick={() => go("trips")}>{lang==="en"?"Upcoming Trip":"Jadwal Trip"}</button>
           <button onClick={() => go("rent")}>JALUR BABAGI</button>
           <button onClick={() => go("journal")}>Journal</button>
@@ -301,6 +304,7 @@ function App() {
 
     {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
+    {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips}/> }
     {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} siteContent={siteContent}/>}
