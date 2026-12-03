@@ -3,10 +3,10 @@ import { ArrowRight, MapPin, CalendarDays, Clock3, Waves, Compass, Camera, Heart
 import "./ocean-escape.css";
 
 const photos = {
-  hero: "https://cdn.shopify.com/s/files/1/0179/4388/7926/files/image4_222e20ae-a9b6-499c-87b9-a866adc20b1d.png?format=auto&v=1770622992&width=2000",
-  biawak: "https://images.pexels.com/photos/36823811/pexels-photo-36823811.jpeg?auto=compress&cs=tinysrgb&w=1600",
-  gosong: "https://images.pexels.com/photos/18619494/pexels-photo-18619494.jpeg?auto=compress&cs=tinysrgb&w=1600",
-  sea: "https://www.mwtourism.com/blog/maldives_snorkeling_coral_reef.png"
+  hero: "https://www.palmshorizons.com/_next/image?q=75&url=%2Fimages%2Fblog%2Fsnorkeling-top-spots-philippines.webp&w=3840",
+  biawak: "https://www.etendues-sauvages.com/app/uploads/2024/09/02seychelles_blue_safari_alphonse_island_024.jpg",
+  gosong: "https://images.pexels.com/photos/36709209/pexels-photo-36709209.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  sea: "https://www.palmshorizons.com/_next/image?q=75&url=%2Fimages%2Fblog%2Fsnorkeling-top-spots-philippines.webp&w=3840"
 };
 
 function SectionLabel({ children }) {
