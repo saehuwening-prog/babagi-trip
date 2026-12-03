@@ -209,3 +209,21 @@
   }
   .oe-cover-bottom p{max-width:230px}
 }
+
+/* Supporting manifesto line — improve readability */
+.oe-manifesto-foot > span:first-child{
+  font-size:clamp(16px,1.45vw,20px);
+  line-height:1.55;
+  letter-spacing:-.015em;
+  color:#49645c;
+  font-weight:500;
+}
+@media(max-width:520px){
+  .oe-manifesto-foot > span:first-child{
+    font-size:17px;
+    line-height:1.55;
+    max-width:230px;
+  }
+  .oe-manifesto-foot{align-items:center;gap:14px}
+  .oe-stamp{flex:0 0 68px;width:68px;height:68px}
+}
