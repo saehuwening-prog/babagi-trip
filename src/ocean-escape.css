@@ -141,3 +141,71 @@
  .oe-last-call h2{font-size:clamp(62px,16vw,78px)}
  .oe-image-credit{font-size:8px;line-height:1.6}
 }
+
+
+/* HERO OVERLAP FIX — let content define the section height */
+.oe-cover{
+  height:auto !important;
+  min-height:clamp(760px,88svh,940px) !important;
+  padding-bottom:78px;
+  overflow:visible;
+}
+.oe-cover-copy{
+  width:100%;
+  max-width:1100px;
+  margin:auto 0 78px !important;
+  padding-top:54px;
+}
+.oe-cover h1{
+  display:block;
+  width:min(100%, 1050px);
+  max-width:100%;
+  font-size:clamp(3.7rem,7.8vw,7.75rem) !important;
+  line-height:.9 !important;
+  letter-spacing:-.075em !important;
+  margin:26px 0 34px !important;
+  overflow-wrap:normal;
+  word-break:normal;
+  text-wrap:pretty;
+}
+.oe-cover h1 i{letter-spacing:-.075em}
+.oe-cover-bottom{width:min(100%,680px)}
+@media(max-width:800px){
+  .oe-cover{
+    min-height:720px !important;
+    padding:0 22px 58px;
+  }
+  .oe-cover-copy{
+    margin:auto 0 76px !important;
+    padding-top:48px;
+  }
+  .oe-cover h1{
+    width:100%;
+    font-size:clamp(3.25rem,10.2vw,5.1rem) !important;
+    line-height:.92 !important;
+    letter-spacing:-.07em !important;
+    margin:24px 0 30px !important;
+  }
+}
+@media(max-width:520px){
+  .oe-cover{
+    min-height:650px !important;
+    padding:0 18px 48px;
+  }
+  .oe-cover-copy{
+    margin:auto 0 72px !important;
+    padding-top:38px;
+  }
+  .oe-eyebrow{
+    max-width:300px;
+    line-height:1.55;
+    text-wrap:pretty;
+  }
+  .oe-cover h1{
+    font-size:clamp(2.65rem,11.5vw,3.45rem) !important;
+    line-height:.96 !important;
+    letter-spacing:-.065em !important;
+    margin:22px 0 28px !important;
+  }
+  .oe-cover-bottom p{max-width:230px}
+}
