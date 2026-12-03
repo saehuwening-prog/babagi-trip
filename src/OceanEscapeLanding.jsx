@@ -13,43 +13,43 @@ const photos = {
 
 const copy = {
   id: {
-    nav: "PESAN TEMPAT", eyebrow: "SEJENAK MENJAUH, LEBIH DEKAT DENGAN BIRU",
-    line1: "KELUAR DARI", line2: "RUTINITAS.", line3: "MASUK KE", line4: "LAUT.",
-    coverA: "Tinggalkan riuhnya.", coverB: "Temukan birumu.",
-    index: "PULAU BIAWAK — INDONESIA", side: "CATATAN UNTUK DIRI SENDIRI / 001",
-    overline: "SUDAH KE MANA-MANA, KECUALI KE SINI.",
-    manifestoA: "Terlalu banyak tab terbuka.", manifestoB: "Terlalu sedikit cakrawala.",
-    closeA: "Tutup laptop.", closeB: "Buka cakrawala.",
-    find: "01 — TEMUKAN PULAU", flow: "02 — IKUTI ALURNYA", stay: "03 — NIKMATI MOMEN",
-    noA: "TANPA DAFTAR.", noB: "TANPA TERBURU-BURU.",
-    story: "Hanya laut, cerita, dan sedikit lebih banyak kehidupan.",
-    chapter: "BAB BERIKUTNYA", discover: "JELAJAHI PERJALANAN",
-    brief: "RINGKASAN PERJALANAN", when: "TANGGAL", where: "LOKASI",
-    duration: "DURASI", departure: "KEBERANGKATAN", from: "HARGA MULAI DARI",
-    person: "/ ORANG", book: "SAYA IKUT — PESAN TEMPAT",
+    nav: "PESAN TEMPAT", eyebrow: "UNTUK KAMU YANG SELALU BILANG: NANTI KALAU SUDAH SENGGANG.",
+    line1: "SENIN—JUMAT", line2: "SELALU ON.", line3: "AKHIR PEKAN INI", line4: "GILIRANMU.",
+    coverA: "Bukan kabur dari kerja.", coverB: "Cuma ingat hidup di luar kerja.",
+    index: "PULAU BIAWAK — INDONESIA", side: "SEBUAH PENGINGAT / 001",
+    overline: "KALENDER PENUH. WAKTU UNTUK DIRI SENDIRI?",
+    manifestoA: "Semua punya jadwal.", manifestoB: "Kecuali waktu buat kamu.",
+    closeA: "Balas nanti.", closeB: "Nikmati sekarang.",
+    find: "01 — LIHAT LEBIH JAUH", flow: "02 — TINGGALKAN NOTIFIKASI", stay: "03 — HADIR SEPENUHNYA",
+    noA: "TANPA MEETING.", noB: "TANPA DEADLINE.",
+    story: "Dua hari untuk ngobrol, menikmati laut, dan pulang dengan kepala lebih lapang.",
+    chapter: "AMBIL JEDA YANG TERTUNDA", discover: "LIHAT RENCANA PERJALANAN",
+    brief: "DETAIL PERJALANAN", when: "TANGGAL", where: "LOKASI",
+    duration: "DURASI", departure: "KEBERANGKATAN", from: "MULAI DARI",
+    person: "/ ORANG", book: "AKU MAU IKUT — PESAN TEMPAT",
     note: "Kuota dan konfirmasi keberangkatan mengikuti informasi terbaru dari tim BABAGI.",
-    call: "WAKTUNYA UNTUK DIRI SENDIRI", join: "IKUT OCEAN ESCAPE",
-    last: "Jangan hanya", last2: "melihat", last3: "laut.", lastp: "Jadilah bagian dari birunya.",
+    call: "KALI INI, PILIH DIRIMU", join: "AMBIL JATAH JEDAMU",
+    last: "Biar email", last2: "menunggu", last3: "sebentar.", lastp: "Akhir pekan ini, waktunya kamu yang jadi prioritas.",
     credit: "Citra satelit Kepulauan Biawak: Sentinel-2 / Copernicus, diolah oleh RXerself · CC BY-SA 3.0 IGO."
   },
   en: {
-    nav: "BOOK YOUR SEAT", eyebrow: "A LITTLE ESCAPE, A LOT OF BLUE",
-    line1: "OUT OF", line2: "OFFICE.", line3: "INTO THE", line4: "OCEAN.",
-    coverA: "Leave the noise.", coverB: "Find your blue.",
-    index: "BIAWAK ISLAND — INDONESIA", side: "A NOTE TO YOURSELF / 001",
-    overline: "YOU HAVE BEEN EVERYWHERE, EXCEPT HERE.",
-    manifestoA: "Too many tabs open.", manifestoB: "Not enough horizons.",
-    closeA: "Close the laptop.", closeB: "Open the sea.",
-    find: "01 — FIND YOUR ISLAND", flow: "02 — GO WITH THE FLOW", stay: "03 — STAY FOR THE MOMENT",
-    noA: "NO CHECKLISTS.", noB: "NO RUSHING.",
-    story: "Just sea, stories, and a little more life.",
-    chapter: "THE NEXT CHAPTER", discover: "DISCOVER THE TRIP",
-    brief: "YOUR ESCAPE, IN BRIEF", when: "WHEN", where: "WHERE",
-    duration: "DURATION", departure: "DEPARTURE", from: "YOUR SEAT STARTS FROM",
-    person: "/ PERSON", book: "I'M IN — BOOK MY SEAT",
+    nav: "BOOK YOUR SEAT", eyebrow: "FOR THOSE WHO KEEP SAYING: MAYBE WHEN THINGS SLOW DOWN.",
+    line1: "MONDAY TO FRIDAY", line2: "ALWAYS ON.", line3: "THIS WEEKEND", line4: "IS YOURS.",
+    coverA: "Not running away from work.", coverB: "Just making room for life.",
+    index: "BIAWAK ISLAND — INDONESIA", side: "A LITTLE REMINDER / 001",
+    overline: "FULL CALENDAR. WHEN WAS YOUR LAST DAY OFF?",
+    manifestoA: "Everything has a schedule.", manifestoB: "Except time for yourself.",
+    closeA: "Reply later.", closeB: "Be here now.",
+    find: "01 — LOOK CLOSER", flow: "02 — LEAVE THE NOTIFICATIONS", stay: "03 — BE FULLY PRESENT",
+    noA: "NO MEETINGS.", noB: "NO DEADLINES.",
+    story: "Two days to reconnect, take in the ocean, and return with a little more room to breathe.",
+    chapter: "TAKE THAT LONG-OVERDUE BREAK", discover: "EXPLORE THE ITINERARY",
+    brief: "TRIP DETAILS", when: "DATE", where: "LOCATION",
+    duration: "DURATION", departure: "DEPARTURE", from: "STARTING FROM",
+    person: "/ PERSON", book: "COUNT ME IN — BOOK A SEAT",
     note: "Availability and departure confirmation are subject to the latest update from the BABAGI team.",
-    call: "YOUR TIME IS NOW", join: "JOIN OCEAN ESCAPE",
-    last: "Don't just", last2: "scroll", last3: "the ocean.", lastp: "Be where the blue is.",
+    call: "MAKE TIME FOR YOURSELF", join: "CLAIM YOUR TIME OFF",
+    last: "Let your inbox", last2: "wait", last3: "a little.", lastp: "This weekend, make yourself the priority.",
     credit: "Biawak Islands satellite image: Sentinel-2 / Copernicus, processed by RXerself · CC BY-SA 3.0 IGO."
   }
 };
@@ -83,11 +83,11 @@ export default function OceanEscapeLanding({ go, openTrip, websiteTrips = [] }) 
     <section className="oe-trip-intro oe-pad">
       <div className="oe-trip-label"><span>{t.chapter}</span><span>02 / 04</span></div>
       <h2>OCEAN<br/><i>ESCAPE.</i></h2>
-      <div className="oe-trip-bottom"><p>{lang === "id" ? "Dua hari. Satu jeda untuk kembali seimbang." : "Two days. One island state of mind."}</p><button className="oe-outline-cta" onClick={showTrip}>{t.discover} <ArrowUpRight size={16}/></button></div>
+      <div className="oe-trip-bottom"><p>{lang === "id" ? "48 jam jauh dari rutinitas. Dekat lagi dengan hal-hal yang bikin kamu merasa hidup." : "48 hours away from the routine. Closer to what makes you feel alive."}</p><button className="oe-outline-cta" onClick={showTrip}>{t.discover} <ArrowUpRight size={16}/></button></div>
     </section>
 
     <section className="oe-details">
-      <div className="oe-details-image"><img src={photos.sea} alt={lang === "id" ? "Ombak laut biru" : "Blue ocean waves"}/><span>THE BLUE IS CALLING.</span></div>
+      <div className="oe-details-image"><img src={photos.sea} alt={lang === "id" ? "Ombak laut biru" : "Blue ocean waves"}/><span>YOUR OUT OF OFFICE MOMENT.</span></div>
       <div className="oe-details-panel">
         <div className="oe-overline">{t.brief}</div>
         <h3>Pulau Biawak<br/><i>& Pulau Gosong</i></h3>
