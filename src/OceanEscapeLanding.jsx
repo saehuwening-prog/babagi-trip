@@ -19,7 +19,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
 
   return (
     <main className="ocean-campaign oe-page">
-      <section className="oe-hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(3,24,34,.70), rgba(3,24,34,.12)), url("${photos.hero}")` }}>
+      <section className="oe-hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(0,65,91,.48), rgba(0,65,91,.04)), url("${photos.hero}")` }}>
         <div className="oe-hero-top">
           <a className="oe-brand" href="/">BABAGI<span>MINDFUL TRIP</span></a>
           <button className="oe-nav-book" onClick={startBooking}>BOOK YOUR SEAT <ArrowRight size={15}/></button>
@@ -129,7 +129,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
         <p className="oe-vendor-note">Tidak ada markup BABAGI pada layanan tambahan ini. Pembayaran layanan masuk kepada vendor lokal.</p>
       </section>
 
-      <section className="oe-ocean-care" style={{ backgroundImage: `linear-gradient(90deg,rgba(3,28,37,.88),rgba(3,28,37,.45)),url("${photos.sea}")` }}>
+      <section className="oe-ocean-care" style={{ backgroundImage: `linear-gradient(90deg,rgba(0,65,88,.62),rgba(0,65,88,.18)),url("${photos.sea}")` }}>
         <div className="oe-ocean-care-inner">
           <SectionLabel>RESPECT THE OCEAN</SectionLabel>
           <h2>Menikmati laut juga berarti<br/><i>belajar menjaganya.</i></h2>
@@ -154,7 +154,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
         </div>
       </section>
 
-      <section className="oe-final" style={{ backgroundImage: `linear-gradient(90deg,rgba(3,25,35,.82),rgba(3,25,35,.2)),url("${photos.hero}")` }}>
+      <section className="oe-final" style={{ backgroundImage: `linear-gradient(90deg,rgba(0,65,88,.56),rgba(0,65,88,.12)),url("${photos.hero}")` }}>
         <div className="oe-final-copy">
           <SectionLabel>YOUR TIME, YOUR OCEAN</SectionLabel>
           <h2>Kalau memang butuh jeda,<br/><i>mungkin ini waktunya.</i></h2>
