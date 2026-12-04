@@ -21,6 +21,22 @@ test("repository keeps one uniquely versioned canonical migration", () => {
   assert.doesNotMatch(workflow, /prepare_supabase_ci/);
 });
 
+test("live JWT integration suite covers isolated actors and cross-trip boundaries", () => {
+  const live = readFileSync("tests/security/rls-live-access.test.mjs", "utf8");
+  for (const phrase of [
+    "Operator A reads Trip A but cannot see Trip B",
+    "Operator A cannot update Trip B booking",
+    "Editor cannot read private bookings",
+    "Editor cannot read private payments",
+    "Trip Manager can manage trip schedules globally",
+    "Trip Manager can create team assignments",
+    "Owner can read bookings and payments across both trips",
+    "Owner can manage global trip schedule"
+  ]) assert.ok(live.includes(phrase), "Missing live JWT scenario: " + phrase);
+  const workflow = readFileSync(".github/workflows/security-ci.yml", "utf8");
+  assert.match(workflow, /Test real Supabase Auth JWT access by role/);
+});
+
 test("review SQL is explicitly non-persistent and does not alter schema", () => {
   assert.match(sql.trimEnd(), /rollback;\s*$/i);
   assert.doesNotMatch(sql, /\b(create|alter)\s+table\b/i);
