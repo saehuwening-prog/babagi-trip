@@ -379,3 +379,35 @@ Recommended remediation design (not applied):
 - Test positive and negative cases with at least: owner, trip manager, assigned operator, unassigned operator, trip leader, travel companion, editor, and anonymous visitor.
 
 Do not simply remove permissions from the role without testing CMS flows: the current UI calls direct table reads/writes and relies on these permissions. No production ACL, role permission, RLS policy, trigger, schema, or data changes were made during this review.
+
+
+## Phase 10 — RLS Remediation V1 prepared (review-only)
+
+Created two review artifacts on the security branch:
+- `docs/security/2026-12-rls-remediation-v1-review.sql`
+- `docs/security/2026-12-rls-remediation-v1-test-matrix.md`
+
+### Remediation design
+- Preserve existing database tables, columns, enums, indexes, data, public booking RPCs, invoice RPCs, and trigger attachments.
+- Replace permissive cross-trip alternatives with owner / active Trip Manager global access or assignment-scoped operational access.
+- Operator Trip can read and perform operational updates only for assigned trips.
+- Booking updates remain column-limited for non-owner/non-Trip-Manager callers; the trigger no longer treats the broad `trips.manage` permission alone as a global bypass.
+- Assigned operators retain access to assigned trip checklist, operational status, notes, report, booking, manifest, invoice, and payment summary reads.
+- Invoice direct mutation and participant direct mutation are reserved for owner / Trip Manager in V1; public invoice RPCs and trigger-based invoice/payment processing are unchanged.
+- Payment verification remains separate from payment read access and remains controlled by the existing verification trigger plus `payments.verify` permission.
+- Team assignment create/delete is restricted to owner / Trip Manager; assigned members can read their own/assigned team context.
+- Trip schedule/product editing and trip-to-destination management are restricted to owner / Trip Manager; public published content remains public, and assigned users can read their assigned schedule.
+- Existing content editor policies are not modified.
+
+### Safety and validation status
+- The SQL review file contains only policy replacements and `CREATE OR REPLACE FUNCTION` for the existing booking trigger function. It creates no tables, columns, enums, indexes, or data.
+- The SQL file ends with `ROLLBACK` intentionally; it is a rehearsal draft and cannot persist changes as written.
+- The test matrix includes positive, negative, role-boundary, public-flow, and CMS regression scenarios.
+- No SQL has been executed against production. No RLS policy, role permission, trigger, schema, or data has been changed.
+- The draft still requires syntax/application testing on an isolated database with representative authenticated JWTs. A static policy review is not proof that all frontend workflows pass.
+
+### Important open validation
+- Confirm the CMS route for Operator Trip can open assigned trip workspaces without relying on global trip schedule/product editing or team assignment mutation.
+- Confirm Trip Leader and Travel Companion read/write capabilities against actual operating procedures before production rollout.
+- Confirm no additional permissive policies on the affected tables preserve cross-trip access; re-run a complete policy inventory immediately before any deployment.
+- CI build and type-check do not execute SQL or prove RLS behavior. Production rollout remains blocked pending isolated integration tests and explicit approval.
