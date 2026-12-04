@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const sql = readFileSync("docs/security/2026-12-rls-remediation-v1-review.sql", "utf8");
 const matrix = readFileSync("docs/security/2026-12-rls-remediation-v1-test-matrix.md", "utf8");
@@ -12,6 +12,14 @@ function policyBlock(name) {
   const end = sql.indexOf(";", start);
   return sql.slice(start, end + 1);
 }
+
+test("repository keeps one uniquely versioned canonical migration", () => {
+  const migrations = readdirSync("supabase/migrations").filter((name) => name.endsWith(".sql"));
+  assert.deepEqual(migrations, ["20261204000000_babagi_platform_baseline.sql"]);
+  assert.match(migrations[0], /^\d{14}_[a-z0-9_]+\.sql$/);
+  const workflow = readFileSync(".github/workflows/security-ci.yml", "utf8");
+  assert.doesNotMatch(workflow, /prepare_supabase_ci/);
+});
 
 test("review SQL is explicitly non-persistent and does not alter schema", () => {
   assert.match(sql.trimEnd(), /rollback;\s*$/i);
