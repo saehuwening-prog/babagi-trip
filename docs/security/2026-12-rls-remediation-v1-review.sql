@@ -660,6 +660,79 @@ begin
 end;
 $function$;
 
+-- 12) Fail the rehearsal if any known legacy permissive policy survived,
+-- or if a required scoped replacement is missing.
+do $rls_assert$
+declare
+  leftovers text;
+  missing text;
+begin
+  select string_agg(tablename || '.' || policyname, ', ' order by tablename, policyname)
+    into leftovers
+  from pg_policies
+  where schemaname = 'public'
+    and (
+      (tablename = 'bookings' and policyname in (
+        'Admins and editors read bookings','Admins and editors manage bookings',
+        'Admin and Operator read bookings','Admin manages bookings','Operator updates booking workflow'
+      ))
+      or (tablename = 'participants' and policyname in (
+        'Admins and editors read bookings','Admins and editors manage participants',
+        'Admin and Operator read participants','Admin manages participants',
+        'Authorized users manage assigned participants'
+      ))
+      or (tablename = 'payments' and policyname in (
+        'Admins and editors read bookings','Admins and editors manage payments',
+        'Admin and Operator read payments','Admin manages payments'
+      ))
+      or (tablename = 'trip_schedules' and policyname in (
+        'Editors manage trips','Admin and Operator manage trips'
+      ))
+      or (tablename = 'trip_schedule_destinations' and policyname in (
+        'Editors manage trip destination links','Admin and Operator manage trip destination links'
+      ))
+    );
+
+  if leftovers is not null then
+    raise exception 'Legacy permissive policies remain: %', leftovers;
+  end if;
+
+  select string_agg(required.tablename || '.' || required.policyname, ', ')
+    into missing
+  from (values
+    ('bookings','Authorized users read assigned bookings'),
+    ('bookings','Authorized users update assigned bookings'),
+    ('bookings','Authorized users insert bookings'),
+    ('invoices','Authorized users read assigned invoices'),
+    ('invoices','Authorized users manage invoices'),
+    ('participants','Authorized users read assigned participants'),
+    ('participants','Trip operations manage participants'),
+    ('payments','Authorized users read assigned payments'),
+    ('payments','Authorized users verify payments'),
+    ('trip_schedules','Authorized users manage trips'),
+    ('trip_schedules','Public reads published trips'),
+    ('trip_schedule_destinations','Authorized users manage trip destination links'),
+    ('trip_schedule_destinations','Public reads published trip destination links'),
+    ('cms_trip_assignments','Authorized users read trip assignments'),
+    ('cms_trip_assignments','Trip managers manage assignments'),
+    ('trip_operations','Trip operations manage scoped'),
+    ('trip_checklist_items','Trip checklist update scoped'),
+    ('trip_leader_notes','Trip notes insert scoped'),
+    ('trip_post_reports','Trip reports write scoped')
+  ) as required(tablename, policyname)
+  where not exists (
+    select 1 from pg_policies p
+    where p.schemaname = 'public'
+      and p.tablename = required.tablename
+      and p.policyname = required.policyname
+  );
+
+  if missing is not null then
+    raise exception 'Required scoped policies missing: %', missing;
+  end if;
+end;
+$rls_assert$;
+
 -- 12) Review snapshot. This query must show the intended policy set.
 select tablename, policyname, cmd, roles, qual, with_check
 from pg_policies
