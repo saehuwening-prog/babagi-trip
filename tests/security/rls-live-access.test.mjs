@@ -102,10 +102,13 @@ on conflict (id) do update set
 insert into public.programs (id,slug,name,program_type,status)
 values (${sqlLiteral(program)}::uuid,'ci-security-${suffix}','CI Security Fixture','test','draft');
 
-insert into public.trip_schedules (id,program_id,slug,title,status,price_per_person,booking_fee_per_person,quota)
+insert into public.trip_products (id,program_id,title,slug,publication_status)
+values ('90000000-0000-4000-8000-000000000009'::uuid,${sqlLiteral(program)}::uuid,'CI Security Product','ci-security-product-${suffix}','draft');
+
+insert into public.trip_schedules (id,program_id,trip_product_id,slug,title,status,price_per_person,booking_fee_per_person,quota)
 values
- (${sqlLiteral(tripA)}::uuid,${sqlLiteral(program)}::uuid,'ci-trip-a-${suffix}','CI Trip A','draft',100000,20000,10),
- (${sqlLiteral(tripB)}::uuid,${sqlLiteral(program)}::uuid,'ci-trip-b-${suffix}','CI Trip B','draft',100000,20000,10);
+ (${sqlLiteral(tripA)}::uuid,${sqlLiteral(program)}::uuid,'90000000-0000-4000-8000-000000000009'::uuid,'ci-trip-a-${suffix}','CI Trip A','draft',100000,20000,10),
+ (${sqlLiteral(tripB)}::uuid,${sqlLiteral(program)}::uuid,'90000000-0000-4000-8000-000000000009'::uuid,'ci-trip-b-${suffix}','CI Trip B','draft',100000,20000,10);
 
 insert into public.cms_trip_assignments (trip_schedule_id,profile_id,assignment_role,assigned_by)
 values
