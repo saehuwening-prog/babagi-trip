@@ -129,7 +129,6 @@ values
 `);
 
 const tokens = {};
-for (const actor of Object.values(actors)) tokens[actor.roleKey + ":" + actor.id] = await signIn(actor);
 for (const key of Object.keys(actors)) tokens[key] = await signIn(actors[key]);
 
 async function get(actorKey, table, query) {
