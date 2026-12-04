@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
   const roleKey = typeof input.role_key === "string" ? input.role_key.trim() : "";
 
   if (fullName.length < 2 || fullName.length > 100) return respond({ error: "Nama lengkap harus 2–100 karakter." }, 400);
-  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return respond({ error: "Format email tidak valid." }, 400);
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return respond({ error: "Format email tidak valid." }, 400);
   if (password.length < 8 || password.length > 128) return respond({ error: "Password awal harus 8–128 karakter." }, 400);
   if (!["editor", "operator_trip"].includes(roleKey)) {
     return respond({ error: "Untuk tahap ini, hanya jabatan Editor Konten dan Operator Trip yang dapat dibuat dari formulir." }, 400);
