@@ -33,6 +33,19 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+  rls-remediation-static-tests:
+    name: RLS Remediation V1 static policy tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run RLS policy and test-matrix checks
+        run: node --test tests/security/rls-remediation-v1.test.mjs
+
   edge-function-check:
     name: Edge Function type check
     runs-on: ubuntu-latest
