@@ -244,7 +244,10 @@ with check (
 
 drop policy if exists "Public reads published trips" on public.trip_schedules;
 create policy "Public reads published trips"
-on public.trip_schedules for select to anon, authenticated
+on public.trip_schedules for select to anon
+using (status = 'published'::public.trip_status);
+create policy "Authenticated reads published or assigned trips"
+on public.trip_schedules for select to authenticated
 using (
   status = 'published'::public.trip_status
   or public.current_user_is_owner()
@@ -254,10 +257,7 @@ using (
     where p.id = auth.uid() and p.account_status = 'active'
       and r.role_key = 'trip_manager'
   )
-  or (
-    auth.uid() is not null
-    and public.current_user_assigned_to_trip(id)
-  )
+  or public.current_user_assigned_to_trip(id)
 );
 
 drop policy if exists "Authorized users manage trip products" on public.trip_products;
@@ -284,7 +284,10 @@ with check (
 
 drop policy if exists "Public reads published trip products" on public.trip_products;
 create policy "Public reads published trip products"
-on public.trip_products for select to anon, authenticated
+on public.trip_products for select to anon
+using (publication_status = 'published');
+create policy "Authenticated reads published trip products"
+on public.trip_products for select to authenticated
 using (
   publication_status = 'published'
   or public.current_user_is_owner()
@@ -321,7 +324,16 @@ with check (
 
 drop policy if exists "Public reads published trip destination links" on public.trip_schedule_destinations;
 create policy "Public reads published trip destination links"
-on public.trip_schedule_destinations for select to anon, authenticated
+on public.trip_schedule_destinations for select to anon
+using (
+  exists (
+    select 1 from public.trip_schedules t
+    where t.id = trip_schedule_destinations.trip_schedule_id
+      and t.status = 'published'::public.trip_status
+  )
+);
+create policy "Authenticated reads published or assigned trip destination links"
+on public.trip_schedule_destinations for select to authenticated
 using (
   exists (
     select 1 from public.trip_schedules t
@@ -335,10 +347,30 @@ using (
     where p.id = auth.uid() and p.account_status = 'active'
       and r.role_key = 'trip_manager'
   )
-  or (
-    auth.uid() is not null
-    and public.current_user_assigned_to_trip(trip_schedule_id)
+  or public.current_user_assigned_to_trip(trip_schedule_id)
+);
+
+-- Public translations must not invoke authenticated helper functions
+-- under the anon database role. Keep the editor bypass for authenticated users.
+drop policy if exists "Public read translations for published trips" on public.trip_schedule_translations;
+create policy "Public read translations for published trips"
+on public.trip_schedule_translations for select to anon
+using (
+  exists (
+    select 1 from public.trip_schedules t
+    where t.id = trip_schedule_translations.trip_schedule_id
+      and t.status = 'published'::public.trip_status
   )
+);
+create policy "Authenticated read translations for published trips or editors"
+on public.trip_schedule_translations for select to authenticated
+using (
+  exists (
+    select 1 from public.trip_schedules t
+    where t.id = trip_schedule_translations.trip_schedule_id
+      and t.status = 'published'::public.trip_status
+  )
+  or public.current_user_can_edit_content()
 );
 
 -- 7) Operational workspace tables: retain assigned-trip read/write access.
