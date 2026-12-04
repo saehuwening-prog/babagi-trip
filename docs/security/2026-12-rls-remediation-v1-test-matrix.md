@@ -95,3 +95,9 @@ Do not use real participant or payment data in test fixtures.
 - Confirm trip leader and travel companion permissions align with their actual workflow, not just current permission labels.
 - Confirm payment verification remains owner-only unless a separately approved verifier role is introduced.
 - Confirm any additional RLS policies not included in the initial policy snapshot are not granting broader access.
+
+## Legacy policy cleanup verified during review
+
+The isolated remediation script explicitly drops legacy permissive policies on bookings, participants, payments, trip schedules, and trip-to-destination links before creating the scoped replacements. This is required because permissive PostgreSQL policies combine with OR; an older broad policy would otherwise continue granting access even when a new restrictive-looking policy is added.
+
+The cleanup remains inside the review transaction and is rolled back by the CI rehearsal. It has not been applied to production.
