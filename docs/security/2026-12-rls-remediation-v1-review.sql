@@ -18,6 +18,33 @@
 
 begin;
 
+-- Remove legacy permissive policies before creating scoped replacements.
+-- PostgreSQL combines permissive policies with OR; leaving any of these in
+-- place would preserve the older global/editor/operator access paths.
+drop policy if exists "Admins and editors read bookings" on public.bookings;
+drop policy if exists "Admins and editors manage bookings" on public.bookings;
+drop policy if exists "Admin and Operator read bookings" on public.bookings;
+drop policy if exists "Admin manages bookings" on public.bookings;
+drop policy if exists "Operator updates booking workflow" on public.bookings;
+
+drop policy if exists "Admins and editors read bookings" on public.participants;
+drop policy if exists "Admins and editors manage participants" on public.participants;
+drop policy if exists "Admin and Operator read participants" on public.participants;
+drop policy if exists "Admin manages participants" on public.participants;
+drop policy if exists "Authorized users manage assigned participants" on public.participants;
+
+drop policy if exists "Admins and editors read bookings" on public.payments;
+drop policy if exists "Admins and editors manage payments" on public.payments;
+drop policy if exists "Admin and Operator read payments" on public.payments;
+drop policy if exists "Admin manages payments" on public.payments;
+
+drop policy if exists "Editors manage trips" on public.trip_schedules;
+drop policy if exists "Admin and Operator manage trips" on public.trip_schedules;
+drop policy if exists "Editors manage trip destination links" on public.trip_schedule_destinations;
+drop policy if exists "Admin and Operator manage trip destination links" on public.trip_schedule_destinations;
+
+
+
 -- 1) Bookings: assigned-trip scope for operational users.
 drop policy if exists "Authorized users insert bookings" on public.bookings;
 create policy "Authorized users insert bookings"
