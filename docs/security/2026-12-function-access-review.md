@@ -286,3 +286,24 @@ No production writes were performed. No ACL or search_path changes were applied.
 - The public invoice RPC returns booking/contact/participant details to a holder of its UUID token; review token entropy, exposure in URLs/logs, and response minimization before considering this public API fully hardened.
 - The public invoice-by-booking RPC matches booking code and email; assess enumeration/rate-limiting protections separately.
 - The public booking RPC invokes `expire_expired_booking_holds` under its SECURITY DEFINER owner context. Confirm its owner and function body remain trusted before changing its execution ACL.
+
+
+## Phase 7 — Public invoice and booking RPC review (read-only)
+
+The connected production catalog was rechecked without writes:
+
+- `create_public_booking(uuid,text,text,text,text[])`, `get_public_invoice_by_booking(text,text)`, and `get_public_invoice_by_token(uuid)` each have explicit EXECUTE grants to `anon` and `authenticated`. These grants are intentional for the public booking/invoice experience and must be preserved until the frontend flow is deliberately redesigned.
+- `expire_expired_booking_holds(uuid)` is SECURITY DEFINER, owned by `postgres`, and executable only by `service_role` in the API ACL. The public booking function calls it inside its own SECURITY DEFINER execution context; do not grant it to anon.
+- Booking codes are generated with 4 random bytes (8 hexadecimal characters) appended to a date prefix. This is 32 bits of random suffix. The invoice recovery RPC accepts booking code plus booker email and returns the invoice public token. No dedicated rate-limit/attempt table was found in the public schema during this check.
+- The token-based invoice RPC uses a UUID public token and returns booking contact fields and participant names to its bearer. This is a bearer-link design; the UUID format is consistent with a high-entropy random token, but URL/referrer/log exposure and data minimization still need frontend and operational review.
+- The invoice recovery route is a higher-priority abuse/enumeration concern than the token lookup itself because it converts a booking code plus email into the bearer token and no database-backed attempt counter was found. Do not remove this route without replacing the user-facing invoice recovery flow.
+
+### Recommended next engineering change (not applied)
+
+Design a narrowly scoped abuse-control layer for invoice recovery, ideally at an edge/API boundary with bounded attempts and generic responses. Validate the real frontend call path and deployment configuration before choosing the enforcement point. Do not introduce a new production table or schema migration until the approach is tested in an isolated database and explicitly approved.
+
+### CI result
+
+GitHub Actions run `47264502004` completed successfully: frontend production build passed and Deno type-check of `admin-create-user` passed. The workflow currently uses `npm install --no-audit --no-fund` because the checked-in lockfile root metadata does not include the current `@supabase/supabase-js` dependency; npm reconciles dependencies in the runner before building. This proves the current branch builds, but lockfile reproducibility still needs a dedicated cleanup.
+
+No production SQL writes, ACL changes, schema changes, or Edge Function deployments were performed.
