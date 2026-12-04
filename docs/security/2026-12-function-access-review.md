@@ -180,3 +180,28 @@ Current inspected RLS policies for these tables use authenticated role scoping a
 3. Prepare Edge Function fix for actor account status and fail-closed role lookup.
 4. Run tests for public booking/invoice and CMS workflows before applying to production.
 5. Run Security Advisor and re-check the exact affected grants after any approved application.
+
+
+## Phase 3 — Exact ACL inventory and remediation draft
+
+A live ACL inventory was collected from `pg_proc.proacl` and effective privileges were checked with `has_function_privilege`.
+
+Important confirmed states:
+- The three public booking/invoice RPCs have explicit `anon` and `authenticated` EXECUTE grants. They do not need PUBLIC execution.
+- `current_user_assigned_to_trip`, `current_user_has_permission`, and `current_user_is_owner` already have explicit authenticated grants.
+- `current_user_can_edit_content`, `current_user_can_operate_trips`, `current_user_is_admin`, and `current_user_role` currently rely on PUBLIC execution. The proposed ACL script explicitly grants these to authenticated before removing PUBLIC/anon.
+- Trigger-only functions with PUBLIC grants were identified and listed individually; the proposed script removes direct API execution without dropping trigger bindings.
+- `expire_expired_booking_holds(uuid)` is service_role-only in the inspected ACL.
+- The public-schema default function ACLs show separate owners. The project has a `postgres` default function ACL limited to postgres, while `supabase_admin` defaults are managed separately. Do not alter Supabase-managed role defaults as part of this change.
+- `set_updated_at()` is SECURITY INVOKER, attached to triggers, and its body only assigns `NEW.updated_at := now()`. A narrow `search_path=pg_catalog` setting is drafted.
+
+Prepared files:
+- `docs/security/2026-12-function-access-remediation.sql`
+- `docs/security/2026-12-function-access-rollback.sql`
+
+Both are review-only drafts. The remediation script contains an explicit verification query and requires manual COMMIT only after expected ACL results and application tests. No SQL was executed against production.
+
+Caution:
+- The trigger-only classification is based on the inspected catalog. Before application, re-run the trigger attachment and ACL inventory in the same session/window.
+- The SQL draft must be validated against the exact live function signatures and tested on a non-production database or an isolated clone before production application.
+- Do not change default privileges globally or alter Supabase-managed `supabase_admin` defaults.
