@@ -17,7 +17,7 @@ Never copy production rows, Auth users, payment proof files, API keys, service-r
 ## Automated checks
 
 The repository CI workflow is intended to run:
-- locked dependency installation with `npm ci`;
+- dependency installation (the checked-in npm lockfile currently needs reconciliation);
 - frontend production build with `npm run build`;
 - Deno type-check of `supabase/functions/admin-create-user/index.ts`.
 
