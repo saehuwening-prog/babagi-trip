@@ -83,3 +83,17 @@ test("test matrix covers cross-trip denial and booking/invoice regressions", () 
     assert.ok(matrix.includes(phrase), "Missing case: " + phrase);
   }
 });
+
+test("legacy permissive policies are removed before scoped replacements", () => {
+  for (const phrase of [
+    'drop policy if exists "Admins and editors manage bookings" on public.bookings',
+    'drop policy if exists "Admin and Operator read bookings" on public.bookings',
+    'drop policy if exists "Operator updates booking workflow" on public.bookings',
+    'drop policy if exists "Admins and editors manage participants" on public.participants',
+    'drop policy if exists "Admins and editors manage payments" on public.payments',
+    'drop policy if exists "Admin and Operator manage trips" on public.trip_schedules',
+    'drop policy if exists "Admin and Operator manage trip destination links" on public.trip_schedule_destinations'
+  ]) {
+    assert.ok(sql.toLowerCase().includes(phrase.toLowerCase()), "Missing legacy policy removal: " + phrase);
+  }
+});
