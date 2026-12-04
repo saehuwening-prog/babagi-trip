@@ -421,3 +421,14 @@ Created two review artifacts on the security branch:
 - This is static source validation, not execution of RLS policies by PostgreSQL and not an authenticated PostgREST/JWT integration test. The repository does not currently contain `supabase/config.toml`; a reproducible isolated Supabase stack/test fixture still needs to be built before claiming end-to-end RLS verification.
 - A specific compatibility safeguard was added to the SQL review draft: public `anon` read policies for schedules, products, destinations, and translations no longer call authenticated helper functions. This prevents anonymous public reads from depending on helper EXECUTE grants if the separate function ACL hardening is later applied.
 - No production database writes, migrations, role-permission edits, policy changes, or Edge Function deployments were performed.
+
+
+## Phase 12 — Canonical migration consolidation and isolated CI
+
+- Consolidated the 31 historical SQL migration files into one canonical baseline: `supabase/migrations/20261204000000_babagi_platform_baseline.sql`.
+- The consolidation preserves the previously CI-validated filename execution order and SQL contents, including the later booking, invoice, checklist, CMS/RBAC, and trip-operations changes.
+- Removed the 31 original migration files and deleted `scripts/security/prepare_supabase_ci.py`; CI no longer renumbers migration files or creates a temporary normalized migration history.
+- Updated `.github/workflows/security-ci.yml` to copy the single canonical migration directly into a disposable Supabase CLI workdir.
+- The branch remains isolated; no production database, Auth users, production data, production schema, RLS policies, or Edge Functions were changed.
+- Previous validation before consolidation: GitHub Actions run `47267421157` passed all four jobs, including full application of the 31-file migration history and RLS Remediation V1 SQL rollback validation.
+- Required next validation: rerun all CI jobs against the new single-file baseline. Do not treat the pre-consolidation CI pass as proof that the consolidated file passes until the new run completes.
