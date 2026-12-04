@@ -331,3 +331,51 @@ No production SQL writes, ACL changes, schema changes, or Edge Function deployme
 - CI must pass after this commit.
 - Test in an isolated environment: successful booking returns a valid invoice token; wrong booking code/email returns no token; invoice token returns only the intended invoice; malformed/unknown token returns generic not-found; token is not written to application logs; browser navigation from invoice page sends no Referer header.
 - Any DB-backed attempt limiter, token rotation/expiry, or public RPC contract change requires a migration design, isolated integration tests, and explicit approval before production rollout.
+
+
+## Phase 9 — Live RLS and trigger scope review (read-only)
+
+### High-priority finding: operational roles currently receive broad cross-trip access
+
+The live role-permission rows and RLS policies were inspected together. The current `operator_trip` role has these relevant permissions:
+- `bookings.manage`
+- `bookings.read_assigned`
+- `participants.read_assigned`
+- `payments.read`
+- `trips.manage`
+- `trips.read_assigned`
+
+Because the policies use global permission checks as an alternative to assignment checks, these permissions currently broaden access beyond assigned trips:
+
+1. **Bookings SELECT:** the policy allows a user with both `bookings.manage` and `trips.manage` to read any booking, without requiring assignment to that booking's trip.
+2. **Bookings UPDATE:** the same global permission combination bypasses the trip-assignment predicate. The `guard_scoped_booking_update` trigger still restricts the columns an ordinary non-owner/non-`trips.manage` user may change, but an operator who has `trips.manage` bypasses that trigger's scoped-column restriction. The trigger does not restore trip-level scoping.
+3. **Invoices:** the SELECT policy's `bookings.manage AND trips.manage` alternative is global. The separate ALL policy allows any user with `bookings.manage` to manage invoice rows; the current operator role has this permission.
+4. **Participants:** the SELECT policy's `trips.manage AND participants.read_assigned` alternative is global. The ALL policy uses the same global pair, so the current operator role can manage participant rows across trips.
+5. **Payments SELECT:** the SELECT policy's `current_user_assigned_to_trip(...) OR current_user_has_permission('trips.manage')` condition means an operator with `trips.manage` can read payments for bookings outside their assignments, provided they also have `payments.read`.
+6. **Trip schedules and trip products:** their ALL policies allow any authenticated user with `trips.manage` to manage all rows. The current operator role has this permission.
+7. **Trip assignments:** the ALL policy allows any user with `trips.manage` to manage assignments across trips. The current operator role has this permission.
+
+This is not a UI-only concern: these are live database RLS predicates. A client-side filter cannot constrain direct Data API access.
+
+### Trigger controls confirmed
+
+- `guard_payment_verification_update()` allows owner or `payments.verify`; non-owner verifiers may change only `verified_by`, `verified_at`, and `verification_notes`, and `verified_by` must equal `auth.uid()`. The current `operator_trip` role does not have `payments.verify`, so it cannot use the direct payment UPDATE policy to verify payments.
+- `guard_cms_trip_assignment()` validates that the assigned profile is active and that its primary CMS role key matches `assignment_role`. It does not itself check whether the caller is authorized for that trip; the RLS policy is the relevant caller authorization boundary.
+- `guard_scoped_booking_update()` has a broader bypass for anyone with `trips.manage`; therefore its intended assigned-trip restriction does not apply to the current operator role.
+- The trigger functions remain attached; this review did not modify them.
+
+### Risk and recommended design
+
+**Priority: high — cross-trip confidentiality and operational integrity.**
+
+The live role map treats `trips.manage` and `bookings.manage` as global powers, while the product workflow expects operational staff to work on trips they are assigned to. The current RLS policies therefore do not enforce that expectation for `operator_trip`.
+
+Recommended remediation design (not applied):
+- Separate global management permissions (owner/trip manager) from assigned-trip operational permissions.
+- For operator-trip actions, require `current_user_assigned_to_trip(parent_trip_id)` in both USING and WITH CHECK where appropriate.
+- Scope child tables (bookings, invoices, participants, payments, notes, reports, checklist, transport) through their parent trip schedule.
+- Restrict trip schedule/product and assignment management to owner or designated trip manager; allow an operator only the operational actions intended for an assigned trip.
+- Preserve payment verification as a separate permission and keep the existing verification trigger restrictions.
+- Test positive and negative cases with at least: owner, trip manager, assigned operator, unassigned operator, trip leader, travel companion, editor, and anonymous visitor.
+
+Do not simply remove permissions from the role without testing CMS flows: the current UI calls direct table reads/writes and relies on these permissions. No production ACL, role permission, RLS policy, trigger, schema, or data changes were made during this review.
