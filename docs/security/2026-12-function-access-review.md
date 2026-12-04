@@ -411,3 +411,13 @@ Created two review artifacts on the security branch:
 - Confirm Trip Leader and Travel Companion read/write capabilities against actual operating procedures before production rollout.
 - Confirm no additional permissive policies on the affected tables preserve cross-trip access; re-run a complete policy inventory immediately before any deployment.
 - CI build and type-check do not execute SQL or prove RLS behavior. Production rollout remains blocked pending isolated integration tests and explicit approval.
+
+
+## Phase 11 — RLS V1 static CI validation
+
+- Added `tests/security/rls-remediation-v1.test.mjs` with 8 Node built-in test cases covering review-only rollback/schema invariants, booking assignment scoping, child-table scoping through parent bookings, separate payment verification permission, operational workspace scoping, manager-only global management, anonymous published-content policy separation, booking-trigger privilege boundary, and required negative/regression matrix entries.
+- Added a dedicated `rls-remediation-static-tests` job to `.github/workflows/security-ci.yml`.
+- GitHub Actions run `47267117304`: RLS Remediation V1 static policy tests passed; Edge Function type check passed. Frontend build was still running at the time of this audit update.
+- This is static source validation, not execution of RLS policies by PostgreSQL and not an authenticated PostgREST/JWT integration test. The repository does not currently contain `supabase/config.toml`; a reproducible isolated Supabase stack/test fixture still needs to be built before claiming end-to-end RLS verification.
+- A specific compatibility safeguard was added to the SQL review draft: public `anon` read policies for schedules, products, destinations, and translations no longer call authenticated helper functions. This prevents anonymous public reads from depending on helper EXECUTE grants if the separate function ACL hardening is later applied.
+- No production database writes, migrations, role-permission edits, policy changes, or Edge Function deployments were performed.
