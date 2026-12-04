@@ -205,3 +205,32 @@ Caution:
 - The trigger-only classification is based on the inspected catalog. Before application, re-run the trigger attachment and ACL inventory in the same session/window.
 - The SQL draft must be validated against the exact live function signatures and tested on a non-production database or an isolated clone before production application.
 - Do not change default privileges globally or alter Supabase-managed `supabase_admin` defaults.
+
+
+## Phase 4 — Edge Function hardening draft
+
+Updated branch copy:
+- `supabase/functions/admin-create-user/index.ts`
+
+Changes prepared on the security branch:
+1. Require `actor.account_status === 'active'` for every actor before evaluating owner/legacy-admin bypass.
+2. Fail closed if an actor has a `primary_role_id` but its CMS role lookup errors.
+3. Validate request body shape and reject declared content length above 16 KiB.
+4. Bound full name (2–100 chars), email (max 254 chars), and password (8–128 chars).
+5. Require the audit-log insert to succeed; if it fails, delete the newly created Auth user and return an error rather than reporting a successful unaudited creation.
+6. Keep the allowed new roles limited to `editor` and `operator_trip`.
+7. Keep current CORS wildcard unchanged pending verification of actual production and preview origins. Do not guess allowed domains.
+
+Verification performed:
+- Re-fetched the branch file after commit.
+- Confirmed active-account check appears before owner bypass.
+- Confirmed fail-closed role lookup, input bounds, and audit failure handling are present.
+- Corrected and re-checked email regex escaping.
+
+Not yet performed:
+- No Deno typecheck or Edge Function deploy.
+- No integration test with active/suspended owner/admin and permissioned/non-permissioned users.
+- No rate limiting; this requires a separately reviewed approach.
+- No production Edge Function update.
+
+This is a code draft only and must be tested before deployment.
