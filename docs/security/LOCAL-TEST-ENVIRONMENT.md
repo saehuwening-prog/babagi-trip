@@ -1,35 +1,32 @@
 # BABAGI — Security Test Environment
 
-Status: reference only. This document is not a task list for the BABAGI owner.
+Status: automated isolated CI environment is active on the security branch.
 
 ## Current approach
 
-Security work is being handled through the connected GitHub repository and read-only Supabase catalog inspection wherever possible. The owner should not need to install Docker, Supabase CLI, or run terminal commands for routine review.
+The repository now has one canonical Supabase baseline migration:
+`supabase/migrations/20261204000000_babagi_platform_baseline.sql`.
 
-The hosted Supabase project `babagi-platform` is production. It remains unchanged during this review.
+It consolidates the previously separate migration history into a single ordered SQL file. The old 31 migration files and the CI-only migration renumbering script have been removed. GitHub Actions now copies the canonical migration directly into a disposable Supabase CLI workdir and applies it to a temporary PostgreSQL database.
+
+No Docker, Supabase CLI, or terminal setup is required from the BABAGI owner.
 
 ## Safety boundary
 
-No production SQL writes, DDL, ACL changes, Edge Function deployments, secret changes, or data exports are authorized by this document.
+The hosted Supabase project `babagi-platform` is production and remains untouched by this workflow. The CI stack is created on the GitHub-hosted runner and stopped after each run.
 
 Never copy production rows, Auth users, payment proof files, API keys, service-role/secret keys, database passwords, or customer personal data into a test environment.
 
 ## Automated checks
 
-The repository CI workflow is intended to run:
-- dependency installation (the checked-in npm lockfile currently needs reconciliation);
-- frontend production build with `npm run build`;
+The security workflow runs:
+- frontend production build;
+- canonical Supabase migration application on a disposable database;
+- RLS Remediation V1 SQL validation inside a transaction that rolls back;
+- RLS static policy/test-matrix checks;
 - Deno type-check of `supabase/functions/admin-create-user/index.ts`.
 
-These checks validate application compilation only. They do not prove database RLS, function ACL, trigger behavior, Edge Function runtime secrets, or end-to-end booking/payment behavior.
-
-## Isolated database testing
-
-A disposable local Supabase stack may be useful later for database ACL and trigger integration tests. It is an engineering fallback, not a prerequisite for the owner to perform manually.
-
-Before creating such an environment, the engineering workflow must first establish whether the repository contains a complete and reproducible migration baseline. Do not invent a baseline, restore production user/customer data, or connect destructive local commands to the hosted production project.
-
-If local database testing cannot be automated from the repository, report the exact blocker and offer the smallest possible owner approval/action only when genuinely necessary.
+A successful migration and rollback rehearsal validates schema construction and SQL application. It is not a substitute for authenticated PostgREST/JWT integration tests of every role and data-access path.
 
 ## Production safeguards
 
