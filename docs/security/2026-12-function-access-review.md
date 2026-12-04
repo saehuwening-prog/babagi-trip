@@ -307,3 +307,27 @@ Design a narrowly scoped abuse-control layer for invoice recovery, ideally at an
 GitHub Actions run `47264502004` completed successfully: frontend production build passed and Deno type-check of `admin-create-user` passed. The workflow currently uses `npm install --no-audit --no-fund` because the checked-in lockfile root metadata does not include the current `@supabase/supabase-js` dependency; npm reconciles dependencies in the runner before building. This proves the current branch builds, but lockfile reproducibility still needs a dedicated cleanup.
 
 No production SQL writes, ACL changes, schema changes, or Edge Function deployments were performed.
+
+
+## Phase 8 — Public invoice token flow and referrer hardening
+
+### Verified frontend call path
+- `src/main.jsx` calls `get_public_invoice_by_booking(p_booking_code, p_booker_email)` immediately after `create_public_booking` succeeds. It is not currently a separate customer-facing invoice-recovery form.
+- The returned token is placed in the same-origin path `/invoice/<token>`; `PublicInvoicePage` then calls `get_public_invoice_by_token`.
+- Therefore, this lookup is part of the live registration handoff. Do not add rate limiting or change its response semantics in a way that can break a successful booking without a replacement flow and isolated tests.
+- Current invoice page renders booker name, email, phone, participant names, trip details, and payment summary. Treat the URL token as a bearer credential and avoid logging or sharing it.
+
+### Token generation
+- Read-only catalog inspection confirms `invoices.public_token` is NOT NULL with default `gen_random_uuid()`.
+- This is materially stronger than the 32-bit booking-code suffix and is the token used to access invoice details. The booking-code + email lookup still exposes whether a matching pair exists through token/null behavior; avoid treating the booking code as a secret.
+- No public invoice-recovery UI was found in `src/main.jsx`; current flow obtains the token directly after booking creation.
+
+### Implemented frontend mitigation
+- Added `<meta name="referrer" content="no-referrer" />` to `index.html` so the invoice URL (including bearer token) is not sent as a Referer header on subsequent navigations/resource requests supported by browser policy.
+- This does NOT protect against browser history, screenshots, copied links, hosting/access logs, browser extensions, or token disclosure by the user. It is defense-in-depth, not a substitute for token expiry/revocation or access logging controls.
+- No production Supabase SQL, grants, schema, or Edge Function deployment was changed.
+
+### Required verification / next design gate
+- CI must pass after this commit.
+- Test in an isolated environment: successful booking returns a valid invoice token; wrong booking code/email returns no token; invoice token returns only the intended invoice; malformed/unknown token returns generic not-found; token is not written to application logs; browser navigation from invoice page sends no Referer header.
+- Any DB-backed attempt limiter, token rotation/expiry, or public RPC contract change requires a migration design, isolated integration tests, and explicit approval before production rollout.
