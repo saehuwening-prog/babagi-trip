@@ -84,6 +84,12 @@ test("test matrix covers cross-trip denial and booking/invoice regressions", () 
   }
 });
 
+test("isolated SQL rehearsal asserts no legacy policy survives and required scoped policies exist", () => {
+  assert.match(sql, /Legacy permissive policies remain/i);
+  assert.match(sql, /Required scoped policies missing/i);
+  assert.match(sql, /from pg_policies/i);
+});
+
 test("legacy permissive policies are removed before scoped replacements", () => {
   for (const phrase of [
     'drop policy if exists "Admins and editors manage bookings" on public.bookings',
