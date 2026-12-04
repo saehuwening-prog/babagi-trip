@@ -264,3 +264,25 @@ Test boundary decision:
 - Only one hosted Supabase project exists: `babagi-platform`. It is production.
 - No production SQL or Edge Function deployment will be used for testing.
 - Before applying ACL changes, run a local/isolated test environment and validate public booking/invoice, authenticated RLS helpers, CMS RPCs, payment verification, team assignment, booking updates, auth-user trigger, invoice trigger, checklist trigger, and updated_at triggers.
+
+
+## Phase 6 — Live production recheck (read-only)
+
+Read-only inspection of the connected production project reconfirmed the following:
+
+- The active `admin-create-user` Edge Function is still version 4 with `verify_jwt=false` and contains the previous owner/account-status ordering. The corrected branch source has not been deployed. Treat this as an outstanding production exposure until the fixed function is separately tested and explicitly approved for deployment.
+- The three public booking/invoice functions have explicit `anon` and `authenticated` grants; the ACL remediation draft correctly preserves these grants while removing inherited PUBLIC execution.
+- The helper functions `current_user_assigned_to_trip`, `current_user_can_edit_content`, `current_user_can_operate_trips`, `current_user_has_permission`, `current_user_is_admin`, `current_user_is_owner`, and `current_user_role` currently inherit execution from PUBLIC in the live catalog. The draft explicitly grants authenticated before revoking PUBLIC/anon.
+- CMS RPCs `assign_cms_user_role`, `list_trip_assignable_members`, `record_booking_payment`, `review_cms_registration`, and `set_cms_account_status` are authenticated-only in the live catalog. `expire_expired_booking_holds` is service_role-only.
+- The live trigger catalog confirms the listed booking, payment, assignment, Auth profile, invoice, checklist, participant-count, trip-product audit, and updated_at triggers remain attached. It also confirms `guard_operator_booking_update()` is unattached.
+- `set_updated_at()` remains SECURITY INVOKER, has no fixed search_path, and is attached to 9 public tables. Its body only assigns `NEW.updated_at := now()`; `pg_catalog` is sufficient for the referenced built-in.
+
+No production writes were performed. No ACL or search_path changes were applied. The remediation and rollback SQL remain review-only drafts.
+
+### Outstanding verification
+
+- CI has not yet run; the workflow must pass before treating source checks as complete.
+- CI compilation is not a substitute for isolated database integration tests.
+- The public invoice RPC returns booking/contact/participant details to a holder of its UUID token; review token entropy, exposure in URLs/logs, and response minimization before considering this public API fully hardened.
+- The public invoice-by-booking RPC matches booking code and email; assess enumeration/rate-limiting protections separately.
+- The public booking RPC invokes `expire_expired_booking_holds` under its SECURITY DEFINER owner context. Confirm its owner and function body remain trusted before changing its execution ACL.
