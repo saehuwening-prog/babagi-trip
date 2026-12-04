@@ -68,14 +68,23 @@ Deno.serve(async (req) => {
     return respond({ error: "Profil pengguna tidak ditemukan atau gagal dibaca." }, 403);
   }
 
+  // Every actor must have an active account, including legacy admins/owners.
+  // Check status before evaluating any owner bypass.
+  if (actor.account_status !== "active") {
+    return respond({ error: "Akun Anda belum aktif." }, 403);
+  }
+
   const { data: actorRole, error: actorRoleError } = actor.primary_role_id
     ? await adminClient.from("cms_roles").select("role_key").eq("id", actor.primary_role_id).maybeSingle()
     : { data: null, error: null };
-  const isOwner = actor.role === "admin" || actorRole?.role_key === "owner";
 
-  if (!isOwner && actor.account_status !== "active") {
-    return respond({ error: "Akun Anda belum aktif." }, 403);
+  // Fail closed when a linked primary role cannot be resolved.
+  if (actor.primary_role_id && actorRoleError) {
+    console.error("CMS_CREATE_USER_ROLE_LOOKUP_FAILED", actorRoleError.message, actor.id);
+    return respond({ error: "Jabatan akun tidak dapat diverifikasi. Silakan coba kembali." }, 403);
   }
+
+  const isOwner = actor.role === "admin" || actorRole?.role_key === "owner";
 
   let canCreate = isOwner;
   if (!canCreate) {
@@ -99,17 +108,23 @@ Deno.serve(async (req) => {
     return respond({ error: "Anda tidak memiliki izin membuat akun pengguna." }, 403);
   }
 
+  const contentLength = Number(req.headers.get("content-length") || 0);
+  if (contentLength > 16_384) return respond({ error: "Ukuran data formulir terlalu besar." }, 413);
+
   let input: { full_name?: string; email?: string; password?: string; role_key?: string };
   try { input = await req.json(); } catch { return respond({ error: "Data formulir tidak valid." }, 400); }
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return respond({ error: "Format data formulir tidak valid." }, 400);
+  }
 
-  const fullName = String(input.full_name || "").trim();
-  const email = String(input.email || "").trim().toLowerCase();
-  const password = String(input.password || "");
-  const roleKey = String(input.role_key || "").trim();
+  const fullName = typeof input.full_name === "string" ? input.full_name.trim() : "";
+  const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+  const password = typeof input.password === "string" ? input.password : "";
+  const roleKey = typeof input.role_key === "string" ? input.role_key.trim() : "";
 
-  if (fullName.length < 2) return respond({ error: "Nama lengkap minimal 2 karakter." }, 400);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return respond({ error: "Format email tidak valid." }, 400);
-  if (password.length < 8) return respond({ error: "Password awal minimal 8 karakter." }, 400);
+  if (fullName.length < 2 || fullName.length > 100) return respond({ error: "Nama lengkap harus 2–100 karakter." }, 400);
+  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return respond({ error: "Format email tidak valid." }, 400);
+  if (password.length < 8 || password.length > 128) return respond({ error: "Password awal harus 8–128 karakter." }, 400);
   if (!["editor", "operator_trip"].includes(roleKey)) {
     return respond({ error: "Untuk tahap ini, hanya jabatan Editor Konten dan Operator Trip yang dapat dibuat dari formulir." }, 400);
   }
@@ -158,12 +173,18 @@ Deno.serve(async (req) => {
     return respond({ error: "Akun belum dapat ditampilkan karena profil CMS tidak berhasil diverifikasi. " + (verifyError?.message || "") }, 500);
   }
 
-  await adminClient.from("cms_audit_log").insert({
+  const { error: auditError } = await adminClient.from("cms_audit_log").insert({
     actor_id: actor.id,
     target_user_id: created.user.id,
     action_key: "user.created",
     details: { email, role_key: roleKey, source: "cms" },
   });
+
+  if (auditError) {
+    await adminClient.auth.admin.deleteUser(created.user.id);
+    console.error("CMS_CREATE_USER_AUDIT_FAILED", auditError.message, created.user.id);
+    return respond({ error: "Akun tidak dapat diselesaikan karena pencatatan audit gagal." }, 500);
+  }
 
   return respond({ success: true, user_id: created.user.id, email, role_key: roleKey, profile: verifiedProfile });
 });
