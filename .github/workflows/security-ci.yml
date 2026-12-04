@@ -49,6 +49,7 @@ jobs:
           mkdir -p /tmp/babagi-supabase-ci
           cd /tmp/babagi-supabase-ci
           supabase init
+          mkdir -p supabase/migrations
       - name: Normalize duplicate migration version prefixes in CI copy
         run: python3 scripts/security/prepare_supabase_ci.py
       - name: Install CI migration copy
