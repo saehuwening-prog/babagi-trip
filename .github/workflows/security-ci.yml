@@ -50,14 +50,12 @@ jobs:
           cd /tmp/babagi-supabase-ci
           supabase init
           mkdir -p supabase/migrations
-      - name: Normalize duplicate migration version prefixes in CI copy
-        run: python3 scripts/security/prepare_supabase_ci.py
-      - name: Install CI migration copy
-        run: cp /tmp/babagi-supabase-ci/*.sql /tmp/babagi-supabase-ci/supabase/migrations/
+      - name: Install canonical migration
+        run: cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql /tmp/babagi-supabase-ci/supabase/migrations/
       - name: Start isolated Supabase stack
         working-directory: /tmp/babagi-supabase-ci
         run: supabase start
-      - name: Apply full migration history to disposable database
+      - name: Apply canonical migration to disposable database
         working-directory: /tmp/babagi-supabase-ci
         run: supabase db reset --local --no-seed
       - name: Validate RLS Remediation V1 SQL (transaction rolls back)
@@ -79,8 +77,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Node.js
         uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - name: Run RLS policy and test-matrix checks
         run: node --test tests/security/rls-remediation-v1.test.mjs
 
