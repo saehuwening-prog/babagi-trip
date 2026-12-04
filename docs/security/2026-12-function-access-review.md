@@ -1,0 +1,123 @@
+# BABAGI Security Hardening — Phase 1 Review
+
+Status: review prepared; no production database or Edge Function changes applied.
+
+Project: `babagi-platform`  
+Supabase project ref: `ziuwgvywkkrpowqbzmzp`  
+Repository: `saehuwening-prog/babagi-trip`  
+Base branch: `main`  
+Working branch: `security-hardening/free-plan`
+
+## Guardrails
+
+- Keep the Supabase Free Plan for the initial development phase.
+- Do not change database schema or the locked RBAC model (one primary role; additional access through permissions).
+- Do not apply SQL to production until the complete function inventory, dependent frontend calls, and rollback plan have been reviewed.
+- Do not revoke all SECURITY DEFINER execution grants globally.
+- Public booking and invoice lookup are intentional public workflows and must remain functional.
+
+## Phase 1A — Function access classification
+
+### Public API functions — retain anon only after hardening and end-to-end tests
+
+- `public.create_public_booking(uuid,text,text,text,text[])`
+  - Public booking entry point. Retain anonymous execution.
+  - Follow-up: validate maximum lengths for name/email/phone/participant names, normalize inputs, test quota concurrency, and assess abuse/rate limiting.
+  - Do not change the existing 24-hour hold or booking policy in this security-only phase.
+
+- `public.get_public_invoice_by_booking(text,text)`
+  - Public invoice recovery entry point. Retain anonymous execution only if the UI still uses it.
+  - Follow-up: assess booking-code/email enumeration resistance and avoid returning sensitive token material unnecessarily.
+
+- `public.get_public_invoice_by_token(uuid)`
+  - Public bearer-token invoice view. Retain anonymous execution.
+  - Follow-up: verify token entropy, token exposure in logs/referrers, response field minimization, and access tests.
+
+### Authenticated helper/RPC functions — remove anonymous execution, retain authenticated where used
+
+- `public.current_user_assigned_to_trip(uuid)`
+- `public.current_user_can_edit_content()`
+- `public.current_user_can_operate_trips()`
+- `public.current_user_has_permission(text)`
+- `public.current_user_is_admin()`
+- `public.current_user_is_owner()`
+- `public.current_user_role()`
+
+These helpers are used for CMS authorization and/or policies. Keep authenticated access pending dependency confirmation; anonymous callers should not invoke them directly.
+
+### Trigger-only functions — revoke direct API execution, preserve trigger behavior
+
+Confirmed trigger attachments from the live catalog:
+
+- `public.guard_cms_trip_assignment()`
+- `public.guard_payment_verification_update()`
+- `public.guard_scoped_booking_update()`
+- `public.handle_new_cms_user()` (trigger on auth.users)
+- `public.issue_booking_invoice()`
+- `public.seed_trip_checklist_defaults()`
+- `public.sync_invoice_payment_state()`
+
+Also confirmed trigger-only functions without anonymous execution in the advisor list:
+- `public.audit_trip_product_row()`
+- `public.guard_booking_price_snapshots()`
+- `public.guard_payment_transaction_integrity()`
+- `public.reject_payment_transaction_delete()`
+- `public.set_booking_integrity_defaults()`
+- `public.sync_booking_participant_count()`
+- `public.sync_booking_payment_ledger()`
+
+PostgreSQL does not require the invoking API role to have EXECUTE on a trigger function at row-trigger runtime; the trigger binding is established when the trigger is created. Before revoking, verify each function is only attached to triggers and not called by application SQL/RPC. Preserve any explicit service-role grants needed by maintenance paths.
+
+### Authenticated privileged operations — retain authenticated access with internal authorization checks
+
+- `public.assign_cms_user_role(uuid,text,text)`
+- `public.review_cms_registration(uuid,text,text,text)`
+- `public.set_cms_account_status(uuid,text,text)`
+
+These functions contain owner/permission checks. Keep those checks and add tests for active status, hierarchy, owner-only role assignment, and audit logging.
+
+### Additional function needing classification
+
+- `public.guard_operator_booking_update()` is SECURITY DEFINER but is not attached to a trigger in the inspected catalog. Do not revoke until all frontend/RPC references and its body are reviewed.
+
+## Phase 1B — search_path
+
+- `public.set_updated_at()` currently has no fixed search_path.
+- The function body only assigns `NEW.updated_at := now()`; it has no unqualified table references.
+- Proposed hardening: set a safe fixed search_path (for example `pg_catalog, public`) or schema-qualify built-ins and set `pg_catalog` only. Confirm trigger tests on every attached table before applying.
+
+Other SECURITY DEFINER functions inspected already have a configured search_path. Continue checking every function definition for unsafe unqualified object references, especially functions with `pg_temp` in the path.
+
+## Phase 1C — Edge Function admin-create-user
+
+Current issue confirmed in version 4:
+- The function validates the actor account status only when the actor is not considered an owner.
+- Legacy `profiles.role = 'admin'` is treated as owner, so a suspended legacy admin can bypass the account-status check.
+
+Proposed code change:
+1. Reject the request if profile lookup fails.
+2. Require `actor.account_status === 'active'` for every actor before any owner bypass.
+3. If `primary_role_id` exists but role lookup errors, fail closed.
+4. Determine owner only after the active-account check.
+5. Preserve the current allowed created roles (`editor`, `operator_trip`) and permission key (`users.create`).
+6. Add request size/input bounds and audit-log error handling.
+7. Do not change CORS origins until the actual production and preview domains are verified.
+
+## Phase 1D — manual verification required
+
+Before applying:
+- Confirm frontend references to all RPC functions.
+- Confirm the public booking, invoice recovery, and token invoice flows.
+- Confirm trigger attachment list and any SQL-to-SQL function calls.
+- Prepare rollback SQL for every grant/search_path change.
+- Run Supabase Security Advisor after each applied batch.
+- Test as anon, authenticated without permission, authenticated with permission, owner, suspended user, and service_role where relevant.
+
+## Explicitly not included in this phase
+
+- No schema/RBAC changes.
+- No change to payment business rules or booking hold duration.
+- No private storage bucket migration yet.
+- No Auth password protection setting change yet; this is a dashboard-level follow-up after confirming the project's Auth settings.
+- No production SQL or Edge Function deployment.
+
