@@ -121,3 +121,62 @@ Before applying:
 - No Auth password protection setting change yet; this is a dashboard-level follow-up after confirming the project's Auth settings.
 - No production SQL or Edge Function deployment.
 
+
+
+## Phase 2 — Frontend dependency audit (main branch)
+
+Files inspected:
+- `src/main.jsx`
+- `src/Admin.jsx`
+- `src/lib/supabase.js`
+
+### Public website RPC dependencies
+
+`src/main.jsx` calls:
+- `create_public_booking` during public registration.
+- `get_public_invoice_by_booking` after booking creation to obtain the invoice token.
+- `get_public_invoice_by_token` on the invoice page.
+
+Consequence: do not remove anonymous execution from these three public functions without first replacing the public flow and testing registration-to-invoice end-to-end.
+
+### CMS RPC dependencies
+
+`src/Admin.jsx` calls:
+- `list_trip_assignable_members` when loading/assigning trip teams.
+- `record_booking_payment` when recording payments.
+- `review_cms_registration` when approving/rejecting CMS registration.
+- `assign_cms_user_role` when changing a user's primary role.
+- `set_cms_account_status` when suspending/reactivating accounts.
+
+Consequence: preserve authenticated execution and existing permission checks for these functions. `list_trip_assignable_members` is SECURITY DEFINER and checks owner or `trips.manage` inside the function; retain authenticated execution, deny anon execution, and test unauthorized authenticated calls.
+
+### Direct table access used by CMS
+
+The frontend also directly reads/writes:
+- `profiles`
+- `cms_roles`, `cms_permissions`, `cms_role_permissions`
+- `cms_trip_assignments`
+- `bookings`, `participants`, `payments`
+- `trip_schedules`, `programs`, `articles`
+
+Current inspected RLS policies for these tables use authenticated role scoping and helper predicates for permission/ownership/assignment checks. Do not replace these policies wholesale. The frontend's direct table access means that any permission-helper grant changes must be tested against these RLS policies, not only against RPC endpoints.
+
+### Additional function classification
+
+- `public.list_trip_assignable_members()`: SECURITY DEFINER, authenticated CMS RPC; internal owner/`trips.manage` authorization check. Keep authenticated execution, remove anon if any grant exists, test both allowed and denied roles.
+- `public.guard_operator_booking_update()`: returns trigger but no trigger attachment was found in the inspected catalog. Its body restricts operator edits to booking status/internal notes if used. Treat as orphan/unattached pending broader schema search; do not rely on it as an active guard until a trigger binding is confirmed. Review whether it should be attached or removed in a separately approved cleanup; no schema change in this phase.
+
+### Frontend/RLS risk requiring dedicated test
+
+- CMS payment verification uses direct `payments.update(... verified_at, verified_by ...)`; RLS policy allows owner or `payments.verify`. Trigger `guard_payment_verification_update` must remain attached and be tested with both authorized and unauthorized users.
+- CMS team assignment uses direct insert/delete on `cms_trip_assignments`; RLS permits owner or `trips.manage`. Trigger `guard_cms_trip_assignment` must remain attached and be tested.
+- Booking status update is direct `bookings.update`; RLS and `guard_scoped_booking_update` must be tested for assigned operator versus unassigned operator.
+- CMS dashboard counts and data lists rely on RLS filtering; UI hiding is not an authorization boundary.
+
+## Updated implementation order
+
+1. Finish cataloging function grants and trigger bindings.
+2. Prepare least-privilege SQL only for confirmed direct API exposure; retain function calls required by the frontend and RLS policies.
+3. Prepare Edge Function fix for actor account status and fail-closed role lookup.
+4. Run tests for public booking/invoice and CMS workflows before applying to production.
+5. Run Security Advisor and re-check the exact affected grants after any approved application.
