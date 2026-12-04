@@ -234,3 +234,33 @@ Not yet performed:
 - No production Edge Function update.
 
 This is a code draft only and must be tested before deployment.
+
+
+## Phase 5 — Trigger and helper-function dependency review
+
+Read-only catalog inspection reconfirmed:
+- `guard_cms_trip_assignment()` is attached to BEFORE INSERT/UPDATE on `public.cms_trip_assignments`.
+- `guard_payment_verification_update()` is attached to BEFORE UPDATE on `public.payments`.
+- `guard_scoped_booking_update()` is attached to BEFORE UPDATE on `public.bookings`.
+- `handle_new_cms_user()` is attached to AFTER INSERT on `auth.users`.
+- `issue_booking_invoice()` is attached to AFTER INSERT on `public.bookings`.
+- `seed_trip_checklist_defaults()` is attached to AFTER INSERT on `public.trip_schedules`.
+- `sync_invoice_payment_state()` is attached to the payment INSERT/DELETE/selected UPDATE trigger.
+- `set_updated_at()` is attached to 9 tables: articles, bookings, cms_roles, destinations, profiles, programs, site_settings, trip_products, trip_schedules.
+- `guard_operator_booking_update()` has no trigger attachment in the current catalog. Its body is a trigger function restricting operator updates to booking status/internal notes, but no active trigger enforces it. Do not count this function as an active control or create a trigger without a separate policy review.
+
+Helper body review:
+- `current_user_assigned_to_trip(uuid)` checks the current authenticated UID against active profile assignment and returns boolean.
+- `current_user_has_permission(text)` checks active profile permission rows and owner status; returns boolean.
+- `current_user_is_owner()` and `current_user_is_admin()` return boolean for the current active user.
+- `current_user_role()` returns the current active user's role text, filtered by `auth.uid()`; it does not take an arbitrary user ID.
+- `current_user_can_edit_content()` and `current_user_can_operate_trips()` are permission-helper wrappers returning boolean.
+- These helper bodies do not expose arbitrary profile rows or accept a target user's ID. Their anonymous execution should still be removed to minimize callable surface; authenticated execution must be explicitly preserved for RLS/CMS.
+
+Search-path note:
+- `set_updated_at()` is SECURITY INVOKER, only sets `NEW.updated_at := now()`, and is attached to the 9 tables above. `pg_catalog` contains `now()`; the proposed fixed path `pg_catalog` avoids resolving untrusted objects in writable schemas.
+
+Test boundary decision:
+- Only one hosted Supabase project exists: `babagi-platform`. It is production.
+- No production SQL or Edge Function deployment will be used for testing.
+- Before applying ACL changes, run a local/isolated test environment and validate public booking/invoice, authenticated RLS helpers, CMS RPCs, payment verification, team assignment, booking updates, auth-user trigger, invoice trigger, checklist trigger, and updated_at triggers.
