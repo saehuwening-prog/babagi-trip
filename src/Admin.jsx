@@ -553,7 +553,23 @@ export default function Admin({ onExit }) {
     try {
       const payload = { ...form };
       if (section === "rent") ["capacity","price_per_day","min_days"].forEach(k => payload[k] = Number(payload[k] || 0));
-      if (section === "website") { payload.content_key = payload.content_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_"); if (!payload.content_key) throw new Error("Kode konten wajib diisi."); }
+      if (section === "website") {
+        payload.page = String(payload.page || "").trim().toLowerCase();
+        payload.content_key = payload.content_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_");
+        if (!payload.page) throw new Error("Halaman wajib dipilih.");
+        if (!payload.content_key) throw new Error("Kode konten wajib diisi.");
+        const { data: duplicate, error: duplicateError } = await supabase
+          .from("site_content")
+          .select("id")
+          .eq("page", payload.page)
+          .eq("content_key", payload.content_key)
+          .limit(1)
+          .maybeSingle();
+        if (duplicateError) throw duplicateError;
+        if (duplicate && duplicate.id !== editingId) {
+          throw new Error(`Kode konten "${payload.content_key}" sudah digunakan pada halaman "${payload.page}". Buka entri yang ada untuk mengeditnya.`);
+        }
+      }
       if (section === "team" && !editingId) throw new Error("Akun Auth harus dibuat terlebih dahulu. Di sini Admin hanya menetapkan nama dan role akun yang sudah terdaftar.");
       if (section === "trips") throw new Error("Pengelolaan jadwal dilakukan melalui Manajemen Trip. Gunakan New Trip CMS.");
       if (section === "programs" && payload.is_flagship) {
