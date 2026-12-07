@@ -2,6 +2,12 @@
 -- The raw token is returned only to the booking submitter and is never stored.
 -- Public invoice data is exposed only through the narrowly scoped SECURITY DEFINER RPC.
 
+-- Upgrade compatibility: the live project previously exposed UUID-based invoice tokens.
+-- PostgreSQL cannot change a function return type with CREATE OR REPLACE. Remove the
+-- legacy UUID lookup too, so PostgREST has only one public token RPC signature.
+drop function if exists public.get_public_invoice_by_booking(text, text);
+drop function if exists public.get_public_invoice_by_token(uuid);
+
 alter table public.invoices
   add column if not exists public_token_hash bytea,
   add column if not exists public_token_expires_at timestamptz;
