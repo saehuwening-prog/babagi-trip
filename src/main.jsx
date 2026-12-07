@@ -307,7 +307,7 @@ function App() {
       </div>
     </header>
 
-    {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips} publishedArticles={publishedArticles}/>}
+    {page === "home" && <Home go={go} openTrip={openTrip} openArticle={(article) => { setJournalArticle({...article,image:article.cover_image_url,body:article.body_markdown}); setRoute({page:"article",slug:article.slug}); setPage("article"); window.history.pushState({},"","/journal/"+article.slug); window.scrollTo({top:0,behavior:"smooth"}); }} siteContent={siteContent} websiteTrips={websiteTrips} publishedArticles={publishedArticles}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips}/> }
     {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
@@ -323,7 +323,7 @@ function App() {
 }
 
 function HeaderSpace(){ return <div className="header-space"/>; }
-function Home({go,openTrip,siteContent=[],websiteTrips=[],publishedArticles=[]}) {
+function Home({go,openTrip,openArticle,siteContent=[],websiteTrips=[],publishedArticles=[]}) {
   const {lang}=useLanguage();
   const content = Object.fromEntries(siteContent.filter(item=>item.page==="home").map(item=>[item.content_key,item]));
   const editable = (key,fallback) => content[key]?.content || fallback;
@@ -389,7 +389,7 @@ function Home({go,openTrip,siteContent=[],websiteTrips=[],publishedArticles=[]})
         <h2>{editable("home_signature_title","Full Moon Escape")}</h2>
         <p>{signatureDescription}</p>
         <button className="button light-button" onClick={()=>go("fullmoon")}>{lang==="en"?"Discover the signature journey":"Kenali perjalanan signature"} <ArrowRight size={16}/></button>
-        <button className="button light-button" onClick={()=>go("booking",websiteTrips[0]?.id || "")}>{tx(lang,"Tanya & booking")} <ArrowUpRight size={16}/></button>
+        <button className="button light-button" onClick={()=>go("booking")}>{tx(lang,"Tanya & booking")} <ArrowUpRight size={16}/></button>
       </div>
     </section>
 
@@ -422,7 +422,7 @@ function Home({go,openTrip,siteContent=[],websiteTrips=[],publishedArticles=[]})
               <span>{article.category||"BABAGI JOURNAL"}</span>
               <h3>{article.title}</h3>
               <p>{article.excerpt||""}</p>
-              <button onClick={()=>go("journal")}>{tx(lang,"Baca artikel")} <ArrowRight size={14}/></button>
+              <button onClick={()=>openArticle(article)}>{tx(lang,"Baca artikel")} <ArrowRight size={14}/></button>
             </article>)}</div>
           : <div className="booking-note"><p>{lang==="en"?"New journal stories will appear here when published.":"Artikel Journal akan tampil di sini setelah dipublikasikan melalui CMS."}</p></div>
         }
