@@ -91,7 +91,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
       - name: Run RLS policy and test-matrix checks
-        run: node --test tests/security/rls-remediation-v1.test.mjs
+        run: node --test tests/security/rls-remediation-v1.test.mjs tests/security/public-invoice-token.test.mjs
 
   edge-function-check:
     name: Edge Function type check
