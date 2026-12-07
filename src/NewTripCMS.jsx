@@ -189,6 +189,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     if (!form.program_id) throw new Error("Pilih program induk terlebih dahulu.");
     if (!cleanText(form.title)) throw new Error("Judul trip wajib diisi.");
     if (!cleanText(form.slug)) throw new Error("Slug trip wajib diisi.");
+    if (!form.thumbnail_image_url) throw new Error("Thumbnail katalog wajib diunggah sebelum menyimpan trip.");
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(form.slug)) throw new Error("Slug hanya boleh huruf kecil, angka, dan tanda hubung.");
 
     for (const [i, s] of form.schedules.entries()) {
@@ -515,7 +516,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     description: <div className="nt-grid">
       {field("Deskripsi Singkat","short_description","textarea",false,"Ringkasan untuk kartu katalog trip.")}
       {field("Deskripsi Lengkap","description","textarea",false,"Cerita dan gambaran lengkap pengalaman trip.")}
-      {imageField("Thumbnail Katalog","thumbnail_image_url",false)}
+      {imageField("Thumbnail Katalog","thumbnail_image_url",true)}
       {imageField("Hero Halaman Detail","hero_image_url")}
       <div className="nt-field nt-gallery"><label>Galeri Foto</label><div className="nt-gallery-grid">{form.gallery.map((url,index)=><div key={url+index}><img src={url} alt={`Galeri ${index+1}`}/><button type="button" onClick={()=>update("gallery",form.gallery.filter((_,i)=>i!==index))}>Hapus</button></div>)}</div><label className="nt-upload"><UploadCloud size={16}/>{uploading==="gallery"?"Mengunggah…":"Tambah foto galeri"}<input type="file" accept="image/*" onChange={e=>uploadImage(e.target.files?.[0],"gallery")} disabled={Boolean(uploading)||busy}/></label></div>
     </div>,
@@ -528,7 +529,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     seo: <div className="nt-grid">
       {field("SEO Title","seo_title","text",false,"Opsional. Kosongkan untuk memakai judul trip.")}
       {field("SEO Description","seo_description","textarea",false,"Opsional.")}
-      <div className="nt-publish-note"><strong>Status: DRAFT</strong><p>Simpan perubahan akan membuat versi kerja. Belum ada konten yang ditayangkan. Fitur preview dan publikasi akan dihubungkan setelah formulir dan jadwal selesai diuji.</p></div>
+      <div className="nt-publish-note"><strong>Status penyimpanan: DRAFT</strong><p>Simpan Draft menyimpan perubahan tanpa menayangkan konten. Untuk menayangkan trip, buka Daftar Trip lalu gunakan aksi publikasi pada jadwal yang sudah memenuhi seluruh persyaratan. Periksa kembali tampilan publik setelah publikasi.</p></div>
     </div>
   };
 
