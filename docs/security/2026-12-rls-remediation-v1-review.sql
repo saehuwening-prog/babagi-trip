@@ -648,7 +648,10 @@ begin
       ]) is distinct from (to_jsonb(old)-array[
         'booking_status','internal_notes','cancellation_reason','updated_at'
       ]) then
-        raise exception 'Anggota tim hanya boleh mengubah status booking dan catatan internal.';
+        raise exception 'Anggota tim hanya boleh mengubah status booking dan catatan internal. Changed fields: %',
+        (select array_agg(n.key order by n.key)
+         from jsonb_each(to_jsonb(new)) n
+         where n.value is distinct from (to_jsonb(old)->n.key));
       end if;
       if new.trip_schedule_id is distinct from old.trip_schedule_id then
         raise exception 'Trip pada booking tidak dapat diubah.';
