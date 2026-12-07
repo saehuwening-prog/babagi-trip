@@ -191,6 +191,8 @@ export default function Admin({ onExit }) {
       if (programError) throw programError;
       setPrograms(programData || []);
       if (target === "overview") {
+        const now = new Date();
+        const todayKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
         const results = await Promise.all([
           supabase.from("trip_schedules").select("id", { count: "exact", head: true }),
           supabase.from("articles").select("id", { count: "exact", head: true }),
@@ -199,7 +201,7 @@ export default function Admin({ onExit }) {
           supabase.from("participants").select("id", { count: "exact", head: true }),
           supabase.from("payments").select("amount").not("verified_at", "is", null),
           supabase.from("bookings").select("id,booking_code,booker_name,total_amount,booking_status,created_at,trip_schedules(title)").order("created_at", { ascending: false }).limit(5),
-          supabase.from("trip_schedules").select("*").order("start_date", { ascending: true }).limit(4),
+          supabase.from("trip_schedules").select("*").gte("end_date", todayKey).neq("status", "cancelled").neq("status", "completed").order("start_date", { ascending: true }).limit(4),
           supabase.from("programs").select("id,name,slug,tagline,status,program_type,is_flagship").order("created_at", { ascending: false }).limit(4),
           supabase.from("articles").select("id,title,slug,excerpt,status,cover_image_url,category,created_at").order("created_at", { ascending: false }).limit(4)
         ]);
