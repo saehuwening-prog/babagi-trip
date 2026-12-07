@@ -396,15 +396,20 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   }
 
 
-  const todayKey = new Date().toISOString().slice(0,10);
-  const [calendarMonth,setCalendarMonth] = useState(() => new Date(new Date().getFullYear(),new Date().getMonth(),1));
+  const now = new Date();
+  const todayKey = [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+  const [calendarMonth,setCalendarMonth] = useState(() => new Date(now.getFullYear(),now.getMonth(),1));
   const [selectedCalendarDate,setSelectedCalendarDate] = useState(todayKey);
   const monthStart = new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1);
   const monthDays = new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate();
+  const scheduleCoversDate = (item,key) => Boolean(item.start_date && item.start_date<=key && (item.end_date || item.start_date)>=key);
   const upcomingSchedules = [...scheduleRows].filter(x=>x.start_date && x.start_date>=todayKey && !["cancelled","completed"].includes(x.status)).sort((a,b)=>a.start_date.localeCompare(b.start_date));
+  const publishedUpcomingCount = upcomingSchedules.filter(x=>x.status==="published").length;
+  const draftUpcomingCount = upcomingSchedules.filter(x=>x.status==="draft").length;
+  const pastUnclosedSchedules = scheduleRows.filter(x=>x.end_date && x.end_date<todayKey && !["cancelled","completed"].includes(x.status));
   const scheduleProduct = item => products.find(p=>p.id===item.trip_product_id);
-  const calendarSchedules = scheduleRows.filter(x=>x.start_date===selectedCalendarDate || x.end_date===selectedCalendarDate);
-  const calendarTripDates = new Set(scheduleRows.flatMap(x=>[x.start_date,x.end_date]).filter(Boolean));
+  const calendarSchedules = scheduleRows.filter(x=>scheduleCoversDate(x,selectedCalendarDate));
+  const calendarTripDates = new Set(Array.from({length:monthDays},(_,i)=>[calendarMonth.getFullYear(),String(calendarMonth.getMonth()+1).padStart(2,"0"),String(i+1).padStart(2,"0")].join("-")).filter(key=>scheduleRows.some(x=>scheduleCoversDate(x,key))));
 
   if (selectedSchedule) return <TripDetailDashboard schedule={selectedSchedule} product={scheduleProduct(selectedSchedule)} onBack={()=>setSelectedSchedule(null)} onEdit={p=>{setSelectedSchedule(null);if(p)editProduct(p);}} />;
 
@@ -418,7 +423,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
           <div className="nt-dashboard-stat"><span>Total Program</span><strong>{programs.length}</strong><small>Program BABAGI</small></div>
           <div className="nt-dashboard-stat"><span>Total Produk Trip</span><strong>{products.length}</strong><small>Open Trip & Private Trip</small></div>
           <div className="nt-dashboard-stat"><span>Trip Published</span><strong>{products.filter(p=>p.publication_status==="published").length}</strong><small>Tampil di website</small></div>
-          <div className="nt-dashboard-stat"><span>Jadwal Mendatang</span><strong>{upcomingSchedules.length}</strong><small>Keberangkatan berikutnya</small></div>
+          <div className="nt-dashboard-stat"><span>Jadwal Mendatang</span><strong>{upcomingSchedules.length}</strong><small>{publishedUpcomingCount} tayang · {draftUpcomingCount} draft</small></div>
         </div>
         <div className="nt-management-tabs" role="tablist" aria-label="Area manajemen trip">
           <button type="button" className={managementTab==="schedules"?"active":""} onClick={()=>setManagementTab("schedules")}>Jadwal Trip</button>
@@ -429,7 +434,7 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
         <section className="nt-management-section nt-schedules-panel">
           <div className="nt-dashboard-section-head"><div><span className="nt-section-eyebrow">DEPARTURE SCHEDULES</span><h3 className="nt-list-section-title">Jadwal Keberangkatan</h3><p>Jadwal terhubung maupun jadwal lama tetap dipertahankan.</p></div><span className="nt-dashboard-count">{scheduleRows.length} jadwal</span></div>
           <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Trip</th><th>Tanggal</th><th>Harga / Peserta</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td><div className="nt-schedule-actions"><button className="admin-action" onClick={()=>setSelectedSchedule(x)}>Detail</button> {scheduleProduct(x) && <><button className="admin-action" onClick={()=>editProduct(scheduleProduct(x))} disabled={busy || Boolean(publishingScheduleId)}>Edit</button><button type="button" className={x.status==="published"?"admin-action danger":"admin-primary compact"} onClick={()=>toggleSchedulePublication(x)} disabled={Boolean(publishingScheduleId)} title={x.status==="published"?"Tarik jadwal dari website":"Publikasikan jadwal ke website"}>{publishingScheduleId===x.id?"Memproses…":x.status==="published"?"Tarik":"Publikasikan"}</button></>}</div></td></tr>)}
+            {scheduleRows.map(x=><tr key={x.id}><td><strong>{x.title || scheduleProduct(x)?.title || "Trip lama"}</strong></td><td>{x.start_date || "—"}{x.end_date?" – "+x.end_date:""}{x.end_date && x.end_date<todayKey && !["cancelled","completed"].includes(x.status) && <small className="nt-schedule-date-warning">Tanggal lewat · periksa status</small>}</td><td>Rp {money(x.price_per_person)}</td><td>{x.quota ?? "—"}</td><td><span className="admin-status">{x.status || "draft"}</span></td><td><div className="nt-schedule-actions"><button className="admin-action" onClick={()=>setSelectedSchedule(x)}>Detail</button> {scheduleProduct(x) && <><button className="admin-action" onClick={()=>editProduct(scheduleProduct(x))} disabled={busy || Boolean(publishingScheduleId)}>Edit</button><button type="button" className={x.status==="published"?"admin-action danger":"admin-primary compact"} onClick={()=>toggleSchedulePublication(x)} disabled={Boolean(publishingScheduleId)} title={x.status==="published"?"Tarik jadwal dari website":"Publikasikan jadwal ke website"}>{publishingScheduleId===x.id?"Memproses…":x.status==="published"?"Tarik":"Publikasikan"}</button></>}</div></td></tr>)}
             {!scheduleRows.length && <tr><td colSpan="6" className="admin-empty">Belum ada jadwal keberangkatan.</td></tr>}
           </tbody></table></div>
         </section>
@@ -471,13 +476,13 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
             {Array.from({length:monthStart.getDay()},(_,i)=><i key={"blank"+i}/>)}
             {Array.from({length:monthDays},(_,i)=>{const key=calendarMonth.getFullYear()+"-"+String(calendarMonth.getMonth()+1).padStart(2,"0")+"-"+String(i+1).padStart(2,"0");const active=calendarTripDates.has(key);return <button type="button" key={key} className={(key===selectedCalendarDate?"selected ":"")+(key===todayKey?"today ":"")+(active?"has-trip":"")} onClick={()=>setSelectedCalendarDate(key)}>{i+1}{active&&<i/>}</button>;})}
           </div>
-          <div className="nt-calendar-detail"><strong>{new Date(selectedCalendarDate+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</strong>{calendarSchedules.length?calendarSchedules.map(x=><div key={x.id}><b>{x.title || scheduleProduct(x)?.title || "Trip"}</b><small>{x.status || "draft"}</small></div>):<small>Tidak ada keberangkatan pada tanggal ini.</small>}</div>
-          <button className="nt-calendar-today" type="button" onClick={()=>{setCalendarMonth(new Date(new Date().getFullYear(),new Date().getMonth(),1));setSelectedCalendarDate(todayKey);}}>Kembali ke hari ini</button>
+          <div className="nt-calendar-detail"><strong>{new Date(selectedCalendarDate+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</strong>{calendarSchedules.length?calendarSchedules.map(x=><div key={x.id}><b>{x.title || scheduleProduct(x)?.title || "Trip"}</b><small>{x.status==="published"?"Tayang":x.status==="draft"?"Draft":x.status || "draft"}{x.end_date && x.end_date<todayKey?" · Tanggal lewat":""}</small></div>):<small>Tidak ada jadwal pada tanggal ini.</small>}</div>
+          <div className="nt-calendar-legend"><span><i className="published"/> Tayang</span><span><i className="draft"/> Draft / lainnya</span></div><button className="nt-calendar-today" type="button" onClick={()=>{const current=new Date();setCalendarMonth(new Date(current.getFullYear(),current.getMonth(),1));setSelectedCalendarDate(todayKey);}}>Kembali ke hari ini</button>
         </section>
         <section className="nt-management-widget nt-upcoming-widget">
           <div className="nt-widget-heading"><span>UPCOMING</span><h3>Trip mendatang</h3></div>
-          {upcomingSchedules.slice(0,5).map(x=>{const p=scheduleProduct(x);return <article className="nt-upcoming-card" key={x.id}><div className="nt-upcoming-image">{x.thumbnail_image_url || p?.thumbnail_image_url || p?.hero_image_url ? <img src={x.thumbnail_image_url || p?.thumbnail_image_url || p?.hero_image_url} alt={x.title || p?.title}/> : <span>Trip</span>}</div><div><small>{x.start_date}</small><strong>{x.title || p?.title || "Trip"}</strong><em>{x.status==="published"?"Tayang":x.status || "Draft"}</em></div></article>;})}
-          {!upcomingSchedules.length&&<p className="nt-widget-empty">Belum ada trip mendatang.</p>}
+          {upcomingSchedules.slice(0,5).map(x=>{const p=scheduleProduct(x);return <article className="nt-upcoming-card" key={x.id}><div className="nt-upcoming-image">{x.thumbnail_image_url || p?.thumbnail_image_url || p?.hero_image_url ? <img src={x.thumbnail_image_url || p?.thumbnail_image_url || p?.hero_image_url} alt={x.title || p?.title}/> : <span>Trip</span>}</div><div><small>{x.start_date}{x.end_date && x.end_date!==x.start_date?" – "+x.end_date:""}</small><strong>{x.title || p?.title || "Trip"}</strong><em>{x.status==="published"?"Tayang":x.status==="draft"?"Draft":x.status || "Draft"}</em></div></article>;})}
+          {!upcomingSchedules.length&&<p className="nt-widget-empty">Belum ada trip mendatang.</p>}{pastUnclosedSchedules.length>0&&<p className="nt-widget-warning">{pastUnclosedSchedules.length} jadwal sudah lewat dan masih berstatus aktif. Periksa lalu tutup jadwal yang selesai.</p>}
         </section>
       </aside>
     </div>
