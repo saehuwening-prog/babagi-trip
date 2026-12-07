@@ -15,7 +15,10 @@ function policyBlock(name) {
 
 test("repository keeps canonical baseline first and additive migrations versioned", () => {
   const migrations = readdirSync("supabase/migrations").filter((name) => name.endsWith(".sql"));
-  assert.deepEqual(migrations, ["20261204000000_babagi_platform_baseline.sql"]);
+  assert.deepEqual(migrations, [
+    "20261204000000_babagi_platform_baseline.sql",
+    "20261207000000_public_invoice_access_tokens.sql"
+  ]);
   assert.match(migrations[0], /^\d{14}_[a-z0-9_]+\.sql$/);
   const workflow = readFileSync(".github/workflows/security-ci.yml", "utf8");
   assert.doesNotMatch(workflow, /prepare_supabase_ci/);
