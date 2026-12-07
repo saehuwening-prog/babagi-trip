@@ -335,13 +335,28 @@ function Home({go,openTrip,siteContent=[],websiteTrips=[],publishedArticles=[]})
       : "Satu Mindful Trip setiap bulan, mengikuti momentum bulan purnama. Memberi ruang untuk melambat, terhubung dengan alam, dan mengalami setiap tempat dengan lebih utuh."
   );
   const journalItems = publishedArticles.slice(0,3);
+  const featuredHero = {
+    eyebrow: editable("home_featured_hero_eyebrow","BABAGI · MINDFUL TRIP"),
+    title: editable("home_featured_hero_title",lang==="en"?"Journeys with meaning.":"Perjalanan yang bermakna."),
+    description: editable("home_featured_hero_description",lang==="en"?"Explore thoughtfully planned journeys, connect with places, and make room for meaningful experiences.":"Jelajahi perjalanan yang direncanakan dengan cermat, terhubung dengan tempat, dan beri ruang untuk pengalaman yang bermakna."),
+    image: content.home_featured_hero_image?.image_url || content.home_hero_image?.image_url || "",
+    ctaLabel: editable("home_featured_hero_cta_label",lang==="en"?"Explore upcoming trips":"Lihat perjalanan berikutnya"),
+    ctaUrl: editable("home_featured_hero_cta_url","/open-trip")
+  };
+  const openFeaturedHeroTarget = () => {
+    const target = featuredHero.ctaUrl.trim().toLowerCase();
+    if (target === "/booking") go("booking");
+    else if (target === "/full-moon-escape") go("fullmoon");
+    else if (target === "/ocean-escape") go("ocean-campaign");
+    else go("trips");
+  };
   return <>
-    <section className="hero" id="full-moon-escape" style={content.home_hero_image?.image_url ? {backgroundImage:`linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.08)),url("${content.home_hero_image.image_url}")`} : undefined}>
+    <section className="hero" id="featured-program" style={featuredHero.image ? {backgroundImage:`linear-gradient(90deg,rgba(0,0,0,.52),rgba(0,0,0,.12)),url("${featuredHero.image}")`} : undefined}>
       <div className="container hero-content">
-        <div className="eyebrow light">BABAGI · MINDFUL TRIP</div>
-        <h1>{editable("home_hero_title","Full Moon Escape.")}</h1>
-        <p>{editable("home_hero_description",signatureDescription)}</p>
-        <button className="button light-button" onClick={()=>go("fullmoon")}>{tx(lang,"Kenali Full Moon Escape")} <ArrowRight size={16}/></button>
+        <div className="eyebrow light">{featuredHero.eyebrow}</div>
+        <h1>{featuredHero.title}</h1>
+        <p>{featuredHero.description}</p>
+        <button className="button light-button" onClick={openFeaturedHeroTarget}>{featuredHero.ctaLabel} <ArrowRight size={16}/></button>
       </div>
       <div className="hero-caption">GO BEYOND THE DESTINATION — BABAGI</div>
     </section>
