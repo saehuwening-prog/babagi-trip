@@ -644,9 +644,9 @@ begin
       end if;
     else
       if (to_jsonb(new)-array[
-        'booking_status','internal_notes','cancellation_reason','updated_at'
+        'booking_status','internal_notes','cancellation_reason','updated_at','balance_amount'
       ]) is distinct from (to_jsonb(old)-array[
-        'booking_status','internal_notes','cancellation_reason','updated_at'
+        'booking_status','internal_notes','cancellation_reason','updated_at','balance_amount'
       ]) then
         raise exception 'Anggota tim hanya boleh mengubah status booking dan catatan internal. Changed fields: %',
         (select array_agg(n.key order by n.key)
