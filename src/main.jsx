@@ -374,6 +374,7 @@ function Home({go,openTrip,siteContent=[],websiteTrips=[],publishedArticles=[]})
         <h2>{editable("home_signature_title","Full Moon Escape")}</h2>
         <p>{signatureDescription}</p>
         <button className="button light-button" onClick={()=>go("fullmoon")}>{lang==="en"?"Discover the signature journey":"Kenali perjalanan signature"} <ArrowRight size={16}/></button>
+        <button className="button light-button" onClick={()=>go("booking",websiteTrips[0]?.id || "")}>{tx(lang,"Tanya & booking")} <ArrowUpRight size={16}/></button>
       </div>
     </section>
 
