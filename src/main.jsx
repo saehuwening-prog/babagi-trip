@@ -151,7 +151,12 @@ function App() {
         console.error("BABAGI public trip refresh failed:", error);
         return;
       }
-      if (active) setPublishedSchedules(data || []);
+      if (active) {
+        // Public catalogue and booking form only expose schedules that have not started.
+        const now = new Date();
+        const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+        setPublishedSchedules((data || []).filter(schedule => schedule.start_date && schedule.start_date >= today));
+      }
     }
     loadPublicSchedules();
 
@@ -302,7 +307,7 @@ function App() {
       </div>
     </header>
 
-    {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips}/>}
+    {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips} publishedArticles={publishedArticles}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips}/> }
     {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
@@ -318,30 +323,98 @@ function App() {
 }
 
 function HeaderSpace(){ return <div className="header-space"/>; }
-function Home({go,openTrip,siteContent=[],websiteTrips=[]}) {
+function Home({go,openTrip,siteContent=[],websiteTrips=[],publishedArticles=[]}) {
   const {lang}=useLanguage();
   const content = Object.fromEntries(siteContent.filter(item=>item.page==="home").map(item=>[item.content_key,item]));
   const editable = (key,fallback) => content[key]?.content || fallback;
   const image = (key,fallback) => content[key]?.image_url || fallback;
+  const signatureDescription = editable(
+    "home_signature_description",
+    lang==="en"
+      ? "A monthly mindful journey inspired by the full moon. Make room to slow down, reconnect with nature, and experience each place with intention."
+      : "Satu Mindful Trip setiap bulan, mengikuti momentum bulan purnama. Memberi ruang untuk melambat, terhubung dengan alam, dan mengalami setiap tempat dengan lebih utuh."
+  );
+  const journalItems = publishedArticles.slice(0,3);
   return <>
     <section className="hero" id="full-moon-escape" style={content.home_hero_image?.image_url ? {backgroundImage:`linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.08)),url("${content.home_hero_image.image_url}")`} : undefined}>
-      <div className="container hero-content"><div className="eyebrow light">BABAGI flagship experience</div><h1>{editable("home_hero_title","Full Moon Escape.")}</h1><p>{editable("home_hero_description",tx(lang,"Satu perjalanan mindful setiap bulan, mengikuti momentum bulan purnama. Menemukan ruang untuk terhubung dengan alam, tempat, dan diri sendiri."))}</p><button className="button light-button" onClick={() => go("fullmoon")}>{tx(lang,"Kenali Full Moon Escape")} <ArrowRight size={16}/></button></div>
+      <div className="container hero-content">
+        <div className="eyebrow light">BABAGI · MINDFUL TRIP</div>
+        <h1>{editable("home_hero_title","Full Moon Escape.")}</h1>
+        <p>{editable("home_hero_description",signatureDescription)}</p>
+        <button className="button light-button" onClick={()=>go("fullmoon")}>{tx(lang,"Kenali Full Moon Escape")} <ArrowRight size={16}/></button>
+      </div>
       <div className="hero-caption">GO BEYOND THE DESTINATION — BABAGI</div>
     </section>
-    <section className="intro container section-pad"><div><div className="eyebrow">{tx(lang,"Tentang BABAGI")}</div><h2>{lang==="en"?"Step outside.": "Melangkah keluar."}<br/>{lang==="en"?"Return more whole.":"Kembali lebih utuh."}</h2><span className="serif-note">Mindful Trip Operator</span></div><p className="intro-text">{editable("home_intro_description",lang==="en"?"BABAGI designs journeys with a more balanced rhythm. There is time to explore, enjoy each place, discover local stories, and make room to be fully present. Every journey is shaped around the experience, not simply a list of destinations.":"BABAGI merancang perjalanan dengan ritme yang lebih seimbang. Ada waktu untuk menjelajah, menikmati tempat, mengenal cerita lokal, dan memberi ruang bagi diri untuk hadir sepenuhnya. Setiap perjalanan kami susun dengan perhatian pada pengalaman, bukan sekadar daftar destinasi.")}</p></section>
-    <section className="photo-mosaic container" aria-label="Suasana perjalanan BABAGI"><div className="mosaic-copy"><div className="eyebrow">Moments along the way</div><h2>{lang==="en"?"New places.":"Tempat baru."}<br/>{lang==="en"?"A different feeling.":"Rasa yang berbeda."}</h2><p>{lang==="en"?"Room to enjoy landscapes, discover stories, and be fully present along the way.":"Ruang untuk menikmati lanskap, bertemu cerita, dan hadir sepenuhnya dalam setiap perjalanan."}</p></div><figure className="mosaic-large"><img src={image("home_mosaic_large_image","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=88")} alt="Danau dan pegunungan di pagi hari"/><figcaption>Find your own rhythm</figcaption></figure><figure className="mosaic-small mosaic-top"><img src={image("home_mosaic_top_image","https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1400&q=88")} alt="Ombak dan pesisir"/><figcaption>Meet the ocean</figcaption></figure><figure className="mosaic-small mosaic-bottom"><img src={image("home_mosaic_bottom_image","https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1400&q=88")} alt="Perkampungan dan kehidupan lokal"/><figcaption>Connect with places</figcaption></figure></section>
-    <section className="program-section section-pad" id="program"><div className="container"><SectionHeading eyebrow={editable("home_program_eyebrow","Supporting experience families")} title={editable("home_program_title","Explore the landscapes")} description={editable("home_program_description",lang==="en"?"Three landscapes, three distinct ways to travel. Find the experience that matches the feeling you are looking for.":"Tiga lanskap, tiga karakter perjalanan. Temukan pengalaman yang paling dekat dengan suasana yang sedang kamu cari.")}/><div className="program-grid">
-      <ProgramCard name="SABA Laut" sub="Coastal escape" desc={lang==="en"?"Slow down, meet the sea, and enjoy coastal life.":"Menepi sejenak, menyapa laut, dan menikmati kehidupan pesisir."} image={image("home_program_sea_image","https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1400&q=88")} onClick={()=>go("trips")}/>
-      <ProgramCard name="SABA Gunung" sub="Mountain retreat" desc={lang==="en"?"Walk at an easier pace, breathe fresh air, and reconnect with nature.":"Berjalan lebih pelan, menghirup udara segar, dan menyatu dengan alam."} image={image("home_program_mountain_image","https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1400&q=88")} onClick={()=>go("trips")}/>
-      <ProgramCard name="SABA Lembur" sub="Local connection" desc={lang==="en"?"Discover places through local stories, culture, and everyday life.":"Mengenal tempat melalui cerita, budaya, dan kehidupan masyarakat lokal."} image={image("home_program_lembur_image","https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1400&q=88")} onClick={()=>go("trips")}/>
-    </div></div></section>
-    <section className="section-pad container"><SectionHeading eyebrow={editable("home_trip_eyebrow","Find your next journey")} title={editable("home_trip_title","Open Trip")} description="" action={<button className="text-link" onClick={()=>go("trips")}>{tx(lang,"Lihat semua trip")} <ArrowUpRight size={14}/></button>}/><div className="trip-grid">{websiteTrips.slice(0,3).map(t=><TripCard key={t.id} trip={localTrip(t,lang)} onClick={()=>openTrip(t)}/>)}</div></section>
-    <section className="journal-preview section-pad"><div className="container"><SectionHeading eyebrow={editable("home_journal_eyebrow","BABAGI Journal")} title={editable("home_journal_title","Stories for the mindful traveller")} description={editable("home_journal_description","Catatan destinasi, alam, budaya, dan cara menikmati perjalanan dengan lebih sadar.")} action={<button className="text-link" onClick={()=>go("journal")}>{tx(lang,"Jelajahi Journal")} <ArrowUpRight size={14}/></button>}/><div className="journal-teasers"><article><img src="https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1400&q=88" alt="Lanskap laut"/><span>DESTINASI & ALAM</span><h3>{tx(lang,"Menikmati perjalanan laut dengan ritme yang lebih pelan")}</h3><p>{tx(lang,"Perspektif BABAGI tentang memberi ruang untuk menikmati lanskap pesisir.")}</p><button onClick={()=>go("journal")}>{tx(lang,"Baca artikel")} <ArrowRight size={14}/></button></article><article><img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=88" alt="Danau dan pegunungan"/><span>MINDFUL TRIP</span><h3>{tx(lang,"Perjalanan bukan hanya tentang destinasi")}</h3><p>{tx(lang,"Mengapa pengalaman, ritme, dan kehadiran menjadi bagian dari perjalanan.")}</p><button onClick={()=>go("journal")}>Baca Journal <ArrowRight size={14}/></button></article><article><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=88" alt="Lanskap pedesaan"/><span>BUDAYA & LOKAL</span><h3>{tx(lang,"Mengenal tempat melalui cerita masyarakat lokal")}</h3><p>{tx(lang,"Melihat perjalanan sebagai kesempatan untuk terhubung dengan kehidupan setempat.")}</p><button onClick={()=>go("journal")}>Baca Journal <ArrowRight size={14}/></button></article></div></div></section>
-    <section className="manifesto"><div className="container"><div className="eyebrow light">The BABAGI way</div><h2>“{editable("home_manifesto_title",tx(lang,"Tidak harus pergi jauh untuk menemukan sesuatu yang berarti."))}”</h2><p>{editable("home_manifesto_description",tx(lang,"Kami memberi ruang bagi perjalanan yang terencana, pengalaman yang terasa, dan perjumpaan yang tumbuh dengan alami."))}</p></div></section>
-    <section className="experience section-pad container" id="approach"><div className="experience-image"><img src={image("home_approach_image","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=88")} alt="Suasana alam"/></div><div><div className="eyebrow">{lang==="en"?"More than a destination":"Lebih dari sekadar destinasi"}</div><h2>{editable("home_approach_title",lang==="en"?"A journey with intention.":"Perjalanan dengan kesadaran.")}</h2><p>{editable("home_approach_description",tx(lang,"Setiap program BABAGI dirancang dengan pengalaman yang terintegrasi. Aktivitas tidak dipaksakan; peserta tetap punya ruang untuk menikmati perjalanan dengan caranya masing-masing."))}</p><div className="approach-list">{["Nature Blending","Local Connection","Mindful Moments","Shared Experience"].map((x,i)=><div key={x}><span>0{i+1}</span>{x}</div>)}</div><button className="button dark-button" onClick={()=>go("trips")}>{tx(lang,"Temukan program")} <ArrowRight size={16}/></button></div></section>
-    <section className="booking-banner"><div className="container booking-banner-inner"><div><div className="eyebrow">{lang==="en"?"Let’s plan your journey":"Rencanakan perjalananmu"}</div><h2>{editable("home_booking_title",tx(lang,"Perjalanan berikutnya dimulai dari sini."))}</h2><p>{editable("home_booking_description",tx(lang,"Punya pertanyaan atau ingin bergabung dengan salah satu perjalanan BABAGI?"))}</p></div><button className="button dark-button" onClick={()=>go("booking",trip.id)}>{tx(lang,"Tanya & booking")} <ArrowUpRight size={16}/></button></div></section>
+
+    <section className="section-pad container" id="upcoming-trips">
+      <SectionHeading
+        eyebrow={editable("home_trip_eyebrow",lang==="en"?"UPCOMING JOURNEYS":"JADWAL PERJALANAN")}
+        title={editable("home_trip_title",lang==="en"?"Upcoming Trips":"Perjalanan Berikutnya")}
+        description={editable("home_trip_description",lang==="en"?"Thoughtfully planned journeys. Find a schedule that works for you.":"Perjalanan yang direncanakan dengan cermat. Temukan jadwal yang sesuai untukmu.")}
+        action={<button className="text-link" onClick={()=>go("trips")}>{tx(lang,"Lihat semua trip")} <ArrowUpRight size={14}/></button>}
+      />
+      {websiteTrips.length
+        ? <div className="trip-grid">{websiteTrips.slice(0,3).map(t=><TripCard key={t.id} trip={localTrip(t,lang)} onClick={()=>openTrip(t)}/>)}</div>
+        : <div className="booking-note"><p>{lang==="en"?"There are no upcoming trips published at the moment. Please check again soon.":"Belum ada jadwal perjalanan mendatang yang dipublikasikan. Silakan cek kembali."}</p></div>
+      }
+    </section>
+
+    <section className="intro container section-pad" id="our-philosophy">
+      <div>
+        <div className="eyebrow">{editable("home_philosophy_eyebrow",lang==="en"?"OUR PHILOSOPHY":"FILOSOFI BABAGI")}</div>
+        <h2>{editable("home_philosophy_title",lang==="en"?"Travel with intention. Return with meaning.":"Berjalan dengan kesadaran. Pulang membawa makna.")}</h2>
+        <span className="serif-note">Mindful Trip</span>
+      </div>
+      <p className="intro-text">{editable("home_intro_description",lang==="en"?"BABAGI designs balanced and thoughtful journeys. There is time to explore, connect with local places, and be fully present. The journey is shaped around meaningful experiences, not simply a list of destinations.":"BABAGI merancang perjalanan dengan ritme yang seimbang dan terencana. Ada waktu untuk menjelajah, terhubung dengan tempat dan kehidupan lokal, serta hadir sepenuhnya. Perjalanan dibentuk oleh pengalaman yang bermakna, bukan sekadar daftar destinasi.")}</p>
+    </section>
+
+    <section className="fullmoon-cta">
+      <div className="container">
+        <div className="eyebrow light">BABAGI SIGNATURE PROGRAM</div>
+        <h2>{editable("home_signature_title","Full Moon Escape")}</h2>
+        <p>{signatureDescription}</p>
+        <button className="button light-button" onClick={()=>go("fullmoon")}>{lang==="en"?"Discover the signature journey":"Kenali perjalanan signature"} <ArrowRight size={16}/></button>
+      </div>
+    </section>
+
+    <section className="experience section-pad container" id="nature-blending">
+      <div className="experience-image">
+        <img src={image("home_nature_blending_image",image("home_approach_image","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=88"))} alt="Pengalaman menyatu dengan alam" loading="lazy"/>
+      </div>
+      <div>
+        <div className="eyebrow">{lang==="en"?"BABAGI SIGNATURE EXPERIENCE":"PENGALAMAN KHAS BABAGI"}</div>
+        <h2>{editable("home_nature_blending_title","Nature Blending")}</h2>
+        <p>{editable("home_nature_blending_description",lang==="en"?"A way to experience nature with awareness. Slow down, observe, listen, and make room to connect with the landscape around you.":"Cara menikmati alam dengan lebih sadar. Melambat, mengamati, mendengarkan, dan memberi ruang untuk terhubung dengan lanskap di sekitar.")}</p>
+        <div className="approach-list">
+          {["Explore","Connect","Discover","Remember","Reflect"].map((item,index)=><div key={item}><span>0{index+1}</span>{item}</div>)}
+        </div>
+        <button className="button dark-button" onClick={()=>go("fullmoon")}>{lang==="en"?"Explore the experience":"Jelajahi pengalaman"} <ArrowRight size={16}/></button>
+      </div>
+    </section>
+
+    <section className="journal-preview section-pad">
+      <div className="container">
+        <SectionHeading
+          eyebrow={editable("home_journal_eyebrow","BABAGI JOURNAL")}
+          title={editable("home_journal_title",lang==="en"?"Stories for mindful journeys":"Cerita dari perjalanan yang bermakna")}
+          description={editable("home_journal_description",lang==="en"?"Stories, destination notes, and perspectives from BABAGI.":"Cerita, catatan destinasi, dan perspektif perjalanan dari BABAGI.")}
+          action={<button className="text-link" onClick={()=>go("journal")}>{tx(lang,"Jelajahi Journal")} <ArrowUpRight size={14}/></button>}
+        />
+        {journalItems.length
+          ? <div className="journal-teasers">{journalItems.map(article=><article key={article.id||article.slug}>
+              {article.cover_image_url && <img src={article.cover_image_url} alt={article.title} loading="lazy"/>}
+              <span>{article.category||"BABAGI JOURNAL"}</span>
+              <h3>{article.title}</h3>
+              <p>{article.excerpt||""}</p>
+              <button onClick={()=>go("journal")}>{tx(lang,"Baca artikel")} <ArrowRight size={14}/></button>
+            </article>)}</div>
+          : <div className="booking-note"><p>{lang==="en"?"New journal stories will appear here when published.":"Artikel Journal akan tampil di sini setelah dipublikasikan melalui CMS."}</p></div>
+        }
+      </div>
+    </section>
   </>;
 }
+
 function FullMoonPage({go,siteContent=[]}) {
   const {lang}=useLanguage();
   const isEN=lang==="en";
