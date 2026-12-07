@@ -72,6 +72,7 @@ const roleRows = [];
 for (const [key, roleKey] of [
   ["operatorA", "operator_trip"],
   ["operatorB", "operator_trip"],
+  ["tripLeader", "trip_leader"],
   ["editor", "editor"],
   ["owner", "owner"],
   ["manager", "trip_manager"],
@@ -207,7 +208,7 @@ check("Trip Manager can manage trip schedules globally", async () => {
 });
 check("Trip Manager can create team assignments", async () => {
   const r = await post("manager", "cms_trip_assignments", {
-    trip_schedule_id: tripB, profile_id: actors.operatorA.id, assignment_role: "trip_leader",
+    trip_schedule_id: tripB, profile_id: actors.tripLeader.id, assignment_role: "trip_leader",
   });
   assert.ok(r.ok, r.raw);
   assert.equal(r.data.length, 1);
