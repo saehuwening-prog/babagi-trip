@@ -251,8 +251,9 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const wa = (message) => {
-    const number = "628XXXXXXXXXX"; // Ganti dengan nomor WhatsApp resmi BABAGI.
-    if (number.includes("X")) { alert("Nomor WhatsApp resmi BABAGI belum diatur. Ganti variabel number di src/main.jsx."); return; }
+    const configuredNumber = siteContent.find(item => item.page === "jalur" && item.content_key === "jalur_whatsapp_number")?.content || import.meta.env.VITE_BABAGI_WHATSAPP || "";
+    const number = String(configuredNumber).replace(/\\D/g, "");
+    if (!number) { alert("Nomor WhatsApp BABAGI belum diatur. Tambahkan konten jalur_whatsapp_number di CMS atau VITE_BABAGI_WHATSAPP di Vercel."); return; }
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   };
   const submitBooking = (e) => {
