@@ -1,24 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
-import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList, UserCog, CarFront, Globe, Menu, ChevronDown } from "lucide-react";
+import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList, UserCog, CarFront, Globe, Menu, ChevronDown, Route, Truck, Wrench, Handshake, ClipboardCheck, History, Wallet, BarChart3 } from "lucide-react";
 import "./admin.css";
 import "./admin-typography.css";
 import NewTripCMS from "./NewTripCMS";
 
 const sections = [
   { id: "overview", label: "Ringkasan", icon: LayoutDashboard },
+  { id: "jalur", label: "Dashboard Transportasi", icon: Route },
   { id: "website", label: "Konten Website", icon: LayoutDashboard },
   { id: "trips", label: "Manajemen Trip", icon: CalendarDays },
   { id: "articles", label: "Journal", icon: BookOpen },
   { id: "bookings", label: "Booking & Peserta", icon: ClipboardList },
-  { id: "rent", label: "JALUR BABAGI", icon: CarFront },
+  { id: "jalur", label: "JALUR BABAGI", icon: CarFront },
+  { id: "rent", label: "Katalog Armada", icon: Truck },
   { id: "team", label: "Pengguna & Role", icon: UserCog, roles: ["admin"] },
 ];
 
 
 const navGroups = [
   { id: "home", label: "UTAMA", items: ["overview"] },
-  { id: "journey", label: "PERJALANAN", items: ["trips", "bookings", "rent"] },
+  { id: "journey", label: "PERJALANAN", items: ["trips", "bookings"] },
+  { id: "jalur", label: "JALUR BABAGI", items: ["jalur", "rent"] },
   { id: "content", label: "KONTEN", items: ["website", "articles"] },
   { id: "system", label: "SISTEM", items: ["team"] },
 ];
@@ -635,10 +638,10 @@ export default function Admin({ onExit }) {
   const roleLabel = ({ admin: "Admin", editor: "Editor Konten", operator_trip: "Operator Trip" })[profile?.role] || profile?.role;
   const canAccessSection = (target) => profile?.role === "admin"
     || (profile?.role === "editor" && ["website", "programs", "articles"].includes(target))
-    || (profile?.role === "operator_trip" && ["programs", "trips", "bookings", "rent"].includes(target));
+    || (profile?.role === "operator_trip" && ["programs", "trips", "bookings", "rent", "jalur"].includes(target));
   const canEditSection = (target) => profile?.role === "admin"
     || (profile?.role === "editor" && ["website", "programs", "articles"].includes(target))
-    || (profile?.role === "operator_trip" && ["trips", "bookings", "rent"].includes(target));
+    || (profile?.role === "operator_trip" && ["trips", "bookings", "rent", "jalur"].includes(target));
 
   if (!isSupabaseConfigured) return <main className="admin-shell"><div className="admin-login"><h1>CMS BABAGI</h1><p>Konfigurasi Supabase belum tersedia.</p></div></main>;
   if (loading || (session && !profile && !error)) return <main className="admin-shell"><div className="admin-login">Memeriksa sesi admin…</div></main>;
@@ -688,6 +691,28 @@ export default function Admin({ onExit }) {
         <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
       </header>
       {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
+      {section==="jalur" ? <div className="admin-content jalur-ops-dashboard">
+        <div className="jalur-ops-heading"><div><span className="admin-kicker">FLEET & TRANSPORT OPERATIONS</span><h2>Pusat kendali transportasi</h2><p>Kelola kebutuhan perjalanan, ketersediaan armada internal dan rekanan dalam satu ruang kerja.</p></div><button type="button" className="admin-primary compact" onClick={()=>navigateSection("rent")}><CarFront size={16}/>Katalog armada</button></div>
+        <div className="jalur-ops-kpis">
+          <button type="button" onClick={()=>navigateSection("jalur-requests")}><span>Permintaan transport</span><strong>—</strong><small>Semua aktivitas</small></button>
+          <button type="button" onClick={()=>navigateSection("jalur-assignments")}><span>Sudah dialokasikan</span><strong>—</strong><small>Internal dan rekanan</small></button>
+          <button type="button" onClick={()=>navigateSection("jalur-requests")}><span>Butuh rekanan</span><strong>—</strong><small>Menunggu keputusan</small></button>
+          <button type="button" onClick={()=>navigateSection("jalur-requests")}><span>Belum terpenuhi</span><strong>—</strong><small>Perlu tindak lanjut</small></button>
+        </div>
+        <section className="jalur-ops-section"><div className="jalur-ops-section-head"><div><span className="admin-kicker">WORKSPACE</span><h3>Operasional transportasi</h3></div><p>Satu kalender, banyak sumber permintaan.</p></div>
+          <div className="jalur-ops-module-grid">
+            <button type="button" onClick={()=>navigateSection("jalur-calendar")}><CalendarDays/><strong>Kalender Operasional</strong><small>Jadwal semua kendaraan keluar dan kembali</small></button>
+            <button type="button" onClick={()=>navigateSection("jalur-requests")}><ClipboardList/><strong>Permintaan Transport</strong><small>Open Trip, City Tour, Charter, dan internal</small></button>
+            <button type="button" onClick={()=>navigateSection("jalur-assignments")}><ClipboardCheck/><strong>Penugasan Armada</strong><small>Rekomendasi sistem dan keputusan operator</small></button>
+            <button type="button" onClick={()=>navigateSection("rent")}><Truck/><strong>Katalog Armada</strong><small>Armada internal dan rekanan</small></button>
+            <button type="button" onClick={()=>navigateSection("jalur-partners")}><Handshake/><strong>Rekanan / Vendor</strong><small>Data mitra dan layanan transportasi</small></button>
+            <button type="button" onClick={()=>navigateSection("jalur-history")}><History/><strong>Riwayat Perjalanan</strong><small>Catatan kendaraan keluar dan kembali</small></button>
+            <button type="button" onClick={()=>navigateSection("jalur-costs")}><Wallet/><strong>Biaya Operasional</strong><small>BBM, tol, parkir, dan uang jalan</small></button>
+            <button type="button" onClick={()=>navigateSection("jalur-reports")}><BarChart3/><strong>Laporan & Utilisasi</strong><small>Penggunaan armada dan kebutuhan unit</small></button>
+          </div>
+        </section>
+        <div className="jalur-ops-note"><Wrench size={17}/><span><strong>Baseline V1.0:</strong> Sistem merekomendasikan alokasi; operator menentukan keputusan akhir. Reservasi sementara dan konfirmasi penugasan akan mencegah double booking.</span></div>
+      </div> : section.startsWith("jalur-") ? <div className="admin-content"><div className="admin-content-head"><div><h2>{({"jalur-calendar":"Kalender Operasional","jalur-requests":"Permintaan Transport","jalur-assignments":"Penugasan Armada","jalur-partners":"Rekanan / Vendor","jalur-history":"Riwayat Perjalanan","jalur-costs":"Biaya Operasional","jalur-reports":"Laporan & Utilisasi"})[section] || "Operasional JALUR BABAGI"}</h2><p>Modul ini disiapkan sebagai bagian dari JALUR BABAGI V1.0.</p></div><button type="button" className="admin-action" onClick={()=>navigateSection("jalur")}>← Dashboard JALUR</button></div><div className="jalur-ops-empty"><Route size={30}/><strong>Ruang kerja sedang disiapkan</strong><p>Struktur navigasi sudah tersedia. Tahap berikutnya adalah membangun alur data dan integrasi tanpa menduplikasi jadwal trip.</p></div></div> :
       {section==="overview" ? <div className="admin-overview admin-overview-wide">
         <div className="admin-welcome"><div className="admin-kicker">BABAGI / OPERATION CONTROL</div><h2>Selamat bekerja, {profile.full_name || "Tim BABAGI"}.</h2><p>Pantau aktivitas perjalanan dan pemesanan dalam satu ruang kerja.</p><button className="admin-primary compact" onClick={()=>loadRows("overview")} disabled={busy}><RefreshCw size={15}/> Perbarui ringkasan</button></div>
         <div className="admin-overview-layout">
