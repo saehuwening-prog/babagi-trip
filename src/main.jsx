@@ -343,7 +343,7 @@ function App() {
         <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
         <nav className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Navigasi utama">
           <details className="nav-group">
-            <summary>{lang==="en"?"Journeys":"Perjalanan"} <ChevronDown size={13}/></summary>
+            <summary onClick={event => { const current=event.currentTarget.parentElement; document.querySelectorAll(".nav-group").forEach(group => { if (group !== current) group.removeAttribute("open"); }); }}>{lang==="en"?"Journeys":"Perjalanan"} <ChevronDown size={13}/></summary>
             <div className="nav-dropdown">
               <button onClick={() => go("fullmoon")}>Full Moon Escape</button>
               <button onClick={() => go("ocean-campaign")}>Ocean Escape</button>
@@ -354,14 +354,14 @@ function App() {
             </div>
           </details>
           <details className="nav-group">
-            <summary>Jalur BABAGI <ChevronDown size={13}/></summary>
+            <summary onClick={event => { const current=event.currentTarget.parentElement; document.querySelectorAll(".nav-group").forEach(group => { if (group !== current) group.removeAttribute("open"); }); }}>Jalur BABAGI <ChevronDown size={13}/></summary>
             <div className="nav-dropdown">
               <button onClick={() => go("rent")}>{lang==="en"?"Transportation":"Transportasi"}</button>
               <button onClick={() => go("rent-request")}>{lang==="en"?"Request a Journey":"Ajukan Perjalanan"}</button>
             </div>
           </details>
           <details className="nav-group">
-            <summary>{lang==="en"?"About":"Tentang"} <ChevronDown size={13}/></summary>
+            <summary onClick={event => { const current=event.currentTarget.parentElement; document.querySelectorAll(".nav-group").forEach(group => { if (group !== current) group.removeAttribute("open"); }); }}>{lang==="en"?"About":"Tentang"} <ChevronDown size={13}/></summary>
             <div className="nav-dropdown">
               <button onClick={() => { go("home"); setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}), 100); }}>{lang==="en"?"About BABAGI":"Tentang BABAGI"}</button>
               <button onClick={() => go("journal")}>Journal</button>
