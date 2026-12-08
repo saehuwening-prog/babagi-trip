@@ -70,10 +70,7 @@ function App() {
   const [route, setRoute] = useState(initialRoute);
   const [page, setPage] = useState(initialRoute.page);
   useEffect(() => { if (initialRoute.section) setTimeout(() => document.getElementById(initialRoute.section)?.scrollIntoView({ behavior: "smooth" }), 150); }, []);
-  const [journalArticle, setJournalArticle] = useState(() => {
-    const article = initialRoute.page === "article" ? journalSeed.find(a => a.slug === initialRoute.slug) : null;
-    return article ? (lang === "en" ? { ...article, ...article.en } : article) : null;
-  });
+  const [journalArticle, setJournalArticle] = useState(null);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("semua");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -85,6 +82,8 @@ function App() {
   const [rentVehicles, setRentVehicles] = useState([]);
   const [siteContent, setSiteContent] = useState([]);
   const [publishedArticles, setPublishedArticles] = useState([]);
+  const [articlesLoaded, setArticlesLoaded] = useState(false);
+  const [articlesLoadError, setArticlesLoadError] = useState(false);
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [bookingResult, setBookingResult] = useState(null);
   const [bookingReview, setBookingReview] = useState(null);
@@ -96,7 +95,22 @@ function App() {
     let active = true;
     async function loadPublicContent() { if (!supabase) return; const { data } = await supabase.from("site_content").select("page,content_key,label,content,image_url").eq("status","published"); if (active && data) setSiteContent(data); }
     loadPublicContent();
-    async function loadPublicArticles() { if (!supabase) return; const { data, error } = await supabase.from("articles").select("id,slug,title,excerpt,body_markdown,cover_image_url,category,seo_title,seo_description,published_at,created_at").eq("status","published").order("published_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false}); if (active && !error) setPublishedArticles(data || []); }
+    async function loadPublicArticles() {
+      if (!supabase) {
+        if (active) { setArticlesLoadError(true); setArticlesLoaded(true); }
+        return;
+      }
+      const { data, error } = await supabase.from("articles").select("id,slug,title,excerpt,body_markdown,cover_image_url,category,seo_title,seo_description,published_at,created_at").eq("status","published").order("published_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false});
+      if (!active) return;
+      if (error) {
+        console.error("BABAGI public journal load failed:", error);
+        setArticlesLoadError(true);
+      } else {
+        setPublishedArticles(data || []);
+        setArticlesLoadError(false);
+      }
+      setArticlesLoaded(true);
+    }
     loadPublicArticles();
     async function loadPublicSchedules() {
       if (!supabase) return;
@@ -154,15 +168,18 @@ function App() {
       if (next.page === "booking") setBookingTrip(next.scheduleId || "");
       if (next.slug) {
         setSelected(null);
-        const article = journalSeed.find(a => a.slug === next.slug);
-        setJournalArticle(article ? (lang === "en" ? { ...article, ...article.en } : article) : null);
+        setJournalArticle(null);
       }
       setMenuOpen(false);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [lang]);
-  useEffect(() => { if (route.page === "article" && route.slug && publishedArticles.length) { const found=publishedArticles.find(a=>a.slug===route.slug); if(found) setJournalArticle({...found,image:found.cover_image_url,body:found.body_markdown}); } },[route.page,route.slug,publishedArticles]);
+  useEffect(() => {
+    if (route.page !== "article" || !route.slug || !articlesLoaded) return;
+    const found = publishedArticles.find(article => article.slug === route.slug);
+    setJournalArticle(found ? { ...found, image: found.cover_image_url, body: found.body_markdown } : null);
+  }, [route.page, route.slug, publishedArticles, articlesLoaded]);
   const websiteTrips = useMemo(() => publishedSchedules.map(scheduleToTrip), [publishedSchedules]);
   const visibleTrips = useMemo(() => filter === "semua" ? websiteTrips : websiteTrips.filter(t => t.category === filter), [filter,websiteTrips]);
   const currentDetailTrip = websiteTrips.find(t => t.slug === route.slug) || selected;
@@ -270,8 +287,9 @@ function App() {
     {page === "home" && <Home go={go} openTrip={openTrip} openArticle={(article) => { setJournalArticle({...article,image:article.cover_image_url,body:article.body_markdown}); setRoute({page:"article",slug:article.slug}); setPage("article"); window.history.pushState({},"","/journal/"+article.slug); window.scrollTo({top:0,behavior:"smooth"}); }} siteContent={siteContent} websiteTrips={websiteTrips} publishedArticles={publishedArticles}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips}/> }
-    {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
+    {page === "journal" && <JournalPage go={go} articles={publishedArticles} loading={!articlesLoaded} loadError={articlesLoadError} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
+    {page === "article" && !journalArticle && (!articlesLoaded ? <><HeaderSpace/><main className="container section-pad"><p>{lang==="en"?"Loading article…":"Memuat artikel…"}</p></main></> : <><HeaderSpace/><main className="container section-pad"><div className="booking-note"><p>{articlesLoadError ? (lang==="en"?"Journal is temporarily unavailable. Please try again later.":"Journal sementara tidak dapat dimuat. Silakan coba kembali nanti.") : (lang==="en"?"This article is not published or is no longer available.":"Artikel ini belum dipublikasikan atau sudah tidak tersedia.")}</p><button className="text-link" onClick={()=>go("journal")}>{lang==="en"?"Back to Journal":"Kembali ke Journal"} <ArrowRight size={14}/></button></div></main></>)} 
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} siteContent={siteContent}/>}
     {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go} siteContent={siteContent}/>}
     {page === "detail" && (currentDetailTrip ? <TripDetail trip={localTrip(currentDetailTrip,lang)} go={go}/> : <><HeaderSpace/><main className="container section-pad"><div className="booking-note"><p>{lang==="en"?"This trip is not currently published or available.":"Trip ini belum dipublikasikan atau sudah tidak tersedia."}</p><button className="text-link" onClick={()=>go("trips")}>{lang==="en"?"View upcoming trips":"Lihat jadwal perjalanan"} <ArrowRight size={14}/></button></div></main></>)}
@@ -572,19 +590,14 @@ function PublicInvoicePage({token}) {
   </main></>;
 }
 
-const journalSeed = [
- {slug:"perjalanan-laut-dengan-ritme-lebih-pelan",category:"Destinasi & Alam",title:"Menikmati perjalanan laut dengan ritme yang lebih pelan",excerpt:"Perspektif BABAGI tentang memberi ruang untuk menikmati lanskap pesisir.",image:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=88",body:"Perjalanan laut memberi kesempatan untuk memperhatikan hal-hal sederhana: perubahan cahaya, suara ombak, dan cara kita hadir di sebuah tempat. Dalam pendekatan mindful trip, perjalanan tidak harus dipenuhi agenda. Ruang jeda juga menjadi bagian dari pengalaman.",en:{category:"Destinations & Nature",title:"Enjoying the coast at a slower pace",excerpt:"BABAGI’s perspective on making room to enjoy coastal landscapes.",body:"A journey by the sea invites us to notice simple things: changing light, the sound of waves, and the way we show up in a place. A mindful trip does not need to be packed with activities. Pauses are part of the experience, too."}},
- {slug:"perjalanan-bukan-hanya-tentang-destinasi",category:"Mindful Trip",title:"Perjalanan bukan hanya tentang destinasi",excerpt:"Mengapa pengalaman, ritme, dan kehadiran menjadi bagian dari perjalanan.",image:"https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1400&q=88",body:"Destinasi adalah bagian dari perjalanan, tetapi bukan satu-satunya hal yang membentuk pengalaman. Cara kita bergerak, berinteraksi, dan memberi perhatian pada lingkungan ikut menentukan makna perjalanan.",en:{category:"Mindful Trip",title:"A journey is about more than the destination",excerpt:"Why experience, pace, and presence matter on a journey.",body:"A destination is part of a journey, but it is not the only thing that shapes the experience. The way we move, interact, and pay attention to our surroundings also gives a journey its meaning."}},
- {slug:"mengenal-tempat-melalui-cerita-lokal",category:"Budaya & Lokal",title:"Mengenal tempat melalui cerita masyarakat lokal",excerpt:"Melihat perjalanan sebagai kesempatan untuk terhubung dengan kehidupan setempat.",image:"https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1400&q=88",body:"Sebuah tempat tidak hanya terdiri dari pemandangan. Ada cerita, kebiasaan, dan kehidupan masyarakat yang membentuk karakternya. Mengunjungi tempat dengan rasa ingin tahu dan sikap hormat membuka ruang perjumpaan yang lebih bermakna.",en:{category:"Culture & Local Life",title:"Getting to know a place through local stories",excerpt:"Seeing travel as an opportunity to connect with local life.",body:"A place is more than its scenery. Stories, customs, and everyday life shape its character. Visiting with curiosity and respect creates room for more meaningful encounters."}}
-];
-function JournalPage({go,openArticle,articles=[],siteContent=[]}) {
+function JournalPage({go,openArticle,articles=[],loading=false,loadError=false,siteContent=[]}) {
   const {lang}=useLanguage();
   const pageContent=Object.fromEntries(siteContent.filter(x=>x.page==="journal").map(x=>[x.content_key,x]));
   const editable=(key,fallback)=>pageContent[key]?.content || fallback;
   const image=(key)=>pageContent[key]?.image_url;
-  const items=articles.length?articles.map(a=>({...a,image:a.cover_image_url,body:a.body_markdown})):journalSeed;
+  const items=articles.map(a=>({...a,image:a.cover_image_url,body:a.body_markdown}));
   const share=async(article)=>{const url=window.location.origin+"/journal/"+article.slug;const data={title:article.title,text:article.excerpt||article.title,url};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(url);alert("Tautan artikel berhasil disalin.");}}catch(err){if(err?.name!=="AbortError"){try{await navigator.clipboard.writeText(url);alert("Tautan artikel berhasil disalin.");}catch{window.prompt("Salin tautan artikel:",url);}}}};
-  return <><HeaderSpace/><main className="container journal-page section-pad"><nav className="breadcrumb"><button onClick={()=>go("home")}>⌂ {tx(lang,"Beranda")}</button><span>/</span><span>Journal</span></nav><div className="eyebrow">{lang==="en"?"Stories, places & mindful journeys":"Cerita, tempat, dan mindful trip"}</div><h1 className="page-title">{editable("journal_title","BABAGI Journal")}</h1><p className="page-lead">{editable("journal_description",tx(lang,"Catatan perjalanan, panduan destinasi, alam, budaya, dan inspirasi untuk menjelajah dengan lebih sadar."))}</p>{image("journal_hero_image")&&<img className="article-cover" src={image("journal_hero_image")} alt="BABAGI Journal"/>}<div className="journal-list">{items.map(a=>{const article={...a};return <article className="journal-row" key={a.id||a.slug}><img src={a.image} alt={a.title}/><div><span>{a.category}</span><h2>{a.title}</h2><p>{a.excerpt}</p><button className="text-link" onClick={()=>openArticle(article)}>{tx(lang,"Baca artikel")} <ArrowRight size={14}/></button><button type="button" className="text-link" onClick={()=>share(article)}><Share2 size={14}/> Bagikan</button></div></article>})}</div></main></>;
+  return <><HeaderSpace/><main className="container journal-page section-pad"><nav className="breadcrumb"><button onClick={()=>go("home")}>⌂ {tx(lang,"Beranda")}</button><span>/</span><span>Journal</span></nav><div className="eyebrow">{lang==="en"?"Stories, places & mindful journeys":"Cerita, tempat, dan mindful trip"}</div><h1 className="page-title">{editable("journal_title","BABAGI Journal")}</h1><p className="page-lead">{editable("journal_description",tx(lang,"Catatan perjalanan, panduan destinasi, alam, budaya, dan inspirasi untuk menjelajah dengan lebih sadar."))}</p>{image("journal_hero_image")&&<img className="article-cover" src={image("journal_hero_image")} alt="BABAGI Journal"/>}{loading ? <div className="journal-list"><p>{lang==="en"?"Loading articles…":"Memuat artikel…"}</p></div> : loadError ? <div className="journal-list"><p>{lang==="en"?"Journal is temporarily unavailable. Please try again later.":"Journal sementara tidak dapat dimuat. Silakan coba kembali nanti."}</p></div> : items.length ? <div className="journal-list">{items.map(a=>{const article={...a};return <article className="journal-row" key={a.id||a.slug}>{a.image&&<img src={a.image} alt={a.title}/>}<div><span>{a.category}</span><h2>{a.title}</h2><p>{a.excerpt}</p><button className="text-link" onClick={()=>openArticle(article)}>{tx(lang,"Baca artikel")} <ArrowRight size={14}/></button><button type="button" className="text-link" onClick={()=>share(article)}><Share2 size={14}/> Bagikan</button></div></article>})}</div> : <div className="journal-list"><p>{lang==="en"?"No articles have been published yet. Please check back soon.":"Belum ada artikel yang dipublikasikan. Silakan kunjungi kembali nanti."}</p></div>}</main></>;
 }
 function JournalArticle({article,go}) {
   const share=async()=>{const url=window.location.href;const data={title:article.title,text:article.excerpt||article.title,url};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(url);alert("Tautan artikel berhasil disalin.");}}catch(err){if(err?.name!=="AbortError"){try{await navigator.clipboard.writeText(url);alert("Tautan artikel berhasil disalin.");}catch{window.prompt("Salin tautan artikel:",url);}}}};
