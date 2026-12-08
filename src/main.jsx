@@ -58,7 +58,7 @@ function localizedText(source,key,fallback,lang="id") {
   const read=value=>typeof value==="string"?value:value?.content;
   const base=read(source?.[key]);
   const english=read(source?.[key+"_en"]) || read(source?.[key]?.content_en) || read(source?.[key]?.english);
-  return lang==="en" ? (english || base || fallback) : (base || fallback);
+  return lang==="en" ? (english || fallback || base) : (base || fallback);
 }
 function tx(lang,value){return lang==="en"?(uiEN[value]||value):value;}
 function localTrip(trip,lang){
@@ -425,7 +425,7 @@ function Home({go,openTrip,siteContent=[],websiteTrips=[]}) {
   const heroCtaTarget = heroTargets.includes(content.home_hero_cta_target?.content) ? content.home_hero_cta_target.content : "trips";
   return <>
     <section className="hero" id="home-hero" style={content.home_hero_image?.image_url ? {backgroundImage:`linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.08)),url("${content.home_hero_image.image_url}")`} : undefined}>
-      <div className="container hero-content"><div className="eyebrow light">{editable("home_hero_eyebrow","BABAGI MINDFUL TRIP")}</div><h1>{editable("home_hero_title","Perjalanan yang lebih bermakna.")}</h1><p>{editable("home_hero_description",tx(lang,"Satu perjalanan mindful setiap bulan, mengikuti momentum alam dan ruang yang kita pilih untuk dijelajahi."))}</p><button className="button light-button" onClick={() => go(heroCtaTarget)}>{editable("home_hero_cta_label",tx(lang,"Lihat perjalanan berikutnya"))} <ArrowRight size={16}/></button></div>
+      <div className="container hero-content"><div className="eyebrow light">{editable("home_hero_eyebrow","BABAGI MINDFUL TRIP")}</div><h1>{editable("home_hero_title",lang==="en"?"A more meaningful journey.":"Perjalanan yang lebih bermakna.")}</h1><p>{editable("home_hero_description",lang==="en"?"One mindful journey every month, guided by nature’s rhythm and the spaces we choose to explore.":"Satu perjalanan mindful setiap bulan, mengikuti momentum alam dan ruang yang kita pilih untuk dijelajahi.")}</p><button className="button light-button" onClick={() => go(heroCtaTarget)}>{editable("home_hero_cta_label",tx(lang,"Lihat perjalanan berikutnya"))} <ArrowRight size={16}/></button></div>
       <div className="hero-caption">GO BEYOND THE DESTINATION — BABAGI</div>
     </section>
     <section className="intro container section-pad"><div><div className="eyebrow">{tx(lang,"Tentang BABAGI")}</div><h2>{lang==="en"?"Step outside.": "Melangkah keluar."}<br/>{lang==="en"?"Return more whole.":"Kembali lebih utuh."}</h2><span className="serif-note">Mindful Trip Operator</span></div><p className="intro-text">{editable("home_intro_description",lang==="en"?"BABAGI designs journeys with a more balanced rhythm. There is time to explore, enjoy each place, discover local stories, and make room to be fully present. Every journey is shaped around the experience, not simply a list of destinations.":"BABAGI merancang perjalanan dengan ritme yang lebih seimbang. Ada waktu untuk menjelajah, menikmati tempat, mengenal cerita lokal, dan memberi ruang bagi diri untuk hadir sepenuhnya. Setiap perjalanan kami susun dengan perhatian pada pengalaman, bukan sekadar daftar destinasi.")}</p></section>
