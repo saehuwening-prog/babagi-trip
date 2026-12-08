@@ -67,7 +67,7 @@ export default function Admin({ onExit }) {
   const [newRole, setNewRole] = useState({ role_key: "", role_name: "", description: "", parent_role_id: "", hierarchy_level: 20 });
   const [section, setSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [expandedNavGroups, setExpandedNavGroups] = useState({ overview: true, trip: true, reservation: true, content: true, operations: true, system: true });
+  const [expandedNavGroups, setExpandedNavGroups] = useState({ overview: true, trip: true, reservation: true, content: true, operations: true, jalur: true, system: true });
   const [sectionHistory, setSectionHistory] = useState([]);
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -247,7 +247,7 @@ export default function Admin({ onExit }) {
     finally { setBusy(false); }
   }
 
-  useEffect(() => { if (profile && ["admin", "editor"].includes(profile.role) && section !== "trips") loadRows(section); }, [profile, section]);
+  useEffect(() => { if (profile && ["admin", "editor"].includes(profile.role) && section !== "trips" && section !== "jalur" && !section.startsWith("jalur-")) loadRows(section); }, [profile, section]);
 
   async function openBooking(row) {
     setActiveBooking(row); setDetailBusy(true); setError("");
@@ -688,7 +688,7 @@ export default function Admin({ onExit }) {
           {section!=="overview" && <button type="button" className="admin-back-button" onClick={goBack}><span aria-hidden="true">←</span> Kembali</button>}
           <div><span>BABAGI / CMS</span><h1>{sections.find(x=>x.id===section)?.label}</h1></div>
         </div>
-        <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
+        <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && section!=="jalur" && !section.startsWith("jalur-") && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
       </header>
       {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
       {section==="jalur" ? <div className="admin-content jalur-ops-dashboard">
