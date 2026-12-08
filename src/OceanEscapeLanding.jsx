@@ -3,7 +3,7 @@ import { ArrowRight, MapPin, CalendarDays, Clock3, Waves, Compass, Camera, Heart
 import "./ocean-escape.css";
 
 const photos = {
-  hero: "https://www.palmshorizons.com/_next/image?q=75&url=%2Fimages%2Fblog%2Fsnorkeling-top-spots-philippines.webp&w=3840",
+  hero: "https://www.palmshorizons.com/images/blog/snorkeling-top-spots-philippines.webp",
   biawak: "https://www.etendues-sauvages.com/app/uploads/2024/09/02seychelles_blue_safari_alphonse_island_024.jpg",
   gosong: "https://images.pexels.com/photos/36709209/pexels-photo-36709209.jpeg?auto=compress&cs=tinysrgb&w=1600",
   sea: "https://www.palmshorizons.com/_next/image?q=75&url=%2Fimages%2Fblog%2Fsnorkeling-top-spots-philippines.webp&w=3840"
