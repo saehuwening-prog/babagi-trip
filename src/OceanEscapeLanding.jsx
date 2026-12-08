@@ -101,7 +101,15 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
     finalTitle:"LEAVE THE NOISE.", finalEm:"FIND THE BLUE.", finalBook:"BOOK YOUR SEAT"
   };
   const trip = websiteTrips.find(item => item.slug === "ocean-escape");
-  const startBooking = () => go("booking", trip?.id || "");
+  const formatPrice = value => `Rp${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(value || 0))}`;
+  const dateLabel = trip ? (isEN ? trip.date_en || trip.date : trip.date) : (isEN ? "Upcoming date to be announced" : "Jadwal berikutnya akan diumumkan");
+  const durationLabel = trip ? (isEN ? trip.duration_en || trip.duration : trip.duration) : (isEN ? "Duration to be announced" : "Durasi menyusul");
+  const locationLabel = trip ? (isEN ? trip.location_en || trip.location : trip.location) : copy.location;
+  const priceLabel = trip?.price > 0 ? formatPrice(trip.price) : (isEN ? "Price to be announced" : "Harga menyusul");
+  const bookingFeeLabel = trip?.bookingFee > 0
+    ? `Booking fee ${formatPrice(trip.bookingFee)} / ${isEN ? "person" : "orang"}`
+    : (isEN ? "Booking fee details will be shown during registration." : "Informasi booking fee tersedia saat pendaftaran.");
+  const startBooking = () => { if (trip?.id) go("booking", trip.id); };
 
   return (
     <main className="ocean-campaign oe-page">
@@ -112,12 +120,12 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
           <p className="oe-hero-line">{copy.tagline}</p>
           <p className="oe-hero-intro">{copy.intro}</p>
           <div className="oe-hero-meta">
-            <span><MapPin size={15}/> {copy.location}</span>
-            <span><CalendarDays size={15}/> {copy.date}</span>
-            <span><Clock3 size={15}/> {copy.duration}</span>
+            <span><MapPin size={15}/> {locationLabel}</span>
+            <span><CalendarDays size={15}/> {dateLabel}</span>
+            <span><Clock3 size={15}/> {durationLabel}</span>
           </div>
-          <div className="oe-hero-price">Rp888.000 <small>{copy.priceUnit}</small></div>
-          <button className="oe-primary-cta" onClick={startBooking}>{copy.book} <ArrowRight size={17}/></button>
+          <div className="oe-hero-price">{priceLabel} <small>{copy.priceUnit}</small></div>
+          <button className="oe-primary-cta" onClick={startBooking} disabled={!trip?.id}>{trip?.id ? copy.book : (isEN ? "TRIP NOT YET AVAILABLE" : "JADWAL BELUM TERSEDIA")} <ArrowRight size={17}/></button>
         </div>
         <span className="oe-hero-caption">{copy.caption}</span>
       </section>
@@ -175,7 +183,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
       <section className="oe-package">
         <div className="oe-package-top">
           <div><SectionLabel>{copy.packageLabel}</SectionLabel><h2>{copy.packageTitle}<br/><i>{copy.packageEm}</i></h2></div>
-          <div className="oe-package-price"><small>{copy.packageUnit}</small><strong>Rp888.000</strong><span>2 hari 1 malam</span></div>
+          <div className="oe-package-price"><small>{copy.packageUnit}</small><strong>{priceLabel}</strong><span>2 hari 1 malam</span></div>
         </div>
         <div className="oe-inclusion-grid">
           <div className="oe-inclusion">
@@ -233,15 +241,15 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
         <div className="oe-final-copy">
           <SectionLabel>{isEN?"YOUR TIME, YOUR OCEAN":"WAKTUMU, LAUTMU"}</SectionLabel>
           <h2>{isEN?"If you need a pause,":"Kalau memang butuh jeda,"}<br/><i>{isEN?"perhaps this is the time.":"mungkin ini waktunya."}</i></h2>
-          <div className="oe-final-meta">{isEN?"5–6 DECEMBER 2026":"5–6 DESEMBER 2026"} <span/> {isEN?"2 DAYS 1 NIGHT":"2 HARI 1 MALAM"} <span/> {isEN?"DEPARTURE BANDUNG":"START BANDUNG"}</div>
-          <div className="oe-final-price">Rp888.000 <small>{copy.priceUnit}</small></div>
-          <p className="oe-booking-fee">{isEN?"Booking fee Rp250,000 / person":"Booking Fee Rp250.000 / orang"}</p>
-          <button className="oe-primary-cta" onClick={startBooking}>{isEN?"BOOK OCEAN ESCAPE":"BOOKING OCEAN ESCAPE"} <ArrowRight size={17}/></button>
+          <div className="oe-final-meta">{dateLabel} <span/> {durationLabel} <span/> {isEN?"DEPARTURE BANDUNG":"START BANDUNG"}</div>
+          <div className="oe-final-price">{priceLabel} <small>{copy.priceUnit}</small></div>
+          <p className="oe-booking-fee">{bookingFeeLabel}</p>
+          <button className="oe-primary-cta" onClick={startBooking} disabled={!trip?.id}>{trip?.id ? (isEN?"BOOK OCEAN ESCAPE":"BOOKING OCEAN ESCAPE") : (isEN ? "TRIP NOT YET AVAILABLE" : "JADWAL BELUM TERSEDIA")} <ArrowRight size={17}/></button>
           <small className="oe-booking-note">{isEN?"Registration continues through the BABAGI booking system.":"Pendaftaran dilanjutkan melalui sistem booking BABAGI."}</small>
         </div>
         <div className="oe-final-footer"><span>BABAGI · MINDFUL TRIP</span><span>PERGI SEJENAK. PULANG KE DIRI.</span></div>
       </section>
-      <div className="oe-mobile-book"><span>Rp888.000 <small>/ orang</small></span><button onClick={startBooking}>BOOKING <ArrowRight size={16}/></button></div>
+      <div className="oe-mobile-book"><span>{priceLabel} <small>/ orang</small></span><button onClick={startBooking} disabled={!trip?.id}>{isEN ? "BOOK" : "BOOKING"} <ArrowRight size={16}/></button></div>
     </main>
   );
 }
