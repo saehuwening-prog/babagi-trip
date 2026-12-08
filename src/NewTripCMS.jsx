@@ -359,6 +359,31 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
     setError("");
   }
 
+  async function updateProgramStatus(program, nextStatus) {
+    if (!program?.id || !["draft", "published", "archived"].includes(nextStatus)) return;
+    const labels = { draft: "Draft", published: "Published", archived: "Cancel / Arsip" };
+    if (!window.confirm(`Ubah status program “${program.name}” menjadi ${labels[nextStatus]}?`)) {
+      await loadData();
+      return;
+    }
+    setProgramBusy(true);
+    setError("");
+    try {
+      if (nextStatus === "published" && program.is_flagship) {
+        const { error: resetError } = await supabase.from("programs").update({ is_flagship: false }).eq("is_flagship", true).neq("id", program.id);
+        if (resetError) throw resetError;
+      }
+      const { error: updateError } = await supabase.from("programs").update({ status: nextStatus }).eq("id", program.id);
+      if (updateError) throw updateError;
+      await loadData();
+    } catch (err) {
+      setError(err.message || "Status program gagal diperbarui.");
+      await loadData();
+    } finally {
+      setProgramBusy(false);
+    }
+  }
+
   async function saveProgram(event) {
     event.preventDefault();
     if (!cleanText(programForm?.name) || !cleanText(programForm?.slug)) {
@@ -462,9 +487,9 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
               <label className="nt-field">Status<select value={programForm.status} onChange={e=>setProgramForm(p=>({...p,status:e.target.value}))}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
               <label className="nt-field nt-checkbox"><input type="checkbox" checked={Boolean(programForm.is_flagship)} onChange={e=>setProgramForm(p=>({...p,is_flagship:e.target.checked}))}/> Program utama (Flagship)</label>
             </div>
-            <div className="nt-form-actions"><button type="button" className="admin-action" onClick={()=>setProgramForm(null)}>Batal</button><button className="admin-primary" disabled={programBusy}>{programBusy?"Menyimpan…":"Simpan Program"}</button></div>
+            <div className="nt-form-actions nt-program-actions"><button type="button" className="admin-action" onClick={()=>setProgramForm(null)}>Batal</button><button type="submit" className="admin-primary compact" disabled={programBusy}>{programBusy?"Menyimpan…":"Simpan Program"}</button></div>
           </form>}
-          <div className="nt-program-grid">{programs.map(p=><article className="nt-program-card" key={p.id}><div><strong>{p.name}</strong><small>{p.tagline || "Experience Program"}</small></div><span className={"admin-status status-"+p.status}>{p.status==="published"?"Tayang":p.status}</span><button className="admin-action" onClick={()=>startProgramEdit(p)}>Edit</button></article>)}</div>
+          <div className="nt-program-grid">{programs.map(p=><article className="nt-program-card" key={p.id}><div><strong>{p.name}</strong><small>{p.tagline || "Experience Program"}</small></div><span className={"admin-status status-"+p.status}>{p.status==="published"?"Tayang":p.status==="archived"?"Dibatalkan":"Draft"}</span><button className="admin-action" onClick={()=>startProgramEdit(p)}>Edit</button><label className="nt-program-status-control"><span>Aksi status</span><select aria-label={"Status program "+p.name} value={p.status} disabled={programBusy} onChange={e=>updateProgramStatus(p,e.target.value)}><option value="archived">Cancel</option><option value="draft">Draft</option><option value="published">Published</option></select></label></article>)}</div>
         </section>
         )}
       </div>
