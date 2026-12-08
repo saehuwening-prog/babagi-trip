@@ -1651,3 +1651,188 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
 
 /* Public invoice and payment preparation */
 .invoice-page{max-width:980px;padding-top:76px;padding-bottom:110px}.invoice-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;margin-bottom:34px}.invoice-heading .page-title{margin:14px 0}.invoice-heading p{max-width:560px;color:#62665e;line-height:1.7}.invoice-status{border:1px solid #c8d7c8;background:#edf4ed;color:#294b37;padding:10px 14px;font-size:12px;white-space:nowrap}.invoice-panel,.invoice-payment{background:#fff;border:1px solid #e1e3dc;padding:30px;margin-bottom:22px}.invoice-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.invoice-meta span,.invoice-trip>span{display:block;font-size:10px;letter-spacing:.12em;color:#777d73;margin-bottom:8px}.invoice-meta strong{font-size:14px}.invoice-divider{height:1px;background:#e7e8e2;margin:26px 0}.invoice-trip{margin:22px 0}.invoice-trip h2{font-size:24px;margin:5px 0 8px}.invoice-trip p,.invoice-participants p{margin:5px 0;color:#666b63;font-size:13px}.invoice-trip>strong{font-size:15px}.invoice-participants{margin-top:12px}.invoice-amounts>div,.invoice-pay-total{display:flex;justify-content:space-between;gap:20px;padding:11px 0;color:#555b53;font-size:13px}.invoice-amounts strong,.invoice-pay-total strong{color:#20231f}.invoice-grand-total{border-top:1px solid #dfe2d9;margin-top:8px;padding-top:18px!important;font-size:15px!important}.invoice-grand-total strong{font-size:20px}.invoice-payment h2{font-size:27px;margin:10px 0 20px}.invoice-choice{width:100%;display:flex;align-items:center;gap:18px;text-align:left;border:1px solid #dedfd8;background:#fff;padding:17px 18px;margin:10px 0;cursor:pointer;color:#252923}.invoice-choice.selected{border-color:#647d65;background:#f2f6f0}.invoice-choice>span:first-child{flex:1}.invoice-choice small{display:block;color:#74796f;margin-top:5px}.invoice-choice>strong{white-space:nowrap}.invoice-radio{color:#48684d}.invoice-pay-total{border-top:1px solid #e5e6df;margin:20px 0 14px;padding-top:20px}.invoice-pay-total strong{font-size:21px}.invoice-gateway-note{font-size:12px;color:#74796f;line-height:1.6;margin-top:13px}.invoice-paid-note{padding:20px;background:#edf4ed;border:1px solid #c8d7c8;color:#294b37}.invoice-panel .text-link{display:inline-flex;gap:8px;align-items:center}@media(max-width:680px){.invoice-page{padding-top:42px}.invoice-heading{display:block}.invoice-status{display:inline-block;margin-top:10px}.invoice-panel,.invoice-payment{padding:20px}.invoice-meta{grid-template-columns:1fr;gap:14px}.invoice-choice{gap:10px;padding:14px 12px}.invoice-choice>strong{font-size:13px}}
+
+
+/* =========================================================
+   BABAGI PUBLIC DESIGN SYSTEM — aligned with Ocean Escape
+   Shared palette, typography scale, surfaces and controls.
+   ========================================================= */
+:root {
+  --babagi-ink: #063b54;
+  --babagi-deep: #005a78;
+  --babagi-ocean: #006b89;
+  --babagi-turquoise: #00a8b5;
+  --babagi-aqua: #d9f4f2;
+  --babagi-aqua-strong: #c8f0ed;
+  --babagi-paper: #f4fbfa;
+  --babagi-white: #ffffff;
+  --babagi-muted: #397487;
+  --babagi-body: #526d75;
+  --babagi-line: #cbdedc;
+  --babagi-display: "Manrope", sans-serif;
+  --babagi-text: "DM Sans", "Manrope", sans-serif;
+  --babagi-radius: 2px;
+}
+html, body {
+  background: var(--babagi-paper);
+  color: var(--babagi-ink);
+  font-family: var(--babagi-text);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body { line-height: 1.65; }
+h1, h2, h3, h4, .page-title, .trip-card h3, .detail-main h2,
+.invoice-trip h2, .invoice-payment h2 {
+  color: var(--babagi-ink);
+  font-family: var(--babagi-display);
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+h1, .page-title { font-size: clamp(42px, 5.5vw, 68px); line-height: 1.02; }
+h2, .detail-main h2 { font-size: clamp(30px, 3.8vw, 46px); line-height: 1.12; }
+h3 { font-size: clamp(18px, 1.8vw, 23px); line-height: 1.25; }
+p, li { color: var(--babagi-body); }
+.eyebrow, .breadcrumb, .trip-meta, .detail-facts small,
+.booking-form label, .invoice-meta span, .invoice-trip>span {
+  color: var(--babagi-muted);
+}
+.eyebrow { font-size: 10px; letter-spacing: 2px; font-weight: 800; }
+.container { width: min(1180px, calc(100% - 48px)); }
+.section-pad { padding-block: clamp(68px, 8vw, 104px); }
+
+/* Header and navigation */
+.site-header.on-light {
+  background: rgba(244,251,250,.96);
+  color: var(--babagi-ink);
+  border-bottom-color: var(--babagi-line);
+  box-shadow: 0 4px 18px rgba(6,59,84,.045);
+  backdrop-filter: blur(12px);
+}
+.site-header.on-light .nav-links button,
+.site-header.on-light .wordmark { color: var(--babagi-ink); }
+.site-header.on-light .nav-links .nav-cta {
+  border-color: var(--babagi-deep);
+  color: var(--babagi-deep);
+}
+.site-header.on-light .nav-links .nav-cta:hover {
+  background: var(--babagi-deep); color: white;
+}
+.site-header.on-light .menu-toggle { color: var(--babagi-ink); }
+.nav-links { gap: clamp(14px, 2vw, 27px); }
+.nav-links button, .footer-nav button {
+  font-family: var(--babagi-text);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+@media (max-width:850px) {
+  .site-header.on-light .nav-links { background: var(--babagi-ink); }
+  .site-header.on-light .nav-links button { color: white; }
+  .site-header.on-light .nav-links .nav-cta { border-color: #ffffffa8; }
+}
+
+/* Buttons, links and filters */
+.button, .filter, .detail-link, .text-link,
+.booking-form button, .invoice-choice {
+  font-family: var(--babagi-text);
+  border-radius: var(--babagi-radius);
+  letter-spacing: .8px;
+}
+.button { min-height: 48px; padding: 13px 20px; font-size: 10px; font-weight: 800; }
+.dark-button, .filter.active, .filter:hover {
+  background: var(--babagi-ocean); border-color: var(--babagi-ocean); color: white;
+}
+.dark-button:hover { background: var(--babagi-ink); border-color: var(--babagi-ink); color: white; }
+.light-button { background: var(--babagi-paper); color: var(--babagi-ink); }
+.light-button:hover { background: white; color: var(--babagi-deep); border-color: white; }
+.filter { border-color: var(--babagi-line); color: var(--babagi-deep); background: transparent; }
+.filter.active, .filter:hover { color: white; }
+.text-link, .detail-link { color: var(--babagi-deep); border-color: var(--babagi-turquoise); }
+.back-link, .breadcrumb button { color: var(--babagi-deep); }
+
+/* Shared page surfaces */
+.listing-page, .booking-intro, .detail-page, .invoice-page {
+  color: var(--babagi-ink);
+}
+.page-lead, .intro-text, .heading-side p, .experience>div>p,
+.body-copy { color: var(--babagi-body); font-size: 14px; line-height: 1.8; }
+.program-section, .journal-preview { background: var(--babagi-aqua); }
+.booking-banner { background: var(--babagi-aqua-strong); }
+.booking-note { background: var(--babagi-aqua); }
+.manifesto { background: var(--babagi-ink); }
+.manifesto p { color: #d9eceb; }
+.approach-list { border-color: var(--babagi-line); }
+.approach-list div { border-color: var(--babagi-line); color: var(--babagi-ink); }
+
+/* Trip cards and detail */
+.trip-card, .booking-card, .booking-form,
+.invoice-panel, .invoice-payment {
+  background: var(--babagi-white);
+  border-color: var(--babagi-line);
+  box-shadow: 0 8px 26px rgba(6,59,84,.045);
+}
+.trip-card h3 { font-size: clamp(19px, 1.7vw, 23px); }
+.trip-card-body>p { color: var(--babagi-body); font-size: 12px; line-height: 1.7; }
+.trip-meta, .trip-card-date, .price small { color: var(--babagi-muted); }
+.price strong, .aside-price { color: var(--babagi-ink); }
+.trip-card-foot { border-color: var(--babagi-line); }
+.trip-photo span { background: rgba(244,251,250,.96); color: var(--babagi-ink); }
+.detail-hero-label h1 { color: white; }
+.detail-main h2 { color: var(--babagi-ink); }
+.detail-facts { border-color: var(--babagi-line); }
+.detail-facts svg, .aside-row svg, .check-list svg { color: var(--babagi-ocean); }
+.detail-facts small { color: var(--babagi-muted); }
+.detail-facts strong { color: var(--babagi-ink); font-size: 13px; }
+.check-list li { color: var(--babagi-body); font-size: 14px; }
+.itinerary { border-left-color: #9dcac8; }
+.itinerary>div:before { background: var(--babagi-turquoise); box-shadow: 0 0 0 5px var(--babagi-aqua); }
+.itinerary span { color: var(--babagi-deep); }
+.itinerary p { color: var(--babagi-body); font-size: 14px; }
+.two-lists>div { background: var(--babagi-aqua); }
+.two-lists h3 { color: var(--babagi-ink); }
+.two-lists ul { color: var(--babagi-body); font-size: 13px; }
+.booking-card .eyebrow { color: var(--babagi-muted); }
+.booking-card>p, .aside-note { color: var(--babagi-body); }
+.aside-row { color: var(--babagi-body); }
+.aside-rule { background: var(--babagi-line); }
+
+/* Forms, booking and invoice */
+.booking-form label { font-size: 10px; font-weight: 800; }
+.booking-form input, .booking-form select,
+.participant-name-row input {
+  border-color: var(--babagi-line);
+  color: var(--babagi-ink);
+  background: var(--babagi-paper);
+  border-radius: 2px;
+  font-family: var(--babagi-text);
+  font-size: 13px;
+}
+.booking-form input:focus, .booking-form select:focus,
+.participant-name-row input:focus {
+  outline: 2px solid rgba(0,168,181,.22);
+  border-color: var(--babagi-turquoise);
+}
+.booking-form>small, .booking-note p { color: var(--babagi-body); }
+.invoice-status, .invoice-paid-note {
+  background: var(--babagi-aqua);
+  border-color: #a9dcd8;
+  color: var(--babagi-deep);
+}
+.invoice-choice { border-color: var(--babagi-line); color: var(--babagi-ink); }
+.invoice-choice.selected { border-color: var(--babagi-turquoise); background: var(--babagi-aqua); }
+.invoice-trip p, .invoice-participants p, .invoice-amounts>div { color: var(--babagi-body); }
+.invoice-grand-total { border-color: var(--babagi-line); }
+footer { background: var(--babagi-ink); }
+.footer-top p { color: #c2d9dc; }
+.footer-bottom { border-color: #ffffff30; color: #a8c4c9; }
+
+@media (max-width:600px) {
+  html, body { font-size: 14px; }
+  .container { width: calc(100% - 36px); }
+  .section-pad { padding-block: 64px; }
+  h1, .page-title { font-size: clamp(36px, 10vw, 48px); }
+  h2, .detail-main h2 { font-size: clamp(27px, 7.5vw, 34px); }
+  .page-lead, .body-copy { font-size: 13px; line-height: 1.75; }
+  .button { min-height: 46px; font-size: 10px; }
+}
