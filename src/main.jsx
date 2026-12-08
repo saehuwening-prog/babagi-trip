@@ -87,7 +87,7 @@ function scheduleToTrip(item) {
 function App() {
   const [lang,setLang] = useState(() => new URLSearchParams(window.location.search).get("lang")==="en" ? "en" : "id");
   const switchLanguage = () => { const next=lang==="id"?"en":"id"; setLang(next); const url=new URL(window.location.href); if(next==="en") url.searchParams.set("lang","en"); else url.searchParams.delete("lang"); window.history.pushState({}, "", url); document.documentElement.lang=next; document.title=next==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; };
-  useEffect(() => { document.documentElement.lang=lang; document.title=lang==="en"?"Full Moon Escape — BABAGI Mindful Trip":"Full Moon Escape — BABAGI Mindful Trip"; const meta=document.querySelector('meta[name="description"]'); if(meta) meta.setAttribute("content",lang==="en"?"Join Full Moon Escape by BABAGI Mindful Trip. Monthly mindful journeys through nature, local places, and meaningful connections.":"Ikuti Full Moon Escape bersama BABAGI Mindful Trip. Perjalanan mindful setiap bulan untuk terhubung dengan alam, tempat, dan diri sendiri."); },[lang]);
+  useEffect(() => { document.documentElement.lang=lang; },[lang]);
   const resolveRoute = () => {
     const rawPath = window.location.pathname || "/";
     const normalizedPath = rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath;
@@ -202,6 +202,39 @@ function App() {
   useEffect(() => { if (route.page === "article" && route.slug && publishedArticles.length) { const found=publishedArticles.find(a=>a.slug===route.slug); if(found) setJournalArticle({...found,image:found.cover_image_url,body:found.body_markdown}); } },[route.page,route.slug,publishedArticles]);
   const websiteTrips = useMemo(() => publishedSchedules.map(scheduleToTrip), [publishedSchedules]);
   const visibleTrips = useMemo(() => filter === "semua" ? websiteTrips : websiteTrips.filter(t => t.category === filter), [filter,websiteTrips]);
+  useEffect(() => {
+    const trip = route.page === "detail" ? websiteTrips.find(item => item.slug === route.slug) : null;
+    const titleByPage = {
+      home: lang==="en" ? "Meaningful Journeys" : "Perjalanan Bermakna",
+      fullmoon: "Full Moon Escape",
+      "ocean-campaign": "Ocean Escape",
+      trips: lang==="en" ? "Upcoming Trips" : "Jadwal Trip",
+      detail: trip?.title || (lang==="en" ? "Trip Details" : "Detail Perjalanan"),
+      rent: lang==="en" ? "Transportation" : "Transportasi",
+      "rent-request": lang==="en" ? "Request a Journey" : "Ajukan Perjalanan",
+      journal: "Journal",
+      article: journalArticle?.seo_title || journalArticle?.title || "Journal",
+      booking: lang==="en" ? "Booking" : "Pendaftaran",
+      invoice: "Invoice"
+    };
+    const descriptionByPage = {
+      home: lang==="en" ? "Mindful trips by BABAGI. Explore nature, local places, and meaningful connections at a balanced pace." : "BABAGI merancang mindful trip dengan ritme seimbang untuk menikmati alam, mengenal tempat, dan membangun perjumpaan bermakna.",
+      fullmoon: lang==="en" ? "Discover Full Moon Escape, BABAGI's signature monthly mindful journey." : "Kenali Full Moon Escape, perjalanan mindful bulanan khas BABAGI.",
+      "ocean-campaign": lang==="en" ? "Explore Ocean Escape by BABAGI and discover the next coastal journey." : "Jelajahi Ocean Escape bersama BABAGI dan temukan perjalanan pesisir berikutnya.",
+      trips: lang==="en" ? "Browse published BABAGI trip schedules and find a journey to join." : "Lihat jadwal perjalanan BABAGI yang tersedia dan temukan trip untuk diikuti.",
+      detail: trip?.description || trip?.short || "",
+      rent: lang==="en" ? "Explore transportation services and vehicle options with driver from Jalur BABAGI." : "Lihat layanan transportasi dan pilihan kendaraan dengan driver dari Jalur BABAGI.",
+      "rent-request": lang==="en" ? "Send a journey request to Jalur BABAGI." : "Ajukan kebutuhan perjalanan dan transportasi kepada tim Jalur BABAGI.",
+      journal: lang==="en" ? "Stories, destination guides, nature, and mindful travel from BABAGI." : "Cerita perjalanan, panduan destinasi, alam, dan mindful trip dari BABAGI.",
+      article: journalArticle?.seo_description || journalArticle?.excerpt || "",
+      booking: lang==="en" ? "Register for an upcoming BABAGI trip." : "Daftarkan diri untuk mengikuti perjalanan BABAGI.",
+      invoice: lang==="en" ? "View your BABAGI booking invoice." : "Lihat invoice booking perjalanan BABAGI."
+    };
+    document.title = `${titleByPage[route.page] || "BABAGI"} — BABAGI Mindful Trip`;
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
+    meta.setAttribute("content", descriptionByPage[route.page] || descriptionByPage.home);
+  },[lang,route.page,route.slug,journalArticle,websiteTrips]);
   const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
