@@ -243,6 +243,7 @@ function App() {
     if (target === "booking") setBookingTrip(scheduleId || "");
     if (window.location.pathname + window.location.search !== nextUrl.pathname + nextUrl.search) window.history.pushState({}, "", nextUrl);
     setRoute(target === "booking" ? { page: target, scheduleId: scheduleId || "" } : { page: target }); setPage(target); setMenuOpen(false);
+    document.querySelectorAll(".nav-group[open]").forEach(item => item.removeAttribute("open"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const openTrip = (trip) => {
@@ -374,7 +375,7 @@ function Home({go,openTrip,siteContent=[],websiteTrips=[]}) {
   const content = Object.fromEntries(siteContent.filter(item=>item.page==="home").map(item=>[item.content_key,item]));
   const editable = (key,fallback) => content[key]?.content || fallback;
   const image = (key,fallback) => content[key]?.image_url || fallback;
-  const heroTargets = ["fullmoon","ocean-campaign","trips","rent","booking"];
+  const heroTargets = ["fullmoon","ocean-campaign","trips","rent","rent-request","booking"];
   const heroCtaTarget = heroTargets.includes(content.home_hero_cta_target?.content) ? content.home_hero_cta_target.content : "trips";
   return <>
     <section className="hero" id="home-hero" style={content.home_hero_image?.image_url ? {backgroundImage:`linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.08)),url("${content.home_hero_image.image_url}")`} : undefined}>
