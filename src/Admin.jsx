@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
-import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList, UserCog, CarFront, Globe, Menu, ChevronDown, Route, Truck, Wrench, Handshake, ClipboardCheck, History, Wallet, BarChart3, Bell } from "lucide-react";
+import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList, UserCog, CarFront, Globe, Menu, ChevronDown, Route, Truck, Wrench, Handshake, ClipboardCheck, History, Wallet, BarChart3 } from "lucide-react";
 import "./admin.css";
 import "./admin-typography.css";
 import NewTripCMS from "./NewTripCMS";
