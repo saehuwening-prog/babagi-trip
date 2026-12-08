@@ -1740,3 +1740,36 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .nav-group:hover .nav-dropdown { display:grid; }
   .nav-group:hover > summary svg { transform:rotate(180deg); }
 }
+
+
+/* BABAGI V2.0 — editorial dropdown treatment: dark, quiet, and integrated */
+@media (min-width: 851px) {
+  .nav-dropdown {
+    top: calc(100% + 12px);
+    left: -18px;
+    min-width: 224px;
+    padding: 8px;
+    background: rgba(27, 39, 32, .96);
+    border: 1px solid rgba(236, 231, 213, .18);
+    border-radius: 2px;
+    box-shadow: 0 18px 42px rgba(10, 17, 13, .24);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .nav-dropdown button {
+    position: relative;
+    padding: 13px 13px 13px 16px;
+    color: rgba(248, 247, 239, .88) !important;
+    font-size: 10px;
+    letter-spacing: .7px;
+    transition: background .2s ease, color .2s ease, padding .2s ease;
+  }
+  .nav-dropdown button + button {
+    border-top: 1px solid rgba(236, 231, 213, .10);
+  }
+  .nav-dropdown button:hover {
+    padding-left: 20px;
+    color: #fff !important;
+    background: rgba(229, 220, 190, .10);
+  }
+}
