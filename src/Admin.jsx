@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
-import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList, UserCog, CarFront, Globe, Menu, ChevronDown, Route, Truck, Wrench, Handshake, ClipboardCheck, History, Wallet, BarChart3 } from "lucide-react";
+import { LogIn, LogOut, LayoutDashboard, CalendarDays, BookOpen, Layers, RefreshCw, Plus, X, ShieldCheck, UploadCloud, Users, CreditCard, ClipboardList, UserCog, CarFront, Globe, Menu, ChevronDown, Route, Truck, Wrench, Handshake, ClipboardCheck, History, Wallet, BarChart3, Bell } from "lucide-react";
 import "./admin.css";
 import "./admin-typography.css";
 import NewTripCMS from "./NewTripCMS";
@@ -674,7 +674,7 @@ export default function Admin({ onExit }) {
           <button type="button" className="admin-mobile-menu" aria-label="Buka navigasi" onClick={() => setSidebarOpen(open => !open)}>{sidebarOpen ? <X size={20}/> : <Menu size={20}/>}</button>
           <div><span>BABAGI / CMS</span><h1>{sections.find(x=>x.id===section)?.label}</h1></div>
         </div>
-        <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && section!=="jalur" && !section.startsWith("jalur-") && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
+        <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && section!=="jalur" && !section.startsWith("jalur-") && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}<div className="admin-user-profile"><span className="admin-user-avatar">{(profile.full_name || session.user.email || "B").trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</span><span><strong>{profile.full_name || "Tim BABAGI"}</strong><small>{roleLabel}</small></span></div></div>
       </header>
       {error && <div className="admin-alert">{error}</div>}{notice && <div className="admin-notice">{notice}</div>}
       {section==="jalur" ? <div className="admin-content jalur-ops-dashboard">
@@ -699,7 +699,7 @@ export default function Admin({ onExit }) {
         </section>
         <div className="jalur-ops-note"><Wrench size={17}/><span><strong>Baseline V1.0:</strong> Sistem merekomendasikan alokasi; operator menentukan keputusan akhir. Reservasi sementara dan konfirmasi penugasan akan mencegah double booking.</span></div>
       </div> : section.startsWith("jalur-") ? <div className="admin-content"><div className="admin-content-head"><div><h2>{({"jalur-calendar":"Kalender Operasional","jalur-requests":"Permintaan Transport","jalur-assignments":"Penugasan Armada","jalur-partners":"Rekanan / Vendor","jalur-history":"Riwayat Perjalanan","jalur-costs":"Biaya Operasional","jalur-reports":"Laporan & Utilisasi"})[section] || "Operasional JALUR BABAGI"}</h2><p>Modul ini disiapkan sebagai bagian dari JALUR BABAGI V1.0.</p></div></div><div className="jalur-ops-empty"><Route size={30}/><strong>Ruang kerja sedang disiapkan</strong><p>Struktur navigasi sudah tersedia. Tahap berikutnya adalah membangun alur data dan integrasi tanpa menduplikasi jadwal trip.</p></div></div> : section==="overview" ? <div className="admin-overview admin-overview-wide">
-        <div className="admin-welcome"><div className="admin-kicker">BABAGI / OPERATION CONTROL</div><h2>Selamat bekerja, {profile.full_name || "Tim BABAGI"}.</h2><p>Pantau aktivitas perjalanan dan pemesanan dalam satu ruang kerja.</p><button className="admin-primary compact" onClick={()=>loadRows("overview")} disabled={busy}><RefreshCw size={15}/> Perbarui ringkasan</button></div>
+        <div className="admin-welcome"><div><div className="admin-kicker">BABAGI / OPERATION CONTROL</div><h2>Selamat bekerja, {profile.full_name || "Tim BABAGI"}.</h2><p>Pantau performa perjalanan, booking, dan aktivitas operasional BABAGI dalam satu ruang kerja.</p></div><span className="admin-welcome-mark">B</span></div>
         <div className="admin-overview-layout">
           <div className="admin-overview-main">
             <div className="admin-stat-grid admin-dashboard-stats">
