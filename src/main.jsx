@@ -287,15 +287,30 @@ function App() {
     <header className={`site-header ${page === "home" ? "on-hero" : "on-light"}`}>
       <div className="container nav">
         <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
-        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
-          <button onClick={() => go("home")}>{tx(lang,"Beranda")}</button>
-          <button onClick={() => go("fullmoon")}>Full Moon Escape</button>
-          <button onClick={() => go("ocean-campaign")}>Ocean Escape</button>
-          <button onClick={() => go("trips")}>{lang==="en"?"Upcoming Trip":"Jadwal Trip"}</button>
-          <button onClick={() => go("rent")}>JALUR BABAGI</button>
-          <button onClick={() => go("journal")}>Journal</button>
-          <button onClick={() => { go("home"); setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}), 80); }}>{lang==="en"?"About Us":"Tentang Kami"}</button>
-          <button className="nav-cta" onClick={() => go("booking")}>{tx(lang,"Mulai Perjalanan")} <ArrowUpRight size={14}/></button>
+        <nav className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Navigasi utama">
+          <details className="nav-group">
+            <summary>{lang==="en"?"Journeys":"Perjalanan"} <ChevronDown size={13}/></summary>
+            <div className="nav-dropdown">
+              <button onClick={() => go("fullmoon")}>Full Moon Escape</button>
+              <button onClick={() => go("ocean-campaign")}>Ocean Escape</button>
+              <button onClick={() => go("trips")}>{lang==="en"?"Trip Schedule":"Jadwal Trip"}</button>
+            </div>
+          </details>
+          <details className="nav-group">
+            <summary>Jalur BABAGI <ChevronDown size={13}/></summary>
+            <div className="nav-dropdown">
+              <button onClick={() => go("rent")}>{lang==="en"?"Transportation":"Transportasi"}</button>
+              <button onClick={() => go("rent-request")}>{lang==="en"?"Request a Journey":"Ajukan Perjalanan"}</button>
+            </div>
+          </details>
+          <details className="nav-group">
+            <summary>{lang==="en"?"About":"Tentang"} <ChevronDown size={13}/></summary>
+            <div className="nav-dropdown">
+              <button onClick={() => go("about")}>{lang==="en"?"About BABAGI":"Tentang BABAGI"}</button>
+              <button onClick={() => go("journal")}>Journal</button>
+            </div>
+          </details>
+          <button className="nav-cta" onClick={() => go("booking")}>{lang==="en"?"Start Your Journey":"Mulai Perjalanan"} <ArrowUpRight size={14}/></button>
         </nav>
         <button className="lang-toggle" onClick={switchLanguage} aria-label="Switch language">{lang==="id"?"EN":"ID"}</button>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
