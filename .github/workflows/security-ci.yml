@@ -1,0 +1,107 @@
+name: BABAGI Security CI
+
+on:
+  push:
+    branches:
+      - main
+      - security-hardening/free-plan
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: babagi-security-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-build:
+    name: Frontend production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies and reconcile lockfile
+        run: npm install --no-audit --no-fund
+      - name: Build frontend
+        run: npm run build
+
+  supabase-isolated-database-tests:
+    name: Isolated Supabase migrations and RLS SQL validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Create disposable Supabase workdir
+        run: |
+          mkdir -p /tmp/babagi-supabase-ci
+          cd /tmp/babagi-supabase-ci
+          supabase init
+          mkdir -p supabase/migrations
+      - name: Install canonical migration
+        run: cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql /tmp/babagi-supabase-ci/supabase/migrations/
+      - name: Start isolated Supabase stack
+        working-directory: /tmp/babagi-supabase-ci
+        run: supabase start
+      - name: Apply canonical migration to disposable database
+        working-directory: /tmp/babagi-supabase-ci
+        run: supabase db reset --local --no-seed
+      - name: Validate RLS Remediation V1 SQL (transaction rolls back)
+        run: |
+          cd /tmp/babagi-supabase-ci
+          DB_URL=$(supabase status -o env | grep '^DB_URL=' | cut -d= -f2- | tr -d '"')
+          test -n "$DB_URL"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$GITHUB_WORKSPACE/docs/security/2026-12-rls-remediation-v1-review.sql"
+      - name: Apply RLS draft to disposable database for JWT tests
+        run: |
+          cd /tmp/babagi-supabase-ci
+          eval "$(supabase status -o env)"
+          test -n "$DB_URL"
+          sed '/^[[:space:]]*begin;[[:space:]]*$/Id; /^[[:space:]]*rollback;[[:space:]]*$/Id' "$GITHUB_WORKSPACE/docs/security/2026-12-rls-remediation-v1-review.sql" \
+            | psql "$DB_URL" -v ON_ERROR_STOP=1 -X
+      - name: Test real Supabase Auth JWT access by role
+        run: |
+          cd /tmp/babagi-supabase-ci
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY DB_URL
+          node "$GITHUB_WORKSPACE/tests/security/rls-live-access.test.mjs"
+      - name: Stop disposable Supabase stack
+        if: always()
+        working-directory: /tmp/babagi-supabase-ci
+        run: supabase stop --no-backup
+
+  rls-remediation-static-tests:
+    name: RLS Remediation V1 static policy tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+      - name: Run RLS policy and test-matrix checks
+        run: node --test tests/security/rls-remediation-v1.test.mjs tests/security/public-invoice-token.test.mjs
+
+  edge-function-check:
+    name: Edge Function type check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type check admin-create-user
+        run: deno check supabase/functions/admin-create-user/index.ts

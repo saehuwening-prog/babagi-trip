@@ -64,7 +64,7 @@ export default function Admin({ onExit }) {
   const [newRole, setNewRole] = useState({ role_key: "", role_name: "", description: "", parent_role_id: "", hierarchy_level: 20 });
   const [section, setSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [expandedNavGroups, setExpandedNavGroups] = useState({ overview: true, trip: true, reservation: true, content: true, operations: true, system: true });
+  const [expandedNavGroups, setExpandedNavGroups] = useState({ home: true, journey: true, content: true, system: true });
   const [sectionHistory, setSectionHistory] = useState([]);
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -165,6 +165,8 @@ export default function Admin({ onExit }) {
   function navigateSection(target) {
     setSidebarOpen(false);
     if (!target || target === section) return;
+    const targetGroup = navGroups.find(group => group.items.includes(target));
+    if (targetGroup) setExpandedNavGroups(current => ({ ...current, [targetGroup.id]: true }));
     setSectionHistory(history => [...history, section]);
     setSection(target);
     setShowForm(false);
@@ -191,6 +193,8 @@ export default function Admin({ onExit }) {
       if (programError) throw programError;
       setPrograms(programData || []);
       if (target === "overview") {
+        const now = new Date();
+        const todayKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
         const results = await Promise.all([
           supabase.from("trip_schedules").select("id", { count: "exact", head: true }),
           supabase.from("articles").select("id", { count: "exact", head: true }),
@@ -199,7 +203,7 @@ export default function Admin({ onExit }) {
           supabase.from("participants").select("id", { count: "exact", head: true }),
           supabase.from("payments").select("amount").not("verified_at", "is", null),
           supabase.from("bookings").select("id,booking_code,booker_name,total_amount,booking_status,created_at,trip_schedules(title)").order("created_at", { ascending: false }).limit(5),
-          supabase.from("trip_schedules").select("*").order("start_date", { ascending: true }).limit(4),
+          supabase.from("trip_schedules").select("*").gte("end_date", todayKey).neq("status", "cancelled").neq("status", "completed").order("start_date", { ascending: true }).limit(4),
           supabase.from("programs").select("id,name,slug,tagline,status,program_type,is_flagship").order("created_at", { ascending: false }).limit(4),
           supabase.from("articles").select("id,title,slug,excerpt,status,cover_image_url,category,created_at").order("created_at", { ascending: false }).limit(4)
         ]);
@@ -553,7 +557,23 @@ export default function Admin({ onExit }) {
     try {
       const payload = { ...form };
       if (section === "rent") ["capacity","price_per_day","min_days"].forEach(k => payload[k] = Number(payload[k] || 0));
-      if (section === "website") { payload.content_key = payload.content_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_"); if (!payload.content_key) throw new Error("Kode konten wajib diisi."); }
+      if (section === "website") {
+        payload.page = String(payload.page || "").trim().toLowerCase();
+        payload.content_key = payload.content_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_");
+        if (!payload.page) throw new Error("Halaman wajib dipilih.");
+        if (!payload.content_key) throw new Error("Kode konten wajib diisi.");
+        const { data: duplicate, error: duplicateError } = await supabase
+          .from("site_content")
+          .select("id")
+          .eq("page", payload.page)
+          .eq("content_key", payload.content_key)
+          .limit(1)
+          .maybeSingle();
+        if (duplicateError) throw duplicateError;
+        if (duplicate && duplicate.id !== editingId) {
+          throw new Error(`Kode konten "${payload.content_key}" sudah digunakan pada halaman "${payload.page}". Buka entri yang ada untuk mengeditnya.`);
+        }
+      }
       if (section === "team" && !editingId) throw new Error("Akun Auth harus dibuat terlebih dahulu. Di sini Admin hanya menetapkan nama dan role akun yang sudah terdaftar.");
       if (section === "trips") throw new Error("Pengelolaan jadwal dilakukan melalui Manajemen Trip. Gunakan New Trip CMS.");
       if (section === "programs" && payload.is_flagship) {
@@ -674,7 +694,7 @@ export default function Admin({ onExit }) {
       <header className="admin-topbar">
         <div className="admin-topbar-title">
           <button type="button" className="admin-mobile-menu" aria-label="Buka navigasi" onClick={() => setSidebarOpen(open => !open)}>{sidebarOpen ? <X size={20}/> : <Menu size={20}/>}</button>
-          {section!=="overview" && <button type="button" className="admin-back-button" onClick={goBack}><span aria-hidden="true">←</span> Kembali</button>}
+          {section!=="overview" && section!=="trips" && <button type="button" className="admin-back-button" onClick={goBack}><span aria-hidden="true">←</span> Kembali</button>}
           <div><span>BABAGI / CMS</span><h1>{sections.find(x=>x.id===section)?.label}</h1></div>
         </div>
         <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
@@ -821,7 +841,20 @@ export default function Admin({ onExit }) {
             {cmsPermissions.length ? <div className="admin-permission-grid">{cmsPermissions.map(p=><label key={p.id}><input type="checkbox" checked={rolePermissionRows.some(x=>x.role_id===selectedRoleId && x.permission_id===p.id && x.allowed)} onChange={e=>toggleRolePermission(p.id,e.target.checked)}/><span><strong>{p.permission_key}</strong><small>{p.description || p.module_key}</small></span></label>)}</div> : <p>Daftar izin belum tersedia.</p>}
             <button type="button" className="admin-primary" disabled={busy || !selectedRoleId} onClick={saveRolePermissions}>Simpan hak akses</button>
           </div>
-        </section>}{section==="website" && <div className="admin-hint"><strong>Panduan kode konten:</strong> Home: home_hero_title, home_hero_description, home_intro_description, home_hero_image, home_program_eyebrow, home_program_title, home_program_description, home_mosaic_large_image, home_mosaic_top_image, home_mosaic_bottom_image, home_program_sea_image, home_program_mountain_image, home_program_lembur_image, home_trip_eyebrow, home_trip_title, home_trip_description, home_journal_eyebrow, home_journal_title, home_journal_description, home_manifesto_title, home_manifesto_description, home_approach_title, home_approach_description, home_approach_image, home_booking_title, home_booking_description. Full Moon: fullmoon_hero_title, fullmoon_hero_description, fullmoon_intro_title, fullmoon_intro_description, fullmoon_landscape_title, fullmoon_practice_title, fullmoon_practice_description, fullmoon_cta_title, fullmoon_cta_description; gambar gunakan akhiran _image. Open Trip: open_trip_title, open_trip_description, open_trip_hero_image. JALUR: jalur_hero_title, jalur_hero_description, jalur_hero_caption, jalur_hero_image, jalur_intro_title, jalur_intro_description. Booking: booking_title, booking_description. Journal: journal_title, journal_description, journal_hero_image. Isi kode konten persis, pilih halaman sesuai, lalu atur status Published. Untuk menghapus, gunakan tombol Hapus; konten publik akan hilang setelah data dimuat ulang.</div>}
+        </section>}{section==="website" && <div className="admin-hint">
+          <strong>Featured Hero Homepage — program unggulan yang tampil di bagian paling atas:</strong>
+          <p>Buat atau edit konten pada Halaman <strong>home</strong> dengan kode berikut. Isi konten, unggah foto, lalu atur status menjadi <strong>published</strong>.</p>
+          <ul>
+            <li><code>home_featured_hero_eyebrow</code> — label kecil di atas judul</li>
+            <li><code>home_featured_hero_title</code> — judul program unggulan</li>
+            <li><code>home_featured_hero_description</code> — deskripsi singkat program</li>
+            <li><code>home_featured_hero_image</code> — foto Hero (unggah melalui tombol foto)</li>
+            <li><code>home_featured_hero_cta_label</code> — teks tombol</li>
+            <li><code>home_featured_hero_cta_url</code> — tujuan tombol: <code>/open-trip</code>, <code>/full-moon-escape</code>, <code>/ocean-escape</code>, atau <code>/booking</code></li>
+          </ul>
+          <p>Ganti judul, deskripsi, foto, dan tujuan CTA sesuai program terbaru. Tidak perlu mengubah kode atau melakukan deployment. Jika konten Featured Hero belum dibuat, Homepage menggunakan identitas BABAGI sebagai tampilan default.</p>
+          <strong>Kode konten lainnya:</strong> Home: home_intro_description, home_philosophy_eyebrow, home_philosophy_title, home_trip_eyebrow, home_trip_title, home_trip_description, home_signature_title, home_signature_description, home_nature_blending_title, home_nature_blending_description, home_nature_blending_image, home_journal_eyebrow, home_journal_title, home_journal_description. Full Moon: fullmoon_hero_title, fullmoon_hero_description, fullmoon_intro_title, fullmoon_intro_description, fullmoon_landscape_title, fullmoon_practice_title, fullmoon_practice_description, fullmoon_cta_title, fullmoon_cta_description. Open Trip: open_trip_title, open_trip_description, open_trip_hero_image. JALUR: jalur_hero_title, jalur_hero_description, jalur_hero_caption, jalur_hero_image, jalur_intro_title, jalur_intro_description. Booking: booking_title, booking_description. Journal: journal_title, journal_description, journal_hero_image. Untuk gambar konten lain, gunakan kode yang berakhiran <code>_image</code> jika sesuai kebutuhan.
+        </div>}
         {showForm && section !== "trips" && <form className="admin-editor" onSubmit={saveRecord}><div className="admin-editor-head"><h3>{editingId ? "Edit" : "Tambah"} {resources[section].title}</h3><button type="button" onClick={()=>setShowForm(false)}><X size={18}/></button></div>
           {Object.entries(form).map(([key,value])=><label key={key}>{({page:"Halaman",content_key:"Kode konten (unik)",label:"Nama elemen",content:"Teks / isi konten",image_url:"URL gambar",region:"Wilayah tarif",vehicle_name:"Jenis kendaraan",capacity:"Kapasitas penumpang",price_per_day:"Harga per hari (IDR)",min_days:"Minimal durasi (hari)",inclusions:"Termasuk / keterangan",is_active:"Tampilkan di website",slug:"Slug",name:"Nama program",tagline:"Tagline",description:"Deskripsi",program_type:"Tipe program",is_flagship:"Program utama",status:"Status",program_id:"Program induk",title:"Judul trip",start_date:"Tanggal mulai",end_date:"Tanggal selesai",meeting_point:"Meeting point",duration_label:"Durasi",price_per_person:"Harga per peserta (IDR)",booking_fee_per_person:"Booking fee per peserta (IDR)",quota:"Kuota peserta",short_description:"Deskripsi singkat",itinerary_text:"Itinerary — satu agenda per baris, format: Hari 1 | Deskripsi",inclusions_text:"Termasuk — satu item per baris",exclusions_text:"Tidak termasuk — satu item per baris",excerpt:"Ringkasan artikel",body_markdown:"Isi artikel (Markdown)",cover_image_url:"URL gambar cover",thumbnail_image_url:"Foto thumbnail Open Trip",hero_image_url:"Foto hero detail trip",category:"Kategori",seo_title:"SEO title",seo_description:"SEO description"})[key] || key}
             {key==="program_id" ? <select required value={value} onChange={e=>setForm({...form,[key]:e.target.value})}><option value="">Pilih program</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
