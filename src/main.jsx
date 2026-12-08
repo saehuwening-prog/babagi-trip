@@ -87,15 +87,16 @@ function scheduleToTrip(item) {
   const statusLabel = item.status === "full" ? "Kuota penuh" : item.status === "closed" ? "Pendaftaran ditutup" : item.status === "cancelled" ? "Dibatalkan" : item.status === "completed" ? "Selesai" : "Jadwal tersedia";
   const highlights = Array.isArray(product.highlights) && product.highlights.length ? product.highlights : itinerary.map(entry=>entry[0]).filter(Boolean);
   return {
-    id:item.id, slug:product.slug || item.slug, category, program:program.name || "BABAGI Trip", title:product.title || item.title,
-    location:item.meeting_point || product.meeting_point || "Lokasi / meeting point menyusul", date,
-    duration:item.duration_label || "Durasi menyusul", price:Number(item.price_per_person || 0),
-    status:statusLabel, image:product.thumbnail_image_url || item.thumbnail_image_url || product.hero_image_url || item.hero_image_url || program.cover_image_url || "",
+    id:item.id, slug:product.slug || item.slug, category, program:program.name || "BABAGI Trip", program_en:program.name_en,
+    title:product.title || item.title, title_en:product.title_en || item.title_en,
+    location:item.meeting_point || product.meeting_point || "Lokasi / meeting point menyusul", location_en:item.meeting_point_en || product.meeting_point_en, date,
+    duration:item.duration_label || "Durasi menyusul", duration_en:item.duration_label_en, price:Number(item.price_per_person || 0),
+    status:statusLabel, status_en:item.status_label_en, image:product.thumbnail_image_url || item.thumbnail_image_url || product.hero_image_url || item.hero_image_url || program.cover_image_url || "",
     heroImage:product.hero_image_url || item.hero_image_url || product.thumbnail_image_url || program.cover_image_url || "",
-    short:product.short_description || item.short_description || "", description:product.description || product.short_description || item.short_description || "",
-    highlights, itinerary,
-    includes:Array.isArray(product.inclusions) && product.inclusions.length ? product.inclusions : Array.isArray(item.inclusions)?item.inclusions:[],
-    excludes:Array.isArray(product.exclusions) && product.exclusions.length ? product.exclusions : Array.isArray(item.exclusions)?item.exclusions:[]
+    short:product.short_description || item.short_description || "", short_en:product.short_description_en || item.short_description_en, description:product.description || product.short_description || item.short_description || "", description_en:product.description_en || product.short_description_en || item.short_description_en,
+    highlights, highlights_en:product.highlights_en || item.highlights_en, itinerary, itinerary_en:product.itinerary_en || item.itinerary_en,
+    includes:Array.isArray(product.inclusions) && product.inclusions.length ? product.inclusions : Array.isArray(item.inclusions)?item.inclusions:[], includes_en:product.inclusions_en || item.inclusions_en,
+    excludes:Array.isArray(product.exclusions) && product.exclusions.length ? product.exclusions : Array.isArray(item.exclusions)?item.exclusions:[], excludes_en:product.exclusions_en || item.exclusions_en
   };
 }
 
