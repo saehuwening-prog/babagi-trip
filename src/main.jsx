@@ -7,48 +7,7 @@ import Admin from "./Admin";
 import ResetPassword from "./ResetPassword";
 import OceanEscapeLanding from "./OceanEscapeLanding";
 
-const trips = [
-  {
-    slug: "ocean-escape", category: "laut", program: "SABA Laut", title: "Ocean Escape",
-    location: "Pulau Biawak & Pulau Gosong, Indramayu", date: "5–6 Desember 2026",
-    duration: "2 Hari 1 Malam", price: 777000, status: "Jadwal tersedia",
-    image: "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1400&q=88",
-    short: "Jeda kecil untuk menikmati laut, pulau, dan kebersamaan.",
-    description: "Dua hari untuk menikmati lanskap Pulau Biawak dan Pulau Gosong. Perjalanan ini dirancang sebagai ruang untuk menepi sejenak, menikmati alam pesisir, dan membangun perjumpaan yang hangat.",
-    highlights: ["Menjelajah Pulau Biawak", "Menikmati Pulau Gosong", "Perjalanan perahu nelayan", "Waktu santai dan kebersamaan"],
-    itinerary: [
-      ["Hari 1", "Berkumpul di Bandung, perjalanan menuju Indramayu, menyeberang menuju Pulau Biawak, menikmati kawasan pulau, makan malam dan istirahat."],
-      ["Hari 2", "Menikmati suasana pagi, perjalanan menuju Pulau Gosong menyesuaikan kondisi laut, kembali ke daratan dan perjalanan pulang."]
-    ],
-    includes: ["Transportasi sesuai titik keberangkatan yang ditetapkan", "Perahu penyeberangan PP", "Akomodasi sesuai paket", "Makan sesuai itinerary", "Pendamping perjalanan BABAGI"],
-    excludes: ["Pengeluaran pribadi", "Makan di luar fasilitas paket", "Biaya tambahan akibat kondisi di luar kendali penyelenggara"]
-  },
-  {
-    slug: "mountain-stillness", category: "gunung", program: "SABA Gunung", title: "Mountain Stillness",
-    location: "Jawa Barat", date: "Jadwal menyusul", duration: "Disesuaikan program",
-    price: null, status: "Segera hadir",
-    image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=88",
-    short: "Berjalan lebih pelan, menghirup udara segar, dan menyatu dengan alam.",
-    description: "Pengalaman menjelajah lanskap pegunungan dengan ritme yang seimbang. Ada ruang untuk berjalan, berhenti, mengamati, dan menikmati alam tanpa terburu-buru.",
-    highlights: ["Jelajah alam", "Nature Blending", "Waktu hening dan refleksi", "Kebersamaan kelompok"],
-    itinerary: [["Rangkaian perjalanan", "Rute, durasi, dan aktivitas akan diumumkan bersama jadwal resmi."]],
-    includes: ["Detail fasilitas diumumkan pada saat trip dibuka"],
-    excludes: ["Akan diinformasikan pada detail program"]
-  },
-  {
-    slug: "stories-of-lembur", category: "lembur", program: "SABA Lembur", title: "Stories of Lembur",
-    location: "Destinasi lokal pilihan", date: "Jadwal menyusul", duration: "Disesuaikan program",
-    price: null, status: "Segera hadir",
-    image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=88",
-    short: "Mengenal tempat melalui cerita, budaya, dan kehidupan masyarakat lokal.",
-    description: "Perjalanan untuk mengenal sebuah tempat dari dekat. Bukan hanya datang dan melihat, tetapi membuka ruang untuk mendengar cerita, memahami keseharian, dan berjumpa dengan masyarakat lokal.",
-    highlights: ["Cerita dan budaya lokal", "Perjumpaan komunitas", "Kuliner dan keseharian", "Pengalaman berbasis tempat"],
-    itinerary: [["Rangkaian perjalanan", "Destinasi, agenda, dan aktivitas akan diumumkan bersama jadwal resmi."]],
-    includes: ["Detail fasilitas diumumkan pada saat trip dibuka"],
-    excludes: ["Akan diinformasikan pada detail program"]
-  }
-];
-
+const trips = [];
 
 const LanguageContext = React.createContext({lang:"id",setLang:()=>{}});
 function useLanguage(){return React.useContext(LanguageContext);}
@@ -115,7 +74,7 @@ function App() {
     const article = initialRoute.page === "article" ? journalSeed.find(a => a.slug === initialRoute.slug) : null;
     return article ? (lang === "en" ? { ...article, ...article.en } : article) : null;
   });
-  const [selected, setSelected] = useState(() => trips.find(t => t.slug === initialRoute.slug) || trips[0]);
+  const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("semua");
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingName, setBookingName] = useState("");
@@ -194,8 +153,7 @@ function App() {
       setRoute(next); setPage(next.page);
       if (next.page === "booking") setBookingTrip(next.scheduleId || "");
       if (next.slug) {
-        const trip = trips.find(t => t.slug === next.slug);
-        if (trip) setSelected(trip);
+        setSelected(null);
         const article = journalSeed.find(a => a.slug === next.slug);
         setJournalArticle(article ? (lang === "en" ? { ...article, ...article.en } : article) : null);
       }
@@ -207,6 +165,7 @@ function App() {
   useEffect(() => { if (route.page === "article" && route.slug && publishedArticles.length) { const found=publishedArticles.find(a=>a.slug===route.slug); if(found) setJournalArticle({...found,image:found.cover_image_url,body:found.body_markdown}); } },[route.page,route.slug,publishedArticles]);
   const websiteTrips = useMemo(() => publishedSchedules.map(scheduleToTrip), [publishedSchedules]);
   const visibleTrips = useMemo(() => filter === "semua" ? websiteTrips : websiteTrips.filter(t => t.category === filter), [filter,websiteTrips]);
+  const currentDetailTrip = websiteTrips.find(t => t.slug === route.slug) || selected;
   const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", trips: "/open-trip", rent: "/jalur-babagi", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
@@ -315,7 +274,7 @@ function App() {
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} siteContent={siteContent}/>}
     {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go} siteContent={siteContent}/>}
-    {page === "detail" && <TripDetail trip={localTrip(websiteTrips.find(t=>t.slug===route.slug) || selected,lang)} go={go}/>}
+    {page === "detail" && (currentDetailTrip ? <TripDetail trip={localTrip(currentDetailTrip,lang)} go={go}/> : <><HeaderSpace/><main className="container section-pad"><div className="booking-note"><p>{lang==="en"?"This trip is not currently published or available.":"Trip ini belum dipublikasikan atau sudah tidak tersedia."}</p><button className="text-link" onClick={()=>go("trips")}>{lang==="en"?"View upcoming trips":"Lihat jadwal perjalanan"} <ArrowRight size={14}/></button></div></main></>)}
     {page === "invoice" && <PublicInvoicePage token={route.token}/> }
     {page === "booking" && <BookingForm lang={lang} siteContent={siteContent} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantNames,setBookingParticipantNames,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
 
