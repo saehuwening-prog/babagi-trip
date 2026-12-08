@@ -64,7 +64,7 @@ function tx(lang,value){return lang==="en"?(uiEN[value]||value):value;}
 function localTrip(trip,lang){
   if(lang!=="en") return trip;
   const dynamic={
-    title:trip.title_en, program:trip.program_en, location:trip.location_en,
+    title:trip.title_en, program:trip.program_en, location:trip.location_en, date:trip.date_en, duration:trip.duration_en,
     short:trip.short_en, description:trip.description_en, status:trip.status_en,
     highlights:trip.highlights_en, itinerary:trip.itinerary_en,
     includes:trip.includes_en, excludes:trip.excludes_en
@@ -84,12 +84,15 @@ function scheduleToTrip(item) {
   const formatDate = value => value ? new Date(value+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "";
   const start = formatDate(item.start_date), end = formatDate(item.end_date);
   const date = start ? (end && end!==start ? start+" – "+end : start) : "Tanggal menyusul";
+  const formatDateEN = value => value ? new Date(value+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
+  const startEN = formatDateEN(item.start_date), endEN = formatDateEN(item.end_date);
+  const dateEN = startEN ? (endEN && endEN!==startEN ? startEN+" – "+endEN : startEN) : "Date to be confirmed";
   const statusLabel = item.status === "full" ? "Kuota penuh" : item.status === "closed" ? "Pendaftaran ditutup" : item.status === "cancelled" ? "Dibatalkan" : item.status === "completed" ? "Selesai" : "Jadwal tersedia";
   const highlights = Array.isArray(product.highlights) && product.highlights.length ? product.highlights : itinerary.map(entry=>entry[0]).filter(Boolean);
   return {
     id:item.id, slug:product.slug || item.slug, category, program:program.name || "BABAGI Trip", program_en:program.name_en,
     title:product.title || item.title, title_en:product.title_en || item.title_en,
-    location:item.meeting_point || product.meeting_point || "Lokasi / meeting point menyusul", location_en:item.meeting_point_en || product.meeting_point_en, date,
+    location:item.meeting_point || product.meeting_point || "Lokasi / meeting point menyusul", location_en:item.meeting_point_en || product.meeting_point_en, date, date_en:dateEN,
     duration:item.duration_label || "Durasi menyusul", duration_en:item.duration_label_en, price:Number(item.price_per_person || 0),
     status:statusLabel, status_en:item.status_label_en, image:product.thumbnail_image_url || item.thumbnail_image_url || product.hero_image_url || item.hero_image_url || program.cover_image_url || "",
     heroImage:product.hero_image_url || item.hero_image_url || product.thumbnail_image_url || program.cover_image_url || "",
