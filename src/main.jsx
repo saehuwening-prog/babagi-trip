@@ -257,6 +257,7 @@ function App() {
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
     const nextUrl = new URL(nextPath, window.location.origin);
+    if (lang === "en") nextUrl.searchParams.set("lang", "en");
     if (target === "booking" && scheduleId) nextUrl.searchParams.set("schedule", scheduleId);
     if (target === "booking") setBookingTrip(scheduleId || "");
     if (window.location.pathname + window.location.search !== nextUrl.pathname + nextUrl.search) window.history.pushState({}, "", nextUrl);
@@ -266,7 +267,9 @@ function App() {
   };
   const openTrip = (trip) => {
     setSelected(trip); setRoute({ page: "detail", slug: trip.slug }); setPage("detail");
-    window.history.pushState({}, "", "/open-trip/" + trip.slug);
+    const detailUrl = new URL("/open-trip/" + trip.slug, window.location.origin);
+    if (lang === "en") detailUrl.searchParams.set("lang", "en");
+    window.history.pushState({}, "", detailUrl);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const wa = (message) => {
@@ -327,8 +330,9 @@ function App() {
       alert("Booking tersimpan, tetapi invoice belum dapat dibuka. Simpan kode booking: " + bookingCode);
       return;
     }
-    const invoicePath = "/invoice/" + invoiceToken;
-    window.history.pushState({}, "", invoicePath);
+    const invoiceUrl = new URL("/invoice/" + invoiceToken, window.location.origin);
+    if (lang === "en") invoiceUrl.searchParams.set("lang", "en");
+    window.history.pushState({}, "", invoiceUrl);
     setRoute({ page: "invoice", token: invoiceToken });
     setPage("invoice");
     window.scrollTo({ top: 0, behavior: "smooth" });
