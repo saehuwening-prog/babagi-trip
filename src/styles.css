@@ -1651,3 +1651,78 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
 
 /* Public invoice and payment preparation */
 .invoice-page{max-width:980px;padding-top:76px;padding-bottom:110px}.invoice-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;margin-bottom:34px}.invoice-heading .page-title{margin:14px 0}.invoice-heading p{max-width:560px;color:#62665e;line-height:1.7}.invoice-status{border:1px solid #c8d7c8;background:#edf4ed;color:#294b37;padding:10px 14px;font-size:12px;white-space:nowrap}.invoice-panel,.invoice-payment{background:#fff;border:1px solid #e1e3dc;padding:30px;margin-bottom:22px}.invoice-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.invoice-meta span,.invoice-trip>span{display:block;font-size:10px;letter-spacing:.12em;color:#777d73;margin-bottom:8px}.invoice-meta strong{font-size:14px}.invoice-divider{height:1px;background:#e7e8e2;margin:26px 0}.invoice-trip{margin:22px 0}.invoice-trip h2{font-size:24px;margin:5px 0 8px}.invoice-trip p,.invoice-participants p{margin:5px 0;color:#666b63;font-size:13px}.invoice-trip>strong{font-size:15px}.invoice-participants{margin-top:12px}.invoice-amounts>div,.invoice-pay-total{display:flex;justify-content:space-between;gap:20px;padding:11px 0;color:#555b53;font-size:13px}.invoice-amounts strong,.invoice-pay-total strong{color:#20231f}.invoice-grand-total{border-top:1px solid #dfe2d9;margin-top:8px;padding-top:18px!important;font-size:15px!important}.invoice-grand-total strong{font-size:20px}.invoice-payment h2{font-size:27px;margin:10px 0 20px}.invoice-choice{width:100%;display:flex;align-items:center;gap:18px;text-align:left;border:1px solid #dedfd8;background:#fff;padding:17px 18px;margin:10px 0;cursor:pointer;color:#252923}.invoice-choice.selected{border-color:#647d65;background:#f2f6f0}.invoice-choice>span:first-child{flex:1}.invoice-choice small{display:block;color:#74796f;margin-top:5px}.invoice-choice>strong{white-space:nowrap}.invoice-radio{color:#48684d}.invoice-pay-total{border-top:1px solid #e5e6df;margin:20px 0 14px;padding-top:20px}.invoice-pay-total strong{font-size:21px}.invoice-gateway-note{font-size:12px;color:#74796f;line-height:1.6;margin-top:13px}.invoice-paid-note{padding:20px;background:#edf4ed;border:1px solid #c8d7c8;color:#294b37}.invoice-panel .text-link{display:inline-flex;gap:8px;align-items:center}@media(max-width:680px){.invoice-page{padding-top:42px}.invoice-heading{display:block}.invoice-status{display:inline-block;margin-top:10px}.invoice-panel,.invoice-payment{padding:20px}.invoice-meta{grid-template-columns:1fr;gap:14px}.invoice-choice{gap:10px;padding:14px 12px}.invoice-choice>strong{font-size:13px}}
+
+
+/* BABAGI V2.0 grouped primary navigation */
+.nav-links { gap: clamp(16px, 2vw, 27px); }
+.nav-group { position: relative; }
+.nav-group > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  padding: 10px 0;
+  color: inherit;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav-group > summary::-webkit-details-marker { display: none; }
+.nav-group > summary svg { transition: transform .2s ease; }
+.nav-group[open] > summary svg { transform: rotate(180deg); }
+.nav-dropdown {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: -17px;
+  z-index: 20;
+  display: none;
+  min-width: 205px;
+  padding: 9px;
+  background: #fff;
+  border: 1px solid #e6e8e1;
+  box-shadow: 0 14px 34px rgba(18,27,20,.13);
+}
+.nav-group[open] .nav-dropdown { display: grid; }
+.nav-dropdown button {
+  width: 100%;
+  padding: 12px 10px;
+  border: 0;
+  background: transparent;
+  color: #26352d !important;
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: .5px;
+  text-transform: none;
+  white-space: nowrap;
+}
+.nav-dropdown button:hover { background: #f1f3ed; opacity: 1; }
+.nav-links .nav-cta { white-space: nowrap; }
+@media (max-width: 850px) {
+  .nav-links { gap: 0; }
+  .nav-group { width: 100%; }
+  .nav-group > summary {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 0;
+    border-bottom: 1px solid #ffffff20;
+    color: #fff !important;
+  }
+  .nav-dropdown {
+    position: static;
+    min-width: 0;
+    padding: 4px 0 8px 12px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .nav-dropdown button {
+    padding: 11px 10px;
+    color: #fff !important;
+    background: transparent;
+  }
+  .nav-dropdown button:hover { background: #ffffff12; }
+  .nav-links .nav-cta { margin-top: 12px; }
+}
