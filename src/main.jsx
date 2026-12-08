@@ -142,12 +142,14 @@ function App() {
     loadPublicArticles();
     async function loadPublicSchedules() {
       if (!supabase) return;
+      const today = new Date();
+      const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
       const { data, error } = await supabase
         .from("trip_schedules")
         .select("*,trip_products!trip_schedules_trip_product_id_fkey!inner(id,title,slug,trip_type,meeting_point,short_description,description,thumbnail_image_url,hero_image_url,highlights,itinerary,inclusions,exclusions,programs!trip_products_program_id_fkey(name,slug,program_type,cover_image_url))")
         .eq("status", "published")
         .eq("trip_products.publication_status", "published")
-        .gte("start_date", dateKey(new Date()))
+        .gte("start_date", todayKey)
         .order("start_date", { ascending: true });
       if (error) {
         console.error("BABAGI public trip refresh failed:", error);
