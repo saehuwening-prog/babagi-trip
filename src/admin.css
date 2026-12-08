@@ -2442,3 +2442,30 @@
 .rent-lookbook-actions{display:flex;flex-wrap:wrap;gap:7px;padding-top:12px;border-top:1px solid #edf0ec}
 .rent-lookbook-actions .admin-action{font-size:12px;padding:8px 10px}
 @media(max-width:640px){.rent-lookbook-grid{grid-template-columns:1fr}.rent-lookbook-photo{height:190px}}
+
+/* JALUR BABAGI standalone operations workspace */
+.jalur-ops-dashboard{display:flex;flex-direction:column;gap:24px}
+.jalur-ops-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:8px 0}
+.jalur-ops-heading h2{margin:8px 0;font-size:clamp(24px,3vw,34px);color:#20372b}
+.jalur-ops-heading p{margin:0;color:#718075;max-width:620px;line-height:1.6}
+.jalur-ops-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.jalur-ops-kpis button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;padding:19px;border:1px solid #e2e8e0;border-radius:13px;background:#fff;color:#26382d;cursor:pointer}
+.jalur-ops-kpis button:hover,.jalur-ops-module-grid button:hover{border-color:#91a895;transform:translateY(-2px)}
+.jalur-ops-kpis button span{font-size:12px;color:#68766c;font-weight:650}
+.jalur-ops-kpis button strong{font-size:29px;line-height:1.1}
+.jalur-ops-kpis button small{font-size:11px;color:#89938a}
+.jalur-ops-section{padding:22px;border:1px solid #e2e8e0;border-radius:15px;background:#fff}
+.jalur-ops-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:18px}
+.jalur-ops-section-head h3{margin:5px 0 0;color:#26382d;font-size:20px}
+.jalur-ops-section-head p{margin:0;color:#7a867c;font-size:12px}
+.jalur-ops-module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.jalur-ops-module-grid button{min-height:145px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;padding:17px;border:1px solid #e7ebe5;border-radius:12px;background:#fbfcfa;color:#314638;cursor:pointer;transition:.18s}
+.jalur-ops-module-grid button svg{width:21px;height:21px;color:#607c64}
+.jalur-ops-module-grid button strong{font-size:13px}
+.jalur-ops-module-grid button small{font-size:11px;line-height:1.5;color:#7b877d}
+.jalur-ops-note{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border:1px solid #e2e8e0;border-radius:12px;color:#657468;background:#f9fbf8;font-size:12px;line-height:1.6}
+.jalur-ops-note svg{flex:0 0 auto;color:#607c64}
+.jalur-ops-empty{min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1px dashed #cfd9ce;border-radius:14px;background:#fbfcfa;color:#627367;text-align:center;padding:30px}
+.jalur-ops-empty strong{font-size:17px;color:#34483a}.jalur-ops-empty p{max-width:500px;margin:0;font-size:13px;line-height:1.6}
+@media(max-width:1000px){.jalur-ops-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.jalur-ops-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jalur-ops-heading,.jalur-ops-section-head{align-items:flex-start;flex-direction:column}.jalur-ops-kpis{gap:9px}.jalur-ops-kpis button{padding:14px}.jalur-ops-module-grid{grid-template-columns:1fr 1fr}.jalur-ops-module-grid button{min-height:132px;padding:13px}}
