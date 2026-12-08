@@ -1735,3 +1735,8 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .rent-rate-tools { width:100%; align-items:flex-start; flex-direction:column; gap:8px; }
   .rent-region-filter,.rent-region-filter select { width:100%; }
 }
+
+@media(min-width:851px) {
+  .nav-group:hover .nav-dropdown { display:grid; }
+  .nav-group:hover > summary svg { transform:rotate(180deg); }
+}
