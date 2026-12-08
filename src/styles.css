@@ -1864,3 +1864,20 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .program-landing-intro h2 { font-size:30px; }
   .program-landing-empty { padding:24px; }
 }
+
+
+/* Navigation interaction correction: one click-open panel at a time */
+@media (min-width: 851px) {
+  .nav-group:hover:not([open]) .nav-dropdown { display:none !important; }
+  .nav-group[open] .nav-dropdown {
+    display:grid;
+    top:calc(100% + 10px);
+    left:50%;
+    transform:translateX(-50%);
+    width:238px;
+    min-width:238px;
+    z-index:50;
+  }
+  .nav-group[open] > summary { color:#f2ead8; }
+  .nav-dropdown-divider { width:auto; }
+}
