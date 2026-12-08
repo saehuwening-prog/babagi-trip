@@ -12,7 +12,6 @@ const sections = [
   { id: "trips", label: "Manajemen Trip", icon: CalendarDays },
   { id: "articles", label: "Journal", icon: BookOpen },
   { id: "bookings", label: "Booking & Peserta", icon: ClipboardList },
-  { id: "jalur", label: "JALUR BABAGI", icon: CarFront },
   { id: "rent", label: "Katalog Armada", icon: Truck },
   { id: "team", label: "Pengguna & Role", icon: UserCog, roles: ["admin"] },
 ];
@@ -68,7 +67,6 @@ export default function Admin({ onExit }) {
   const [section, setSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedNavGroups, setExpandedNavGroups] = useState({ overview: true, trip: true, reservation: true, content: true, operations: true, jalur: true, system: true });
-  const [sectionHistory, setSectionHistory] = useState([]);
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [form, setForm] = useState(null);
@@ -168,18 +166,7 @@ export default function Admin({ onExit }) {
   function navigateSection(target) {
     setSidebarOpen(false);
     if (!target || target === section) return;
-    setSectionHistory(history => [...history, section]);
     setSection(target);
-    setShowForm(false);
-    setSelectedTrip(null);
-    setError("");
-    setNotice("");
-  }
-
-  function goBack() {
-    const previous = sectionHistory[sectionHistory.length - 1] || "overview";
-    setSectionHistory(history => history.slice(0, -1));
-    setSection(previous);
     setShowForm(false);
     setSelectedTrip(null);
     setError("");
@@ -685,7 +672,6 @@ export default function Admin({ onExit }) {
       <header className="admin-topbar">
         <div className="admin-topbar-title">
           <button type="button" className="admin-mobile-menu" aria-label="Buka navigasi" onClick={() => setSidebarOpen(open => !open)}>{sidebarOpen ? <X size={20}/> : <Menu size={20}/>}</button>
-          {section!=="overview" && <button type="button" className="admin-back-button" onClick={goBack}><span aria-hidden="true">←</span> Kembali</button>}
           <div><span>BABAGI / CMS</span><h1>{sections.find(x=>x.id===section)?.label}</h1></div>
         </div>
         <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && section!=="jalur" && !section.startsWith("jalur-") && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
@@ -712,7 +698,7 @@ export default function Admin({ onExit }) {
           </div>
         </section>
         <div className="jalur-ops-note"><Wrench size={17}/><span><strong>Baseline V1.0:</strong> Sistem merekomendasikan alokasi; operator menentukan keputusan akhir. Reservasi sementara dan konfirmasi penugasan akan mencegah double booking.</span></div>
-      </div> : section.startsWith("jalur-") ? <div className="admin-content"><div className="admin-content-head"><div><h2>{({"jalur-calendar":"Kalender Operasional","jalur-requests":"Permintaan Transport","jalur-assignments":"Penugasan Armada","jalur-partners":"Rekanan / Vendor","jalur-history":"Riwayat Perjalanan","jalur-costs":"Biaya Operasional","jalur-reports":"Laporan & Utilisasi"})[section] || "Operasional JALUR BABAGI"}</h2><p>Modul ini disiapkan sebagai bagian dari JALUR BABAGI V1.0.</p></div><button type="button" className="admin-action" onClick={()=>navigateSection("jalur")}>← Dashboard JALUR</button></div><div className="jalur-ops-empty"><Route size={30}/><strong>Ruang kerja sedang disiapkan</strong><p>Struktur navigasi sudah tersedia. Tahap berikutnya adalah membangun alur data dan integrasi tanpa menduplikasi jadwal trip.</p></div></div> : section==="overview" ? <div className="admin-overview admin-overview-wide">
+      </div> : section.startsWith("jalur-") ? <div className="admin-content"><div className="admin-content-head"><div><h2>{({"jalur-calendar":"Kalender Operasional","jalur-requests":"Permintaan Transport","jalur-assignments":"Penugasan Armada","jalur-partners":"Rekanan / Vendor","jalur-history":"Riwayat Perjalanan","jalur-costs":"Biaya Operasional","jalur-reports":"Laporan & Utilisasi"})[section] || "Operasional JALUR BABAGI"}</h2><p>Modul ini disiapkan sebagai bagian dari JALUR BABAGI V1.0.</p></div></div><div className="jalur-ops-empty"><Route size={30}/><strong>Ruang kerja sedang disiapkan</strong><p>Struktur navigasi sudah tersedia. Tahap berikutnya adalah membangun alur data dan integrasi tanpa menduplikasi jadwal trip.</p></div></div> : section==="overview" ? <div className="admin-overview admin-overview-wide">
         <div className="admin-welcome"><div className="admin-kicker">BABAGI / OPERATION CONTROL</div><h2>Selamat bekerja, {profile.full_name || "Tim BABAGI"}.</h2><p>Pantau aktivitas perjalanan dan pemesanan dalam satu ruang kerja.</p><button className="admin-primary compact" onClick={()=>loadRows("overview")} disabled={busy}><RefreshCw size={15}/> Perbarui ringkasan</button></div>
         <div className="admin-overview-layout">
           <div className="admin-overview-main">
