@@ -74,7 +74,7 @@ function App() {
   const [journalArticle, setJournalArticle] = useState(null);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("semua");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);\n  const [navGroupOpen, setNavGroupOpen] = useState("");
   const [bookingName, setBookingName] = useState("");
   const [bookingEmail, setBookingEmail] = useState("");
   const [bookingPhone, setBookingPhone] = useState("");
@@ -270,15 +270,30 @@ function App() {
     <header className={`site-header ${page === "home" ? "on-hero" : "on-light"}`}>
       <div className="container nav">
         <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
-        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
-          <button onClick={() => go("home")}>{tx(lang,"Beranda")}</button>
-          <button onClick={() => go("fullmoon")}>Full Moon Escape</button>
-          <button onClick={() => go("ocean-campaign")}>Ocean Escape</button>
-          <button onClick={() => go("trips")}>{lang==="en"?"Upcoming Trip":"Jadwal Trip"}</button>
-          <button onClick={() => go("rent")}>JALUR BABAGI</button>
-          <button onClick={() => go("journal")}>Journal</button>
-          <button onClick={() => { go("home"); setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}), 80); }}>{lang==="en"?"About Us":"Tentang Kami"}</button>
-          <button className="nav-cta" onClick={() => go("booking")}>{tx(lang,"Mulai Perjalanan")} <ArrowUpRight size={14}/></button>
+        <nav className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Navigasi utama">
+          <div className={navGroupOpen==="journeys"?"nav-group expanded":"nav-group"}>
+            <button className="nav-group-trigger" aria-expanded={navGroupOpen==="journeys"} onClick={() => setNavGroupOpen(navGroupOpen==="journeys"?"":"journeys")}>{lang==="en"?"Journeys":"Perjalanan"} <span aria-hidden="true">⌄</span></button>
+            <div className="nav-dropdown">
+              <button onClick={() => {go("fullmoon");setMenuOpen(false);setNavGroupOpen("");}}>Full Moon Escape</button>
+              <button onClick={() => {go("ocean-campaign");setMenuOpen(false);setNavGroupOpen("");}}>Ocean Escape</button>
+              <button onClick={() => {go("trips");setMenuOpen(false);setNavGroupOpen("");}}>{lang==="en"?"Trip Schedule":"Jadwal Trip"}</button>
+            </div>
+          </div>
+          <div className={navGroupOpen==="jalur"?"nav-group expanded":"nav-group"}>
+            <button className="nav-group-trigger" aria-expanded={navGroupOpen==="jalur"} onClick={() => setNavGroupOpen(navGroupOpen==="jalur"?"":"jalur")}>Jalur BABAGI <span aria-hidden="true">⌄</span></button>
+            <div className="nav-dropdown">
+              <button onClick={() => {go("rent");setMenuOpen(false);setNavGroupOpen("");}}>{lang==="en"?"Transportation":"Transportasi"}</button>
+              <button onClick={() => {go("rent");setMenuOpen(false);setNavGroupOpen("");}}>{lang==="en"?"Request a Journey":"Ajukan Perjalanan"}</button>
+            </div>
+          </div>
+          <div className={navGroupOpen==="about"?"nav-group expanded":"nav-group"}>
+            <button className="nav-group-trigger" aria-expanded={navGroupOpen==="about"} onClick={() => setNavGroupOpen(navGroupOpen==="about"?"":"about")}>{lang==="en"?"About":"Tentang"} <span aria-hidden="true">⌄</span></button>
+            <div className="nav-dropdown">
+              <button onClick={() => {go("home");setMenuOpen(false);setNavGroupOpen("");setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}),80);}}>{lang==="en"?"About BABAGI":"Tentang BABAGI"}</button>
+              <button onClick={() => {go("journal");setMenuOpen(false);setNavGroupOpen("");}}>Journal</button>
+            </div>
+          </div>
+          <button className="nav-cta" onClick={() => {go("booking");setMenuOpen(false);setNavGroupOpen("");}}>{tx(lang,"Mulai Perjalanan")} <ArrowUpRight size={14}/></button>
         </nav>
         <button className="lang-toggle" onClick={switchLanguage} aria-label="Switch language">{lang==="id"?"EN":"ID"}</button>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
