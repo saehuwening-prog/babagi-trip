@@ -93,7 +93,7 @@ function scheduleToTrip(item) {
     id:item.id, slug:product.slug || item.slug, category, program:program.name || "BABAGI Trip", program_en:program.name_en,
     title:product.title || item.title, title_en:product.title_en || item.title_en,
     location:item.meeting_point || product.meeting_point || "Lokasi / meeting point menyusul", location_en:item.meeting_point_en || product.meeting_point_en, date, date_en:dateEN,
-    duration:item.duration_label || "Durasi menyusul", duration_en:item.duration_label_en, price:Number(item.price_per_person || 0),
+    duration:item.duration_label || "Durasi menyusul", duration_en:item.duration_label_en, price:Number(item.price_per_person || 0), bookingFee:Number(item.booking_fee_per_person || 0), startDate:item.start_date, endDate:item.end_date,
     status:statusLabel, status_en:item.status_label_en, image:product.thumbnail_image_url || item.thumbnail_image_url || product.hero_image_url || item.hero_image_url || program.cover_image_url || "",
     heroImage:product.hero_image_url || item.hero_image_url || product.thumbnail_image_url || program.cover_image_url || "",
     short:product.short_description || item.short_description || "", short_en:product.short_description_en || item.short_description_en, description:product.description || product.short_description || item.short_description || "", description_en:product.description_en || product.short_description_en || item.short_description_en,
