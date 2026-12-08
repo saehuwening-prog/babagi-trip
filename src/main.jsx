@@ -252,7 +252,7 @@ function App() {
   };
   const wa = (message) => {
     const configuredNumber = siteContent.find(item => item.page === "jalur" && item.content_key === "jalur_whatsapp_number")?.content || import.meta.env.VITE_BABAGI_WHATSAPP || "";
-    const number = String(configuredNumber).replace(/\\D/g, "");
+    const number = String(configuredNumber).replace(/\D/g, "");
     if (!number) { alert("Nomor WhatsApp BABAGI belum diatur. Tambahkan konten jalur_whatsapp_number di CMS atau VITE_BABAGI_WHATSAPP di Vercel."); return; }
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   };
