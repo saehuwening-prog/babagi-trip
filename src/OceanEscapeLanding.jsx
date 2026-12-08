@@ -93,10 +93,10 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
     localLabel:"EAT LOCAL, SUPPORT LOCAL", localTitle:"Perjalanan yang ikut", localEm:"menggerakkan ekonomi lokal.",
     localText:"Selama di pulau, peserta dapat membeli makanan atau ikan segar langsung dari masyarakat dan nelayan setempat, sesuai ketersediaan dan harga hari itu. Pilihan sederhana untuk ikut mendukung ekonomi lokal.",
     faqLabel:"GOOD TO KNOW", faqTitle:"Sebelum", faqEm:"berangkat.",
-    faq1:"{copy.faq1}", faq1a:"{copy.faq1a}",
-    faq2:"{copy.faq2}", faq2a:"{copy.faq2a}",
-    faq3:"{copy.faq3}", faq3a:"{copy.faq3a}",
-    faq4:"{copy.faq4}", faq4a:"{copy.faq4a}",
+    faq1:"Apakah harus bisa berenang?", faq1a:"Tidak. Aktivitas air didampingi instruktur vendor berpengalaman. Peserta wajib mengikuti arahan instruktur dan seluruh ketentuan keselamatan.",
+    faq2:"Apakah perlengkapan aktivitas tersedia?", faq2a:"Perlengkapan dapat disewa melalui vendor dengan biaya sesuai tarif vendor.",
+    faq3:"Apakah makan dan minum termasuk?", faq3a:"Tidak. Peserta membawa bekal masing-masing. Makanan atau ikan segar juga dapat dibeli dari warga setempat sesuai ketersediaan.",
+    faq4:"Bagaimana jika cuaca tidak aman?", faq4a:"Jika BABAGI membatalkan perjalanan karena cuaca buruk atau kondisi laut tidak aman, seluruh pembayaran yang diterima BABAGI akan dikembalikan 100%.",
     faq5:"{copy.faq5}", faq5a:"Booking Fee Rp250.000/orang. Pembatalan H-7 atau lebih awal: refund 100%; H-6 sampai H-4: 50%; H-3 sampai H-2: 25%.",
     finalTitle:"LEAVE THE NOISE.", finalEm:"FIND THE BLUE.", finalBook:"BOOK YOUR SEAT"
   };
