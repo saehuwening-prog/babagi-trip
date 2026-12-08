@@ -188,18 +188,27 @@ function App() {
     const onPopState = () => {
       const next = resolveRoute();
       setRoute(next); setPage(next.page);
+      if (next.page === "booking") setBookingTrip(next.scheduleId || "");
       if (next.slug) {
         const trip = trips.find(t => t.slug === next.slug);
         if (trip) setSelected(trip);
         const article = journalSeed.find(a => a.slug === next.slug);
         setJournalArticle(article ? (lang === "en" ? { ...article, ...article.en } : article) : null);
+      } else if (next.page !== "article") {
+        setJournalArticle(null);
       }
       setMenuOpen(false);
+      document.querySelectorAll(".nav-group[open]").forEach(item => item.removeAttribute("open"));
+      if (next.section) setTimeout(() => document.getElementById(next.section)?.scrollIntoView({ behavior: "smooth" }), 150);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [lang]);
-  useEffect(() => { if (route.page === "article" && route.slug && publishedArticles.length) { const found=publishedArticles.find(a=>a.slug===route.slug); if(found) setJournalArticle({...found,image:found.cover_image_url,body:found.body_markdown}); } },[route.page,route.slug,publishedArticles]);
+  useEffect(() => {
+    if (route.page !== "article" || !route.slug || !publishedArticles.length) return;
+    const found = publishedArticles.find(a => a.slug === route.slug);
+    if (found) setJournalArticle({ ...found, image: found.cover_image_url, body: found.body_markdown });
+  }, [route.page, route.slug, publishedArticles]);
   const websiteTrips = useMemo(() => publishedSchedules.map(scheduleToTrip), [publishedSchedules]);
   const visibleTrips = useMemo(() => filter === "semua" ? websiteTrips : websiteTrips.filter(t => t.category === filter), [filter,websiteTrips]);
   useEffect(() => {
