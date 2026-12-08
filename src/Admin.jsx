@@ -64,7 +64,7 @@ export default function Admin({ onExit }) {
   const [newRole, setNewRole] = useState({ role_key: "", role_name: "", description: "", parent_role_id: "", hierarchy_level: 20 });
   const [section, setSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [expandedNavGroups, setExpandedNavGroups] = useState({ overview: true, trip: true, reservation: true, content: true, operations: true, system: true });
+  const [expandedNavGroups, setExpandedNavGroups] = useState({ home: true, journey: true, content: true, system: true });
   const [sectionHistory, setSectionHistory] = useState([]);
   const [rows, setRows] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -165,6 +165,8 @@ export default function Admin({ onExit }) {
   function navigateSection(target) {
     setSidebarOpen(false);
     if (!target || target === section) return;
+    const targetGroup = navGroups.find(group => group.items.includes(target));
+    if (targetGroup) setExpandedNavGroups(current => ({ ...current, [targetGroup.id]: true }));
     setSectionHistory(history => [...history, section]);
     setSection(target);
     setShowForm(false);
@@ -692,7 +694,7 @@ export default function Admin({ onExit }) {
       <header className="admin-topbar">
         <div className="admin-topbar-title">
           <button type="button" className="admin-mobile-menu" aria-label="Buka navigasi" onClick={() => setSidebarOpen(open => !open)}>{sidebarOpen ? <X size={20}/> : <Menu size={20}/>}</button>
-          {section!=="overview" && <button type="button" className="admin-back-button" onClick={goBack}><span aria-hidden="true">←</span> Kembali</button>}
+          {section!=="overview" && section!=="trips" && <button type="button" className="admin-back-button" onClick={goBack}><span aria-hidden="true">←</span> Kembali</button>}
           <div><span>BABAGI / CMS</span><h1>{sections.find(x=>x.id===section)?.label}</h1></div>
         </div>
         <div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>{section!=="trips" && <button onClick={()=>loadRows(section)} disabled={busy}><RefreshCw size={15}/> Refresh</button>}</div>
