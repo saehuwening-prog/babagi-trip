@@ -158,10 +158,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
             <h3>{copy.biawak}</h3>
             <p>{copy.day1Text}</p>
             <ul>
-              <li>Berangkat dari Bandung menuju Indramayu</li>
-              <li>Penyeberangan menuju Pulau Biawak</li>
-              <li>Eksplorasi Pulau Biawak</li>
-              <li>Kembali ke mess / penginapan dan beristirahat</li>
+              {copy.day1Items.map(item=><li key={item}>{item}</li>)}
             </ul>
           </article>
           <article className="oe-day-card oe-day-card-dark">
@@ -169,11 +166,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
             <h3>{copy.gosong}</h3>
             <p>{copy.day2Text}</p>
             <ul>
-              <li>Aktivitas laut sekitar 2–3 jam</li>
-              <li>Snorkeling, freediving, dan eksplorasi</li>
-              <li>Mengenal kehidupan laut dan terumbu karang</li>
-              <li>Kembali ke mess, bersih-bersih, checkout, lalu menyeberang kembali</li>
-              <li>Perjalanan pulang menuju Bandung</li>
+              {copy.day2Items.map(item=><li key={item}>{item}</li>)}
             </ul>
           </article>
         </div>
@@ -187,11 +180,11 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
         <div className="oe-inclusion-grid">
           <div className="oe-inclusion">
             <h3><Check/> {copy.included}</h3>
-            <ul><li>Transport Bandung–Indramayu pulang-pergi</li><li>Perahu nelayan untuk penyeberangan pulang-pergi</li><li>Akomodasi 1 malam</li></ul>
+            <ul>{copy.includes.map(item=><li key={item}>{item}</li>)}</ul>
           </div>
           <div className="oe-exclusion">
             <h3><X/> {copy.excluded}</h3>
-            <ul><li>Makan dan minum pribadi</li><li>Sewa perlengkapan dan layanan aktivitas tambahan</li><li>Dokumentasi aktivitas tambahan</li></ul>
+            <ul>{copy.excludes.map(item=><li key={item}>{item}</li>)}</ul>
           </div>
         </div>
         <p className="oe-provision"><Utensils size={18}/> {copy.provision}</p>
@@ -204,9 +197,9 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
           <p>{copy.addonsText}</p>
         </div>
         <div className="oe-addon-list">
-          <article><div className="oe-addon-icon"><Camera/></div><div><h3>{copy.snorkelingDoc}</h3><p>Dokumentasi foto dan video bawah air, termasuk 1 video edit.</p></div><strong>Rp150.000<small>/ orang</small></strong></article>
-          <article><div className="oe-addon-icon"><Waves/></div><div><h3>{copy.freediveDoc}</h3><p>Dokumentasi foto dan video saat freediving, termasuk 1 video edit.</p></div><strong>Rp185.000<small>/ orang</small></strong></article>
-          <article><div className="oe-addon-icon"><Compass/></div><div><h3>{copy.paddling}</h3><p>Paddle board, dokumentasi drone, 1 video edit, 4 foto, video paddling 1 menit, dan life vest.</p></div><strong>Rp180.000<small>/ orang</small></strong></article>
+          <article><div className="oe-addon-icon"><Camera/></div><div><h3>{copy.snorkelingDoc}</h3><p>{copy.snorkelingDocText}</p></div><strong>Rp150.000<small>{copy.priceUnit}</small></strong></article>
+          <article><div className="oe-addon-icon"><Waves/></div><div><h3>{copy.freediveDoc}</h3><p>{copy.freediveDocText}</p></div><strong>Rp185.000<small>/ orang</small></strong></article>
+          <article><div className="oe-addon-icon"><Compass/></div><div><h3>{copy.paddling}</h3><p>{copy.paddlingText}</p></div><strong>Rp180.000<small>/ orang</small></strong></article>
         </div>
         <p className="oe-vendor-note">{copy.vendorNote}</p>
       </section>
@@ -228,21 +221,21 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
       <section className="oe-faq">
         <div className="oe-faq-heading"><SectionLabel>{copy.faqLabel}</SectionLabel><h2>{copy.faqTitle}<br/><i>{copy.faqEm}</i></h2></div>
         <div className="oe-faq-list">
-          <details><summary>Apakah harus bisa berenang untuk ikut?</summary><p>Tidak harus. Aktivitas air didampingi instruktur vendor berpengalaman. Peserta tetap wajib mengikuti arahan instruktur dan ketentuan keselamatan.</p></details>
-          <details><summary>Apakah perlengkapan aktivitas tersedia?</summary><p>Sewa perlengkapan tersedia melalui vendor. Biaya mengikuti ketentuan vendor.</p></details>
-          <details><summary>Apakah makan dan minum sudah termasuk?</summary><p>Belum termasuk. Peserta membawa bekal masing-masing. Peserta juga dapat membeli makanan atau ikan segar dari masyarakat setempat jika tersedia.</p></details>
-          <details><summary>Bagaimana jika cuaca tidak memungkinkan?</summary><p>Jika BABAGI membatalkan perjalanan karena cuaca buruk atau kondisi laut tidak aman, seluruh pembayaran yang telah diterima BABAGI dikembalikan 100%.</p></details>
-          <details><summary>Bagaimana ketentuan pembatalan oleh peserta?</summary><p>Booking Fee Rp250.000/orang. Pembatalan H-7 atau lebih awal: refund 100% (Rp250.000); H-6 sampai H-4: 50% (Rp125.000); H-3 sampai H-2: 25% (Rp62.500); H-1 atau hari keberangkatan: tidak ada refund.</p></details>
+          <details><summary>{copy.faq1}</summary><p>{copy.faq1a}</p></details>
+          <details><summary>{copy.faq2}</summary><p>{copy.faq2a}</p></details>
+          <details><summary>{copy.faq3}</summary><p>{copy.faq3a}</p></details>
+          <details><summary>{copy.faq4}</summary><p>{copy.faq4a}</p></details>
+          <details><summary>{copy.faq5}</summary><p>{isEN?"Booking fee: Rp250,000 per person. Cancellation 7 days or more before departure: 100% refund (Rp250,000); 6 to 4 days: 50% (Rp125,000); 3 to 2 days: 25% (Rp62,500); one day before departure or on departure day: non-refundable.":"Booking Fee Rp250.000/orang. Pembatalan H-7 atau lebih awal: refund 100% (Rp250.000); H-6 sampai H-4: 50% (Rp125.000); H-3 sampai H-2: 25% (Rp62.500); H-1 atau hari keberangkatan: tidak ada refund."}</p></details>
         </div>
       </section>
 
       <section className="oe-final" style={{ backgroundImage: `linear-gradient(90deg,rgba(0,65,88,.56),rgba(0,65,88,.12)),url("${photos.hero}")` }}>
         <div className="oe-final-copy">
-          <SectionLabel>YOUR TIME, YOUR OCEAN</SectionLabel>
-          <h2>Kalau memang butuh jeda,<br/><i>mungkin ini waktunya.</i></h2>
-          <div className="oe-final-meta">5–6 DESEMBER 2026 <span/> 2 HARI 1 MALAM <span/> START BANDUNG</div>
+          <SectionLabel>{isEN?"YOUR TIME, YOUR OCEAN":"WAKTUMU, LAUTMU"}</SectionLabel>
+          <h2>{isEN?"If you need a pause,":"Kalau memang butuh jeda,"}<br/><i>{isEN?"perhaps this is the time.":"mungkin ini waktunya."}</i></h2>
+          <div className="oe-final-meta">{isEN?"5–6 DECEMBER 2026":"5–6 DESEMBER 2026"} <span/> {isEN?"2 DAYS 1 NIGHT":"2 HARI 1 MALAM"} <span/> {isEN?"DEPARTURE BANDUNG":"START BANDUNG"}</div>
           <div className="oe-final-price">Rp888.000 <small>/ orang</small></div>
-          <p className="oe-booking-fee">Booking Fee Rp250.000 / orang</p>
+          <p className="oe-booking-fee">{isEN?"Booking fee Rp250,000 / person":"Booking Fee Rp250.000 / orang"}</p>
           <button className="oe-primary-cta" onClick={startBooking}>BOOK OCEAN ESCAPE <ArrowRight size={17}/></button>
           <small className="oe-booking-note">Pendaftaran dilanjutkan melalui sistem booking BABAGI.</small>
         </div>
