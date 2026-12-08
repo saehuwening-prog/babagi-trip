@@ -380,7 +380,7 @@ function App() {
 
     {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
-    {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips}/> }
+    {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips} lang={lang}/> }
     {page === "program-forest" && <ProgramLanding type="forest" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>}
     {page === "program-nature" && <ProgramLanding type="nature" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>} 
     {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
