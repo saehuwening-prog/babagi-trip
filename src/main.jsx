@@ -338,7 +338,7 @@ function App() {
   if (page === "admin") return <Admin />;
 
   return <LanguageContext.Provider value={{lang,setLang}}><div lang={lang}>
-    <header className={`site-header ${page === "home" ? "on-hero" : "on-light"}`}>
+    <header className={`site-header ${page === "home" || page === "ocean-campaign" ? "on-hero" : "on-light"}`}>
       <div className="container nav">
         <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
         <nav className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Navigasi utama">
