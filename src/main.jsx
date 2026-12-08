@@ -399,7 +399,7 @@ function App() {
     {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips} lang={lang}/> }
     {page === "program-forest" && <ProgramLanding type="forest" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>}
     {page === "program-nature" && <ProgramLanding type="nature" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>} 
-    {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
+    {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");const articleUrl=new URL("/journal/"+article.slug,window.location.origin);if(lang==="en")articleUrl.searchParams.set("lang","en");window.history.pushState({},"",articleUrl);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} go={go} siteContent={siteContent} mode="transport"/>}
     {page === "rent-request" && <RentPage vehicles={rentVehicles} wa={wa} go={go} siteContent={siteContent} mode="request"/>}
