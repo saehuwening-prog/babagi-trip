@@ -1836,3 +1836,46 @@ footer { background: var(--babagi-ink); }
   .page-lead, .body-copy { font-size: 13px; line-height: 1.75; }
   .button { min-height: 46px; font-size: 10px; }
 }
+
+
+/* Context-aware contrast: brand colors never override readable hero text. */
+.hero h1,
+.rent-hero h1,
+.full-moon-feature h1,
+.full-moon-content h2,
+.oe-hero h1,
+.oe-final h2 {
+  color: #ffffff;
+}
+.hero p { color: #f0f6f4; }
+.rent-hero { color: #ffffff; }
+.rent-hero .eyebrow,
+.rent-hero .rent-hero-note { color: #d9f4f2; }
+.rent-hero h1 {
+  text-shadow: 0 2px 18px rgba(0,24,36,.42);
+}
+.rent-hero p {
+  color: #f4fbfa;
+  text-shadow: 0 1px 8px rgba(0,24,36,.5);
+}
+.hero h1 {
+  text-shadow: 0 2px 20px rgba(0,24,36,.3);
+}
+.hero p { text-shadow: 0 1px 10px rgba(0,24,36,.45); }
+
+/* On light surfaces, preserve dark readable text and restrained aqua accents. */
+.rent-intro h2, .rent-rate-heading h2,
+.listing-page .page-title, .booking-intro .page-title,
+.detail-main h2, .invoice-page .page-title {
+  color: var(--babagi-ink);
+}
+.rent-intro>p, .rent-policy p, .rent-rate-heading>p {
+  color: var(--babagi-body);
+}
+.jalur-request-panel { background: var(--babagi-aqua); }
+.jalur-request-panel .eyebrow { color: var(--babagi-muted); }
+.jalur-service-switch button.active,
+.rent-inquire { background: var(--babagi-ocean); color: #fff; }
+.rent-vehicle-card { background: #fff; border-color: var(--babagi-line); }
+.rent-vehicle-card h3, .rent-vehicle-card .rent-price { color: var(--babagi-ink); }
+.rent-vehicle-card p, .rent-policy { color: var(--babagi-body); }
