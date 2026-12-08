@@ -20,10 +20,6 @@ export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
   return (
     <main className="ocean-campaign oe-page">
       <section className="oe-hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(0,65,91,.48), rgba(0,65,91,.04)), url("${photos.hero}")` }}>
-        <div className="oe-hero-top">
-          <a className="oe-brand" href="/">BABAGI<span>MINDFUL TRIP</span></a>
-          <button className="oe-nav-book" onClick={startBooking}>BOOK YOUR SEAT <ArrowRight size={15}/></button>
-        </div>
         <div className="oe-hero-content">
           <span className="oe-kicker">A LITTLE TIME FOR YOURSELF</span>
           <h1>OCEAN<br/><i>ESCAPE.</i></h1>
