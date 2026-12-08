@@ -196,7 +196,7 @@ function App() {
       .subscribe();
     async function loadRentVehicles() {
       if (!supabase) return;
-      const { data, error } = await supabase.from("rent_vehicles").select("id,region,vehicle_name,capacity,price_per_day,min_days,inclusions").eq("is_active", true).order("region").order("price_per_day");
+      const { data, error } = await supabase.from("rent_vehicles").select("id,region,vehicle_name,capacity,price_per_day,min_days,inclusions,image_url").eq("is_active", true).order("region").order("price_per_day");
       if (active && !error) setRentVehicles(data || []);
     }
     loadRentVehicles();
@@ -399,9 +399,9 @@ function App() {
 
     {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
-    {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips} lang={lang}/> }
-    {page === "program-forest" && <ProgramLanding type="forest" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>}
-    {page === "program-nature" && <ProgramLanding type="nature" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>} 
+    {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips} lang={lang} siteContent={siteContent}/> }
+    {page === "program-forest" && <ProgramLanding type="forest" websiteTrips={websiteTrips} openTrip={openTrip} go={go} siteContent={siteContent}/>}
+    {page === "program-nature" && <ProgramLanding type="nature" websiteTrips={websiteTrips} openTrip={openTrip} go={go} siteContent={siteContent}/>} 
     {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");const articleUrl=new URL("/journal/"+article.slug,window.location.origin);if(lang==="en")articleUrl.searchParams.set("lang","en");window.history.pushState({},"",articleUrl);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} go={go} siteContent={siteContent} mode="transport"/>}
@@ -477,8 +477,11 @@ function FullMoonPage({go,siteContent=[]}) {
   </>;
 }
 
-function ProgramLanding({type,websiteTrips=[],openTrip,go}) {
+function ProgramLanding({type,websiteTrips=[],openTrip,go,siteContent=[]}) {
   const {lang}=useLanguage();
+  const page=type==="forest"?"forest_escape":"nature_escape";
+  const content=Object.fromEntries(siteContent.filter(item=>item.page===page).map(item=>[item.content_key,item]));
+  const textFor=(key,fallback)=>localizedText(content,key,fallback,lang);
   const config=type==="forest" ? {
     title:"Forest Escape", family:"SABA Gunung", category:"gunung",
     eyebrow:lang==="en"?"MOUNTAIN & FOREST JOURNEY":"PERJALANAN HUTAN & PEGUNUNGAN",
@@ -493,13 +496,14 @@ function ProgramLanding({type,websiteTrips=[],openTrip,go}) {
     note:lang==="en"?"A closer connection with places and the people who give them meaning.":"Ruang untuk terhubung lebih dekat dengan tempat dan orang-orang yang memberi makna di dalamnya."
   };
   const matches=websiteTrips.filter(item=>item.category===config.category);
+  const heroImage=content.hero_image?.image_url || config.image;
   return <><HeaderSpace/><main className="program-landing">
-    <section className="program-landing-hero" style={{backgroundImage:`linear-gradient(90deg,rgba(15,27,20,.76),rgba(15,27,20,.18)),url("${config.image}")`}}>
-      <div className="container"><div className="eyebrow light">{config.eyebrow} · {config.family}</div><h1>{config.title}.</h1><p>{config.description}</p><button className="button light-button" onClick={()=>go("trips")}>{lang==="en"?"Explore trip schedules":"Lihat jadwal perjalanan"} <ArrowRight size={16}/></button></div>
+    <section className="program-landing-hero" style={{backgroundImage:`linear-gradient(90deg,rgba(15,27,20,.76),rgba(15,27,20,.18)),url("${heroImage}")`}}>
+      <div className="container"><div className="eyebrow light">{textFor("hero_eyebrow",config.eyebrow)} · {config.family}</div><h1>{textFor("hero_title",config.title)}.</h1><p>{textFor("hero_description",config.description)}</p><button className="button light-button" onClick={()=>go("trips")}>{textFor("cta_label",lang==="en"?"Explore trip schedules":"Lihat jadwal perjalanan")} <ArrowRight size={16}/></button></div>
     </section>
     <section className="container section-pad program-landing-content">
-      <div className="program-landing-intro"><div><div className="eyebrow">{config.family}</div><h2>{lang==="en"?"A journey with room to experience.":"Perjalanan yang memberi ruang untuk mengalami."}</h2></div><p>{config.note}</p></div>
-      <SectionHeading eyebrow={lang==="en"?"UPCOMING JOURNEYS":"JADWAL PERJALANAN"} title={lang==="en"?"Find your next journey":"Temukan perjalanan berikutnya"} description={lang==="en"?"Published schedules for this program.":"Jadwal yang telah dipublikasikan untuk program ini."} action={<button className="text-link" onClick={()=>go("trips")}>{lang==="en"?"All schedules":"Semua jadwal"} <ArrowUpRight size={14}/></button>}/>
+      <div className="program-landing-intro"><div><div className="eyebrow">{config.family}</div><h2>{textFor("intro_title",lang==="en"?"A journey with room to experience.":"Perjalanan yang memberi ruang untuk mengalami.")}</h2></div><p>{textFor("intro_description",config.note)}</p></div>
+      <SectionHeading eyebrow={textFor("schedule_eyebrow",lang==="en"?"UPCOMING JOURNEYS":"JADWAL PERJALANAN")} title={textFor("schedule_title",lang==="en"?"Find your next journey":"Temukan perjalanan berikutnya")} description={textFor("schedule_description",lang==="en"?"Published schedules for this program.":"Jadwal yang telah dipublikasikan untuk program ini.")} action={<button className="text-link" onClick={()=>go("trips")}>{lang==="en"?"All schedules":"Semua jadwal"} <ArrowUpRight size={14}/></button>}/>
       {matches.length ? <div className="trip-grid">{matches.map(item=><TripCard key={item.id} trip={localTrip(item,lang)} onClick={()=>openTrip(item)}/>)}</div> : <div className="program-landing-empty"><h3>{lang==="en"?"The next journey is being prepared.":"Perjalanan berikutnya sedang disiapkan."}</h3><p>{lang==="en"?"There are no published schedules for this program yet. Please check the full trip schedule for other journeys.":"Belum ada jadwal yang dipublikasikan untuk program ini. Silakan lihat seluruh Jadwal Trip untuk menemukan perjalanan lainnya."}</p><button className="button dark-button" onClick={()=>go("trips")}>{lang==="en"?"View all trip schedules":"Lihat semua Jadwal Trip"} <ArrowRight size={15}/></button></div>}
     </section>
   </main></>;
@@ -509,14 +513,10 @@ function SectionHeading({eyebrow,title,description,action}) { return <div classN
 function ProgramCard({name,sub,desc,image,onClick}) { return <button className="program-card" onClick={onClick}><img src={image} alt={name}/><div className="program-overlay"><span>{sub}</span><h3>{name}</h3><p>{desc}</p></div></button>; }
 function TripCard({trip,onClick}) { const {lang}=useLanguage(); return <article className="trip-card"><button className="trip-photo" onClick={onClick} aria-label={tx(lang,"Lihat detail")+" — "+trip.title}><img src={trip.image || trip.heroImage} alt={trip.title} loading="lazy"/><span>{trip.program}</span></button><div className="trip-card-body"><div className="trip-meta"><span><MapPin size={12}/>{trip.location.split(",")[0]}</span><span>{trip.duration}</span></div><h3>{trip.title}</h3><div className="trip-card-date"><CalendarDays size={13}/><span>{trip.date}</span></div><div className="trip-card-foot"><div className="price"><small>{trip.price ? tx(lang,"Mulai dari") : trip.status}</small><strong>{trip.price ? money(trip.price,lang) : tx(lang,"Segera hadir")}</strong></div><button className="detail-link" onClick={onClick}>{tx(lang,"Lihat detail")} <ArrowUpRight size={14}/></button></div></div></article>; }
 
-const jalurVehiclePhotos = [
-  { match: /hiace premio/i, src: "https://cdn.antaranews.com/cache/1200x800/2023/07/17/Hiace-Premio-Car-Hiace-Premio.jpg", label: "Toyota Hiace Premio" },
-  { match: /hiace commuter/i, src: "https://www.megarentcar.com/images/cars/hiace_premio.png", label: "Toyota Hiace (ilustrasi tipe Premio)" }
-];
-function JalurVehiclePhoto({name}) {
-  const photo = jalurVehiclePhotos.find(item => item.match.test(name));
-  if (!photo) return <div className="jalur-vehicle-photo jalur-vehicle-placeholder"><span>JALUR BABAGI</span><strong>{name}</strong><small>Foto kendaraan menyusul</small></div>;
-  return <div className="jalur-vehicle-photo"><img src={photo.src} alt={"Foto referensi "+photo.label} loading="lazy" onError={event=>{event.currentTarget.style.display="none";event.currentTarget.parentElement.classList.add("jalur-vehicle-placeholder");}}/><span className="jalur-photo-label">Foto referensi kendaraan</span></div>;
+function JalurVehiclePhoto({vehicle}) {
+  return vehicle.image_url
+    ? <div className="jalur-vehicle-photo"><img src={vehicle.image_url} alt={"Foto "+vehicle.vehicle_name} loading="lazy" onError={event=>{event.currentTarget.style.display="none";event.currentTarget.parentElement.classList.add("jalur-vehicle-placeholder");}}/></div>
+    : <div className="jalur-vehicle-photo jalur-vehicle-placeholder"><span>JALUR BABAGI</span><strong>{vehicle.vehicle_name}</strong><small>Foto kendaraan belum diunggah</small></div>;
 }
 function RentPage({vehicles,wa,go,siteContent=[],mode="transport"}) {
   const content=Object.fromEntries(siteContent.filter(x=>x.page==="jalur").map(x=>[x.content_key,x]));
@@ -552,7 +552,7 @@ function RentPage({vehicles,wa,go,siteContent=[],mode="transport"}) {
         <p className="jalur-request-note">{serviceType==="shared"?(lang==="en"?"Shared trips are scheduled once the minimum group size is reached. If the quota is not met, our team will share schedule options or alternatives.":"Perjalanan kolektif dijadwalkan setelah kuota minimum terpenuhi. Jika kuota belum terpenuhi, tim akan menginformasikan pilihan jadwal atau alternatif."):(lang==="en"?"Private journeys use one vehicle with a driver for your group. The final quote depends on route and duration.":"Perjalanan privat menggunakan satu kendaraan beserta driver untuk rombongan pemesan. Harga akhir dikonfirmasi berdasarkan rute dan durasi.")}</p>
       </div>}
       <div className="rent-rate-heading"><div><div className="eyebrow">{lang==="en"?"VEHICLE COLLECTION":"PILIHAN KENDARAAN"}</div><h2>{lang==="en"?"Choose your vehicle":"Pilih kendaraanmu"}</h2></div><div className="rent-rate-tools">{mode==="transport" && <label className="rent-region-filter">{lang==="en"?"Rate region":"Wilayah tarif"}<select value={region} onChange={e=>setRegion(e.target.value)}>{regions.map(r=><option key={r} value={r}>{r}</option>)}</select></label>}<p>{lang==="en"?"Reference rate per day":"Tarif referensi per hari"} · {region}</p></div></div>
-      <div className="rent-vehicle-grid">{current.map(v=><article className="rent-vehicle-card" key={v.id}><JalurVehiclePhoto name={v.vehicle_name}/><div className="rent-vehicle-top"><span>{lang==="en"?"WITH DRIVER":"DENGAN DRIVER"}</span><Users size={18}/></div><h3>{v.vehicle_name}</h3><p className="rent-capacity"><Users size={15}/> {lang==="en"?"Up to":"Hingga"} {v.capacity} {lang==="en"?"passengers":"penumpang"}</p><div className="rent-price">{fmt(v.price_per_day)}<small> / {lang==="en"?"day":"hari"}</small></div><p className="rent-minimum">{lang==="en"?"Minimum":"Minimal"} {v.min_days} {lang==="en"?"days":"hari"}</p><p className="rent-total">{lang==="en"?"Estimate":"Estimasi"} {Math.max(chosenDays,v.min_days)} {lang==="en"?"days":"hari"} <strong>{fmt(v.price_per_day*Math.max(chosenDays,v.min_days))}</strong></p><button className="button rent-inquire" onClick={()=>mode==="transport"?go("rent-request"):wa("Halo BABAGI, saya ingin mengajukan perjalanan JALUR BABAGI. Jenis layanan: "+(serviceType==="shared"?"Gabung perjalanan / kuota":"Perjalanan privat")+". Dari: "+origin+". Tujuan: "+destination+". Tanggal: "+(travelDate||"Belum ditentukan")+". Wilayah tarif: "+region+". Kendaraan: "+v.vehicle_name+". Jumlah penumpang: "+passengers+". Durasi: "+Math.max(chosenDays,v.min_days)+" hari. Mohon konfirmasi rute, kuota, dan penawaran harga.")}>{mode==="transport"?(lang==="en"?"Request a journey":"Ajukan perjalanan"):(lang==="en"?"Check availability":"Tanyakan ketersediaan")} <ArrowRight size={15}/></button></article>)}</div>
+      <div className="rent-vehicle-grid">{current.map(v=><article className="rent-vehicle-card" key={v.id}><JalurVehiclePhoto vehicle={v}/><div className="rent-vehicle-top"><span>{lang==="en"?"WITH DRIVER":"DENGAN DRIVER"}</span><Users size={18}/></div><h3>{v.vehicle_name}</h3><p className="rent-capacity"><Users size={15}/> {lang==="en"?"Up to":"Hingga"} {v.capacity} {lang==="en"?"passengers":"penumpang"}</p><div className="rent-price">{fmt(v.price_per_day)}<small> / {lang==="en"?"day":"hari"}</small></div><p className="rent-minimum">{lang==="en"?"Minimum":"Minimal"} {v.min_days} {lang==="en"?"days":"hari"}</p><p className="rent-total">{lang==="en"?"Estimate":"Estimasi"} {Math.max(chosenDays,v.min_days)} {lang==="en"?"days":"hari"} <strong>{fmt(v.price_per_day*Math.max(chosenDays,v.min_days))}</strong></p><button className="button rent-inquire" onClick={()=>mode==="transport"?go("rent-request"):wa("Halo BABAGI, saya ingin mengajukan perjalanan JALUR BABAGI. Jenis layanan: "+(serviceType==="shared"?"Gabung perjalanan / kuota":"Perjalanan privat")+". Dari: "+origin+". Tujuan: "+destination+". Tanggal: "+(travelDate||"Belum ditentukan")+". Wilayah tarif: "+region+". Kendaraan: "+v.vehicle_name+". Jumlah penumpang: "+passengers+". Durasi: "+Math.max(chosenDays,v.min_days)+" hari. Mohon konfirmasi rute, kuota, dan penawaran harga.")}>{mode==="transport"?(lang==="en"?"Request a journey":"Ajukan perjalanan"):(lang==="en"?"Check availability":"Tanyakan ketersediaan")} <ArrowRight size={15}/></button></article>)}</div>
       {!current.length&&<div className="rent-empty">{lang==="en"?"Vehicle listings for this region are being updated.":"Daftar kendaraan untuk wilayah ini sedang diperbarui."}</div>}
       <div className="rent-policy"><div className="eyebrow">{lang==="en"?"SERVICE NOTES":"CATATAN LAYANAN"}</div><h3>{lang==="en"?"Departure after the minimum quota is met.":"Berangkat setelah kuota terpenuhi."}</h3><p>{lang==="en"?"The rates shown are daily vehicle reference rates, not final prices for every route. The final quote depends on pick-up point, destination, date, duration, and service type. Vehicle availability, route, duration, costs, and departure are confirmed by the BABAGI team before a booking is approved.":"Harga di atas merupakan tarif referensi armada per hari, bukan harga final untuk semua rute. Penawaran akhir dikonfirmasi berdasarkan titik jemput, tujuan, tanggal, durasi, dan jenis layanan. Ketersediaan kendaraan, rute, durasi, detail biaya, dan keberangkatan tetap dikonfirmasi oleh tim BABAGI sebelum pemesanan disetujui."}</p><p><strong>{lang==="en"?"Included:":"Termasuk:"}</strong> {current[0]?.inclusions || (lang==="en"?"Vehicle and driver. Facilities depend on the rate region.":"Kendaraan dan driver. Detail fasilitas mengikuti wilayah tarif.")}</p><small>{lang==="en"?"Final rates depend on route, date, duration, vehicle availability, and confirmation from the JALUR BABAGI team.":"Tarif final mengikuti rute, tanggal, durasi, ketersediaan armada, dan konfirmasi tim JALUR BABAGI."}</small></div>
     </section>

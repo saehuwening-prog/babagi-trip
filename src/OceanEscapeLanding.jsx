@@ -2,7 +2,7 @@ import React from "react";
 import { ArrowRight, MapPin, CalendarDays, Clock3, Waves, Compass, Camera, Heart, ShieldCheck, Utensils, Anchor, Check, X } from "lucide-react";
 import "./ocean-escape.css";
 
-const photos = {
+const defaultPhotos = {
   hero: "https://www.palmshorizons.com/images/blog/snorkeling-top-spots-philippines.webp",
   biawak: "https://www.etendues-sauvages.com/app/uploads/2024/09/02seychelles_blue_safari_alphonse_island_024.jpg",
   gosong: "https://images.pexels.com/photos/36709209/pexels-photo-36709209.jpeg?auto=compress&cs=tinysrgb&w=1600",
@@ -13,9 +13,13 @@ function SectionLabel({ children }) {
   return <span className="oe-section-label">{children}</span>;
 }
 
-export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" }) {
+export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id", siteContent = [] }) {
   const isEN = lang === "en";
-  const copy = isEN ? {
+  const cms = Object.fromEntries(siteContent.filter(item=>item.page==="ocean_escape").map(item=>[item.content_key,item]));
+  const cmsText = (key, fallback) => { const row=cms[key + (isEN ? "_en" : "")] || cms[key]; return row?.content || fallback; };
+  const cmsImage = (key, fallback) => cms[key]?.image_url || fallback;
+  const photos = { hero: cmsImage("hero_image",defaultPhotos.hero), biawak: cmsImage("biawak_image",defaultPhotos.biawak), gosong: cmsImage("gosong_image",defaultPhotos.gosong), sea: cmsImage("sea_image",defaultPhotos.sea) };
+  const defaultCopy = isEN ? {
     kicker:"A LITTLE TIME FOR YOURSELF", tagline:"Take a pause. Return to yourself.",
     intro:"Two days to enjoy the sea, explore the islands, and make room for yourself.",
     location:"Pulau Biawak & Pulau Gosong · Indramayu", date:"5–6 December 2026", duration:"2 Days 1 Night · Departing from Bandung",
@@ -100,6 +104,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
     faq5:"{copy.faq5}", faq5a:"Booking Fee Rp250.000/orang. Pembatalan H-7 atau lebih awal: refund 100%; H-6 sampai H-4: 50%; H-3 sampai H-2: 25%.",
     finalTitle:"LEAVE THE NOISE.", finalEm:"FIND THE BLUE.", finalBook:"BOOK YOUR SEAT"
   };
+  const copy = Object.fromEntries(Object.entries(defaultCopy).map(([key,value])=>[key,Array.isArray(value)?value.map((item,i)=>cmsText(key+"_"+(i+1),item)):cmsText(key,value)]));
   const trip = websiteTrips.find(item => item.slug === "ocean-escape");
   const formatPrice = value => `Rp${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(value || 0))}`;
   const dateLabel = trip ? (isEN ? trip.date_en || trip.date : trip.date) : (isEN ? "Upcoming date to be announced" : "Jadwal berikutnya akan diumumkan");
