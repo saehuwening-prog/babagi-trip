@@ -234,10 +234,10 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id" 
           <SectionLabel>{isEN?"YOUR TIME, YOUR OCEAN":"WAKTUMU, LAUTMU"}</SectionLabel>
           <h2>{isEN?"If you need a pause,":"Kalau memang butuh jeda,"}<br/><i>{isEN?"perhaps this is the time.":"mungkin ini waktunya."}</i></h2>
           <div className="oe-final-meta">{isEN?"5–6 DECEMBER 2026":"5–6 DESEMBER 2026"} <span/> {isEN?"2 DAYS 1 NIGHT":"2 HARI 1 MALAM"} <span/> {isEN?"DEPARTURE BANDUNG":"START BANDUNG"}</div>
-          <div className="oe-final-price">Rp888.000 <small>/ orang</small></div>
+          <div className="oe-final-price">Rp888.000 <small>{copy.priceUnit}</small></div>
           <p className="oe-booking-fee">{isEN?"Booking fee Rp250,000 / person":"Booking Fee Rp250.000 / orang"}</p>
-          <button className="oe-primary-cta" onClick={startBooking}>BOOK OCEAN ESCAPE <ArrowRight size={17}/></button>
-          <small className="oe-booking-note">Pendaftaran dilanjutkan melalui sistem booking BABAGI.</small>
+          <button className="oe-primary-cta" onClick={startBooking}>{isEN?"BOOK OCEAN ESCAPE":"BOOKING OCEAN ESCAPE"} <ArrowRight size={17}/></button>
+          <small className="oe-booking-note">{isEN?"Registration continues through the BABAGI booking system.":"Pendaftaran dilanjutkan melalui sistem booking BABAGI."}</small>
         </div>
         <div className="oe-final-footer"><span>BABAGI · MINDFUL TRIP</span><span>PERGI SEJENAK. PULANG KE DIRI.</span></div>
       </section>
