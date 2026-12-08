@@ -1773,3 +1773,94 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
     background: rgba(229, 220, 190, .10);
   }
 }
+
+
+/* BABAGI V2.0 — clear program hierarchy and editorial schedule divider */
+.nav-dropdown-divider {
+  display:block;
+  height:1px;
+  margin:7px 8px;
+  background:rgba(236,231,213,.18);
+}
+.nav-dropdown .nav-schedule-link {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  color:#e6dfc9 !important;
+  letter-spacing:.9px;
+  text-transform:uppercase;
+  font-size:9px;
+  font-weight:650;
+}
+.nav-dropdown .nav-schedule-link:hover { color:#fff !important; }
+.program-landing-hero {
+  display:flex;
+  align-items:center;
+  min-height:clamp(490px,62vw,690px);
+  padding:100px 0 82px;
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+}
+.program-landing-hero .container { width:min(1120px,calc(100% - 56px)); }
+.program-landing-hero h1 {
+  max-width:850px;
+  margin:20px 0 16px;
+  color:#fff;
+  font-size:clamp(54px,8vw,104px);
+  line-height:.96;
+  letter-spacing:-.065em;
+}
+.program-landing-hero p {
+  max-width:570px;
+  margin:0 0 28px;
+  color:rgba(255,255,255,.88);
+  font-size:16px;
+  line-height:1.8;
+}
+.program-landing-content { padding-top:78px; padding-bottom:100px; }
+.program-landing-intro {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(28px,7vw,100px);
+  align-items:end;
+  margin-bottom:78px;
+}
+.program-landing-intro h2 {
+  max-width:540px;
+  margin:13px 0 0;
+  color:#26352d;
+  font-size:clamp(30px,4vw,48px);
+  line-height:1.12;
+  letter-spacing:-.04em;
+}
+.program-landing-intro > p {
+  max-width:510px;
+  margin:0;
+  color:#68746b;
+  font-size:15px;
+  line-height:1.85;
+}
+.program-landing-empty {
+  padding:38px;
+  border:1px solid #e1e4dc;
+  background:#f5f5ef;
+}
+.program-landing-empty h3 { margin:0 0 10px; color:#29382f; font-size:22px; }
+.program-landing-empty p { max-width:620px; color:#68746b; font-size:14px; line-height:1.75; }
+@media(max-width:850px) {
+  .program-landing-hero { min-height:520px; padding:85px 0 65px; }
+  .program-landing-intro { grid-template-columns:1fr; gap:18px; margin-bottom:54px; }
+  .program-landing-content { padding-top:58px; padding-bottom:72px; }
+}
+@media(max-width:600px) {
+  .program-landing-hero { min-height:470px; padding:75px 0 52px; }
+  .program-landing-hero .container { width:calc(100% - 36px); }
+  .program-landing-hero h1 { font-size:clamp(48px,13vw,68px); }
+  .program-landing-hero p { font-size:14px; line-height:1.7; }
+  .program-landing-content { padding-top:46px; padding-bottom:58px; }
+  .program-landing-intro { margin-bottom:42px; }
+  .program-landing-intro h2 { font-size:30px; }
+  .program-landing-empty { padding:24px; }
+}
