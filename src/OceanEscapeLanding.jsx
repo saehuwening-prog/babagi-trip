@@ -9,8 +9,6 @@ const defaultPhotos = {
   sea: "https://www.palmshorizons.com/_next/image?q=75&url=%2Fimages%2Fblog%2Fsnorkeling-top-spots-philippines.webp&w=3840"
 };
 
-const photos = { hero: null, biawak: null, gosong: null, sea: null };
-
 function SectionLabel({ children }) {
   return <span className="oe-section-label">{children}</span>;
 }
@@ -20,7 +18,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [], lang = "id",
   const cms = Object.fromEntries(siteContent.filter(item=>item.page==="ocean_escape").map(item=>[item.content_key,item]));
   const cmsText = (key, fallback) => { const row=cms[key + (isEN ? "_en" : "")] || cms[key]; return row?.content || fallback; };
   const cmsImage = (key, fallback) => cms[key]?.image_url || fallback;
-  Object.assign(photos, { hero: cmsImage("hero_image",defaultPhotos.hero), biawak: cmsImage("biawak_image",defaultPhotos.biawak), gosong: cmsImage("gosong_image",defaultPhotos.gosong), sea: cmsImage("sea_image",defaultPhotos.sea) });
+  const photos = { hero: cmsImage("hero_image",defaultPhotos.hero), biawak: cmsImage("biawak_image",defaultPhotos.biawak), gosong: cmsImage("gosong_image",defaultPhotos.gosong), sea: cmsImage("sea_image",defaultPhotos.sea) };
   const defaultCopy = isEN ? {
     kicker:"A LITTLE TIME FOR YOURSELF", tagline:"Take a pause. Return to yourself.",
     intro:"Two days to enjoy the sea, explore the islands, and make room for yourself.",
