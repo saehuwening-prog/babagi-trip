@@ -97,6 +97,8 @@ function App() {
     if (path === "/admin" || path.startsWith("/admin/") || new URLSearchParams(window.location.search).get("admin") === "1") return { page: "admin" };
     if (path === "/full-moon-escape") return { page: "fullmoon" };
     if (path === "/ocean-escape") return { page: "ocean-campaign" };
+    if (path === "/forest-escape") return { page: "program-forest" };
+    if (path === "/nature-escape") return { page: "program-nature" };
     if (path === "/open-trip") return { page: "trips" };
     if (path.startsWith("/open-trip/")) return { page: "detail", slug: path.slice("/open-trip/".length) };
     if (path === "/jalur-babagi") return { page: "rent" };
@@ -220,6 +222,8 @@ function App() {
       home: lang==="en" ? "Meaningful Journeys" : "Perjalanan Bermakna",
       fullmoon: "Full Moon Escape",
       "ocean-campaign": "Ocean Escape",
+      "program-forest": "Forest Escape",
+      "program-nature": "Nature Escape",
       trips: lang==="en" ? "Upcoming Trips" : "Jadwal Trip",
       detail: trip?.title || (lang==="en" ? "Trip Details" : "Detail Perjalanan"),
       rent: lang==="en" ? "Transportation" : "Transportasi",
@@ -233,6 +237,8 @@ function App() {
       home: lang==="en" ? "Mindful trips by BABAGI. Explore nature, local places, and meaningful connections at a balanced pace." : "BABAGI merancang mindful trip dengan ritme seimbang untuk menikmati alam, mengenal tempat, dan membangun perjumpaan bermakna.",
       fullmoon: lang==="en" ? "Discover Full Moon Escape, BABAGI's signature monthly mindful journey." : "Kenali Full Moon Escape, perjalanan mindful bulanan khas BABAGI.",
       "ocean-campaign": lang==="en" ? "Explore Ocean Escape by BABAGI and discover the next coastal journey." : "Jelajahi Ocean Escape bersama BABAGI dan temukan perjalanan pesisir berikutnya.",
+      "program-forest": lang==="en" ? "Explore Forest Escape, BABAGI's mindful mountain and forest journey." : "Jelajahi Forest Escape, perjalanan mindful BABAGI di lanskap hutan dan pegunungan.",
+      "program-nature": lang==="en" ? "Explore Nature Escape, BABAGI's mindful journey through local places and communities." : "Jelajahi Nature Escape, perjalanan mindful BABAGI melalui tempat dan kehidupan lokal.",
       trips: lang==="en" ? "Browse published BABAGI trip schedules and find a journey to join." : "Lihat jadwal perjalanan BABAGI yang tersedia dan temukan trip untuk diikuti.",
       detail: trip?.description || trip?.short || "",
       rent: lang==="en" ? "Explore transportation services and vehicle options with driver from Jalur BABAGI." : "Lihat layanan transportasi dan pilihan kendaraan dengan driver dari Jalur BABAGI.",
@@ -247,7 +253,7 @@ function App() {
     if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
     meta.setAttribute("content", descriptionByPage[route.page] || descriptionByPage.home);
   },[lang,route.page,route.slug,journalArticle,websiteTrips]);
-  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
+  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", "program-forest": "/forest-escape", "program-nature": "/nature-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
     const nextUrl = new URL(nextPath, window.location.origin);
@@ -341,7 +347,10 @@ function App() {
             <div className="nav-dropdown">
               <button onClick={() => go("fullmoon")}>Full Moon Escape</button>
               <button onClick={() => go("ocean-campaign")}>Ocean Escape</button>
-              <button onClick={() => go("trips")}>{lang==="en"?"Trip Schedule":"Jadwal Trip"}</button>
+              <button onClick={() => go("program-forest")}>Forest Escape</button>
+              <button onClick={() => go("program-nature")}>Nature Escape</button>
+              <div className="nav-dropdown-divider" aria-hidden="true"/>
+              <button className="nav-schedule-link" onClick={() => go("trips")}>{lang==="en"?"View all trip schedules":"Jadwal Trip"} <ArrowUpRight size={13}/></button>
             </div>
           </details>
           <details className="nav-group">
@@ -368,6 +377,8 @@ function App() {
     {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips}/> }
+    {page === "program-forest" && <ProgramLanding type="forest" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>}
+    {page === "program-nature" && <ProgramLanding type="nature" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>} 
     {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
     {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} go={go} siteContent={siteContent} mode="transport"/>}
@@ -441,6 +452,34 @@ function FullMoonPage({go,siteContent=[]}) {
       <section className="fullmoon-cta"><div className="container"><div className="eyebrow light">YOUR NEXT FULL MOON JOURNEY</div><h2>{editable("fullmoon_cta_title",isEN?"Make room for a different kind of journey.":"Beri ruang untuk perjalanan yang berbeda.")}</h2><p>{editable("fullmoon_cta_description",isEN?"See the upcoming BABAGI journeys and find the next moment to join.":"Lihat jadwal perjalanan BABAGI berikutnya dan temukan momen untuk bergabung.")}</p><button className="button light-button" onClick={()=>go("trips")}>{isEN?"See upcoming trips":"Lihat jadwal trip"} <ArrowRight size={16}/></button></div></section>
     </main>
   </>;
+}
+
+function ProgramLanding({type,websiteTrips=[],openTrip,go}) {
+  const {lang}=useLanguage();
+  const config=type==="forest" ? {
+    title:"Forest Escape", family:"SABA Gunung", category:"gunung",
+    eyebrow:lang==="en"?"MOUNTAIN & FOREST JOURNEY":"PERJALANAN HUTAN & PEGUNUNGAN",
+    description:lang==="en"?"A mindful journey into green landscapes. Walk at an unhurried pace, breathe deeply, and make room to reconnect with nature.":"Perjalanan mindful menyusuri lanskap hijau. Berjalan dengan ritme lebih pelan, menghirup udara segar, dan memberi ruang untuk kembali terhubung dengan alam.",
+    image:"https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2000&q=88",
+    note:lang==="en"?"Forest and mountain journeys shaped around nature, presence, and a balanced pace.":"Perjalanan hutan dan pegunungan yang dirancang dengan perhatian pada alam, kehadiran, dan ritme yang seimbang."
+  } : {
+    title:"Nature Escape", family:"SABA Lembur", category:"lembur",
+    eyebrow:lang==="en"?"LOCAL & COMMUNITY JOURNEY":"PERJALANAN LOKAL & KOMUNITAS",
+    description:lang==="en"?"Discover the character of a place through local stories, culture, and everyday life.":"Mengenal karakter sebuah tempat melalui cerita lokal, budaya, dan kehidupan masyarakat sehari-hari.",
+    image:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=88",
+    note:lang==="en"?"A closer connection with places and the people who give them meaning.":"Ruang untuk terhubung lebih dekat dengan tempat dan orang-orang yang memberi makna di dalamnya."
+  };
+  const matches=websiteTrips.filter(item=>item.category===config.category);
+  return <><HeaderSpace/><main className="program-landing">
+    <section className="program-landing-hero" style={{backgroundImage:`linear-gradient(90deg,rgba(15,27,20,.76),rgba(15,27,20,.18)),url("${config.image}")`}}>
+      <div className="container"><div className="eyebrow light">{config.eyebrow} · {config.family}</div><h1>{config.title}.</h1><p>{config.description}</p><button className="button light-button" onClick={()=>go("trips")}>{lang==="en"?"Explore trip schedules":"Lihat jadwal perjalanan"} <ArrowRight size={16}/></button></div>
+    </section>
+    <section className="container section-pad program-landing-content">
+      <div className="program-landing-intro"><div><div className="eyebrow">{config.family}</div><h2>{lang==="en"?"A journey with room to experience.":"Perjalanan yang memberi ruang untuk mengalami."}</h2></div><p>{config.note}</p></div>
+      <SectionHeading eyebrow={lang==="en"?"UPCOMING JOURNEYS":"JADWAL PERJALANAN"} title={lang==="en"?"Find your next journey":"Temukan perjalanan berikutnya"} description={lang==="en"?"Published schedules for this program.":"Jadwal yang telah dipublikasikan untuk program ini."} action={<button className="text-link" onClick={()=>go("trips")}>{lang==="en"?"All schedules":"Semua jadwal"} <ArrowUpRight size={14}/></button>}/>
+      {matches.length ? <div className="trip-grid">{matches.map(item=><TripCard key={item.id} trip={localTrip(item,lang)} onClick={()=>openTrip(item)}/>)}</div> : <div className="program-landing-empty"><h3>{lang==="en"?"The next journey is being prepared.":"Perjalanan berikutnya sedang disiapkan."}</h3><p>{lang==="en"?"There are no published schedules for this program yet. Please check the full trip schedule for other journeys.":"Belum ada jadwal yang dipublikasikan untuk program ini. Silakan lihat seluruh Jadwal Trip untuk menemukan perjalanan lainnya."}</p><button className="button dark-button" onClick={()=>go("trips")}>{lang==="en"?"View all trip schedules":"Lihat semua Jadwal Trip"} <ArrowRight size={15}/></button></div>}
+    </section>
+  </main></>;
 }
 
 function SectionHeading({eyebrow,title,description,action}) { return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div><div className="heading-side">{description ? <p>{description}</p> : null}{action}</div></div>; }
