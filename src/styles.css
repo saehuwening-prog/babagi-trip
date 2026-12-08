@@ -1879,3 +1879,124 @@ footer { background: var(--babagi-ink); }
 .rent-vehicle-card { background: #fff; border-color: var(--babagi-line); }
 .rent-vehicle-card h3, .rent-vehicle-card .rent-price { color: var(--babagi-ink); }
 .rent-vehicle-card p, .rent-policy { color: var(--babagi-body); }
+
+
+/* Primary navigation: grouped journeys, transport and brand information. */
+.nav-links {
+  gap: clamp(16px, 2.1vw, 28px);
+}
+.nav-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.nav-links .nav-group-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .85px;
+}
+.nav-group-trigger span {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+.nav-group.expanded .nav-group-trigger span { transform: rotate(180deg); }
+.nav-dropdown {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% - 7px);
+  left: -16px;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px;
+  background: #f4fbfa;
+  border: 1px solid #cbdedc;
+  box-shadow: 0 14px 34px rgba(6,59,84,.14);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(7px);
+  transition: opacity .16s ease, transform .16s ease, visibility .16s;
+}
+.nav-group:hover .nav-dropdown,
+.nav-group:focus-within .nav-dropdown,
+.nav-group.expanded .nav-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.nav-links .nav-dropdown button {
+  width: 100%;
+  padding: 12px 13px;
+  text-align: left;
+  color: #063b54 !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  text-transform: none;
+  white-space: nowrap;
+}
+.nav-links .nav-dropdown button:hover {
+  opacity: 1;
+  background: #d9f4f2;
+}
+.site-header.on-hero .nav-group-trigger { color: #fff; }
+.site-header.on-light .nav-group-trigger { color: #063b54; }
+.nav-links .nav-cta { white-space: nowrap; }
+
+@media (max-width: 850px) {
+  .nav-links {
+    gap: 0;
+    align-items: stretch;
+    max-height: calc(100svh - 82px);
+    overflow-y: auto;
+  }
+  .nav-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+  }
+  .nav-links .nav-group-trigger {
+    width: 100%;
+    min-height: 48px;
+    justify-content: space-between;
+    padding: 12px 0;
+    color: #fff;
+    font-size: 11px;
+  }
+  .nav-dropdown {
+    position: static;
+    display: none;
+    min-width: 0;
+    padding: 0 0 9px 12px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .nav-group.expanded .nav-dropdown { display: flex; }
+  .nav-links .nav-dropdown button {
+    min-height: 42px;
+    padding: 10px 12px;
+    color: #e2f2f0 !important;
+    background: transparent;
+  }
+  .nav-links .nav-dropdown button:hover { background: rgba(255,255,255,.1); }
+  .nav-links .nav-cta {
+    align-self: flex-start;
+    margin-top: 17px;
+    padding: 13px 16px;
+  }
+}
