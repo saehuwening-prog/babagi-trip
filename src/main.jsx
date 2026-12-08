@@ -100,6 +100,7 @@ function App() {
     if (path === "/open-trip") return { page: "trips" };
     if (path.startsWith("/open-trip/")) return { page: "detail", slug: path.slice("/open-trip/".length) };
     if (path === "/jalur-babagi") return { page: "rent" };
+    if (path === "/jalur-babagi/ajukan-perjalanan") return { page: "rent-request" };
     if (path === "/journal") return { page: "journal" };
     if (path.startsWith("/journal/")) return { page: "article", slug: path.slice("/journal/".length) };
     if (path === "/booking") return { page: "booking", scheduleId: new URLSearchParams(window.location.search).get("schedule") || "" };
@@ -201,7 +202,7 @@ function App() {
   useEffect(() => { if (route.page === "article" && route.slug && publishedArticles.length) { const found=publishedArticles.find(a=>a.slug===route.slug); if(found) setJournalArticle({...found,image:found.cover_image_url,body:found.body_markdown}); } },[route.page,route.slug,publishedArticles]);
   const websiteTrips = useMemo(() => publishedSchedules.map(scheduleToTrip), [publishedSchedules]);
   const visibleTrips = useMemo(() => filter === "semua" ? websiteTrips : websiteTrips.filter(t => t.category === filter), [filter,websiteTrips]);
-  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", trips: "/open-trip", rent: "/jalur-babagi", journal: "/journal", booking: "/booking", admin: "/admin" };
+  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", about: "/about", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
     const nextUrl = new URL(nextPath, window.location.origin);
@@ -322,7 +323,8 @@ function App() {
     {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips}/> }
     {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");window.history.pushState({},"","/journal/"+article.slug);window.scrollTo({top:0,behavior:"smooth"});}}/>}
     {page === "article" && journalArticle && <JournalArticle article={journalArticle} go={go}/>}
-    {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} siteContent={siteContent}/>}
+    {page === "rent" && <RentPage vehicles={rentVehicles} wa={wa} go={go} siteContent={siteContent} mode="transport"/>}
+    {page === "rent-request" && <RentPage vehicles={rentVehicles} wa={wa} go={go} siteContent={siteContent} mode="request"/>}
     {page === "trips" && <TripListing filter={filter} setFilter={setFilter} visibleTrips={visibleTrips} openTrip={openTrip} go={go} siteContent={siteContent}/>}
     {page === "detail" && <TripDetail trip={localTrip(websiteTrips.find(t=>t.slug===route.slug) || selected,lang)} go={go}/>}
     {page === "invoice" && <PublicInvoicePage token={route.token}/> }
@@ -405,7 +407,7 @@ function JalurVehiclePhoto({name}) {
   if (!photo) return <div className="jalur-vehicle-photo jalur-vehicle-placeholder"><span>JALUR BABAGI</span><strong>{name}</strong><small>Foto kendaraan menyusul</small></div>;
   return <div className="jalur-vehicle-photo"><img src={photo.src} alt={"Foto referensi "+photo.label} loading="lazy" onError={event=>{event.currentTarget.style.display="none";event.currentTarget.parentElement.classList.add("jalur-vehicle-placeholder");}}/><span className="jalur-photo-label">Foto referensi kendaraan</span></div>;
 }
-function RentPage({vehicles,wa,siteContent=[]}) {
+function RentPage({vehicles,wa,go,siteContent=[],mode="transport"}) {
   const content=Object.fromEntries(siteContent.filter(x=>x.page==="jalur").map(x=>[x.content_key,x]));
   const editable=(key,fallback)=>content[key]?.content || fallback;
   const media=(key,fallback)=>content[key]?.image_url || fallback;
@@ -425,7 +427,7 @@ function RentPage({vehicles,wa,siteContent=[]}) {
     <section className="rent-hero" style={{backgroundImage:`linear-gradient(90deg,rgba(12,22,17,.84),rgba(12,22,17,.28)),url("${media("jalur_hero_image","https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=85")}")`}}><div className="container rent-hero-inner"><div className="eyebrow light">BABAGI TRANSPORTATION</div><h1>{editable("jalur_hero_title","JALUR BABAGI")}</h1><p>{editable("jalur_hero_description",lang==="en"?"A vehicle with a driver to your meeting point, or wherever your journey takes you.":"Transportasi dengan driver dari titik jemput menuju meeting point perjalanan, atau ke tujuan lain.")}</p><span className="rent-hero-note">{editable("jalur_hero_caption","A smoother way to get there.")}</span></div></section>
     <section className="container rent-content section-pad">
       <div className="rent-intro"><div><div className="eyebrow">TRAVEL TOGETHER</div><h2>{editable("jalur_intro_title","Perjalanan dimulai sebelum tiba di tujuan.")}</h2></div><p>{editable("jalur_intro_description","JALUR BABAGI melayani transportasi penumpang dari titik jemput ke meeting point, perjalanan antarkota, dan tujuan pilihan pelanggan. Pilih perjalanan kolektif berbasis kuota atau ajukan perjalanan privat dengan kendaraan beserta driver.")}</p></div>
-      <div className="jalur-request-panel">
+      {mode==="request" && <div className="jalur-request-panel">
         <div className="eyebrow">RENCANAKAN PERJALANAN</div>
         <div className="jalur-service-switch"><button type="button" className={serviceType==="shared"?"active":""} onClick={()=>setServiceType("shared")}>Gabung perjalanan / kuota</button><button type="button" className={serviceType==="private"?"active":""} onClick={()=>setServiceType("private")}>Perjalanan privat</button></div>
         <div className="rent-controls">
@@ -437,9 +439,9 @@ function RentPage({vehicles,wa,siteContent=[]}) {
           <label>Durasi (hari)<input type="number" min="1" value={days} onChange={e=>setDays(e.target.value)}/></label>
         </div>
         <p className="jalur-request-note">{serviceType==="shared"?"Perjalanan kolektif dijadwalkan setelah kuota minimum terpenuhi. Jika kuota belum terpenuhi, tim akan menginformasikan pilihan jadwal atau alternatif.":"Perjalanan privat menggunakan satu kendaraan beserta driver untuk rombongan pemesan. Harga akhir dikonfirmasi berdasarkan rute dan durasi."}</p>
-      </div>
+      </div>}
       <div className="rent-rate-heading"><div><div className="eyebrow">VEHICLE COLLECTION</div><h2>Pilih kendaraanmu</h2></div><p>Tarif referensi per hari · {region}</p></div>
-      <div className="rent-vehicle-grid">{current.map(v=><article className="rent-vehicle-card" key={v.id}><JalurVehiclePhoto name={v.vehicle_name}/><div className="rent-vehicle-top"><span>WITH DRIVER</span><Users size={18}/></div><h3>{v.vehicle_name}</h3><p className="rent-capacity"><Users size={15}/> Hingga {v.capacity} penumpang</p><div className="rent-price">{fmt(v.price_per_day)}<small> / hari</small></div><p className="rent-minimum">Minimal {v.min_days} hari</p><p className="rent-total">Estimasi {Math.max(chosenDays,v.min_days)} hari <strong>{fmt(v.price_per_day*Math.max(chosenDays,v.min_days))}</strong></p><button className="button rent-inquire" onClick={()=>wa("Halo BABAGI, saya ingin mengajukan perjalanan JALUR BABAGI. Jenis layanan: "+(serviceType==="shared"?"Gabung perjalanan / kuota":"Perjalanan privat")+". Dari: "+origin+". Tujuan: "+destination+". Tanggal: "+(travelDate||"Belum ditentukan")+". Wilayah tarif: "+region+". Kendaraan: "+v.vehicle_name+". Jumlah penumpang: "+passengers+". Durasi: "+Math.max(chosenDays,v.min_days)+" hari. Mohon konfirmasi rute, kuota, dan penawaran harga.")}>Tanyakan ketersediaan <ArrowRight size={15}/></button></article>)}</div>
+      <div className="rent-vehicle-grid">{current.map(v=><article className="rent-vehicle-card" key={v.id}><JalurVehiclePhoto name={v.vehicle_name}/><div className="rent-vehicle-top"><span>WITH DRIVER</span><Users size={18}/></div><h3>{v.vehicle_name}</h3><p className="rent-capacity"><Users size={15}/> Hingga {v.capacity} penumpang</p><div className="rent-price">{fmt(v.price_per_day)}<small> / hari</small></div><p className="rent-minimum">Minimal {v.min_days} hari</p><p className="rent-total">Estimasi {Math.max(chosenDays,v.min_days)} hari <strong>{fmt(v.price_per_day*Math.max(chosenDays,v.min_days))}</strong></p><button className="button rent-inquire" onClick={()=>mode==="transport"?go("rent-request"):wa("Halo BABAGI, saya ingin mengajukan perjalanan JALUR BABAGI. Jenis layanan: "+(serviceType==="shared"?"Gabung perjalanan / kuota":"Perjalanan privat")+". Dari: "+origin+". Tujuan: "+destination+". Tanggal: "+(travelDate||"Belum ditentukan")+". Wilayah tarif: "+region+". Kendaraan: "+v.vehicle_name+". Jumlah penumpang: "+passengers+". Durasi: "+Math.max(chosenDays,v.min_days)+" hari. Mohon konfirmasi rute, kuota, dan penawaran harga.")}>{mode==="transport"?"Ajukan perjalanan":"Tanyakan ketersediaan"} <ArrowRight size={15}/></button></article>)}</div>
       {!current.length&&<div className="rent-empty">Daftar kendaraan untuk wilayah ini sedang diperbarui.</div>}
       <div className="rent-policy"><div className="eyebrow">CATATAN LAYANAN</div><h3>Berangkat setelah kuota terpenuhi.</h3><p>Harga di atas merupakan tarif referensi armada per hari, bukan harga final untuk semua rute. Penawaran akhir dikonfirmasi berdasarkan titik jemput, tujuan, tanggal, durasi, dan jenis layanan. Ketersediaan kendaraan, rute, durasi, detail biaya, dan keberangkatan tetap dikonfirmasi oleh tim BABAGI sebelum pemesanan disetujui.</p><p><strong>Termasuk:</strong> {current[0]?.inclusions || "Kendaraan dan driver. Detail fasilitas mengikuti wilayah tarif."}</p><small>Tarif final mengikuti rute, tanggal, durasi, ketersediaan armada, dan konfirmasi tim JALUR BABAGI.</small></div>
     </section>
