@@ -439,7 +439,14 @@ export default function NewTripCMS({ user, onBack, onSaved, onManageTeam }) {
   if (selectedSchedule) return <TripDetailDashboard schedule={selectedSchedule} product={scheduleProduct(selectedSchedule)} onBack={()=>setSelectedSchedule(null)} onEdit={p=>{setSelectedSchedule(null);if(p)editProduct(p);}} />;
 
   if (listMode) return <div className="admin-content new-trip-cms nt-management-dashboard">
-    <div className="admin-content-head"><div><span className="nt-page-eyebrow">TRIP MANAGEMENT</span><h2>Manajemen Trip</h2><p>Kelola program BABAGI, produk trip, dan seluruh jadwal keberangkatan dalam satu tempat.</p></div><div className="admin-top-actions"><button className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button><button className="admin-primary compact" onClick={resetForm}><Plus size={16}/> New Trip</button></div></div>
+    <div className="nt-management-toolbar">
+      <p>Kelola program, produk trip, dan jadwal keberangkatan dari satu ruang kerja.</p>
+      <div className="nt-management-actions">
+        <button type="button" className="admin-action" onClick={updateList} disabled={listLoading}><RefreshCw size={15}/> Refresh</button>
+        <button type="button" className="admin-action nt-create-program" onClick={()=>{setManagementTab("programs");startProgramCreate();}}><Plus size={15}/> Tambah Program</button>
+        <button type="button" className="admin-primary compact" onClick={resetForm}><Plus size={16}/> Buat Trip</button>
+      </div>
+    </div>
     {error && <div className="admin-alert">{error}</div>}
     {hasRecovery && <div className="admin-notice nt-recovery-banner"><span>Ada isian New Trip yang belum disimpan dari sesi sebelumnya.</span><button type="button" className="admin-action" onClick={()=>{setListMode(false);setNotice("Isian sebelumnya dipulihkan. Periksa kembali sebelum menyimpan.");}}>Pulihkan isian</button></div>}
     <div className="nt-management-layout">
