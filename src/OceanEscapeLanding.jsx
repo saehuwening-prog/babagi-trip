@@ -15,7 +15,9 @@ function SectionLabel({ children }) {
 
 export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
   const trip = websiteTrips.find(item => item.slug === "ocean-escape");
-  const startBooking = () => go("booking", trip?.id || "");
+  const startBooking = () => { if (trip?.id) go("booking", trip.id); };
+  const formatIDR = value => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(value || 0));
+  if (!trip) return <main className="ocean-campaign oe-page"><section className="oe-pause"><SectionLabel>OCEAN ESCAPE</SectionLabel><h2>Jadwal perjalanan<br/><i>belum tersedia.</i></h2><p>Informasi Ocean Escape akan ditampilkan kembali setelah jadwal dipublikasikan melalui CMS BABAGI.</p></section></main>;
 
   return (
     <main className="ocean-campaign oe-page">
@@ -31,10 +33,10 @@ export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
           <p className="oe-hero-intro">Dua hari menikmati laut, menjelajahi pulau, dan memberi ruang untuk diri sendiri.</p>
           <div className="oe-hero-meta">
             <span><MapPin size={15}/> Pulau Biawak & Pulau Gosong · Indramayu</span>
-            <span><CalendarDays size={15}/> 5–6 Desember 2026</span>
+            <span><CalendarDays size={15}/> {trip.date}</span>
             <span><Clock3 size={15}/> 2 Hari 1 Malam · Start Bandung</span>
           </div>
-          <div className="oe-hero-price">Rp888.000 <small>/ orang</small></div>
+          <div className="oe-hero-price">Rp{formatIDR(trip.price)} <small>/ orang</small></div>
           <button className="oe-primary-cta" onClick={startBooking}>LIHAT & BOOKING TRIP <ArrowRight size={17}/></button>
         </div>
         <span className="oe-hero-caption">LEAVE THE NOISE. FIND THE BLUE.</span>
@@ -100,7 +102,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
       <section className="oe-package">
         <div className="oe-package-top">
           <div><SectionLabel>TRIP PACKAGE</SectionLabel><h2>Semua yang perlu<br/><i>kamu ketahui.</i></h2></div>
-          <div className="oe-package-price"><small>PAKET / ORANG</small><strong>Rp888.000</strong><span>2 hari 1 malam</span></div>
+          <div className="oe-package-price"><small>PAKET / ORANG</small><strong>Rp{formatIDR(trip.price)}</strong><span>2 hari 1 malam</span></div>
         </div>
         <div className="oe-inclusion-grid">
           <div className="oe-inclusion">
@@ -150,7 +152,7 @@ export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
           <details><summary>Apakah perlengkapan aktivitas tersedia?</summary><p>Sewa perlengkapan tersedia melalui vendor. Biaya mengikuti ketentuan vendor.</p></details>
           <details><summary>Apakah makan dan minum sudah termasuk?</summary><p>Belum termasuk. Peserta membawa bekal masing-masing. Peserta juga dapat membeli makanan atau ikan segar dari masyarakat setempat jika tersedia.</p></details>
           <details><summary>Bagaimana jika cuaca tidak memungkinkan?</summary><p>Jika BABAGI membatalkan perjalanan karena cuaca buruk atau kondisi laut tidak aman, seluruh pembayaran yang telah diterima BABAGI dikembalikan 100%.</p></details>
-          <details><summary>Bagaimana ketentuan pembatalan oleh peserta?</summary><p>Booking Fee Rp250.000/orang. Pembatalan H-7 atau lebih awal: refund 100% (Rp250.000); H-6 sampai H-4: 50% (Rp125.000); H-3 sampai H-2: 25% (Rp62.500); H-1 atau hari keberangkatan: tidak ada refund.</p></details>
+          <details><summary>Bagaimana ketentuan pembatalan oleh peserta?</summary><p>Booking Fee mengikuti nominal pada jadwal yang dipublikasikan. Ketentuan pembatalan mengikuti informasi resmi saat pendaftaran.</p></details>
         </div>
       </section>
 
@@ -159,14 +161,14 @@ export default function OceanEscapeLanding({ go, websiteTrips = [] }) {
           <SectionLabel>YOUR TIME, YOUR OCEAN</SectionLabel>
           <h2>Kalau memang butuh jeda,<br/><i>mungkin ini waktunya.</i></h2>
           <div className="oe-final-meta">5–6 DESEMBER 2026 <span/> 2 HARI 1 MALAM <span/> START BANDUNG</div>
-          <div className="oe-final-price">Rp888.000 <small>/ orang</small></div>
-          <p className="oe-booking-fee">Booking Fee Rp250.000 / orang</p>
+          <div className="oe-final-price">Rp{formatIDR(trip.price)} <small>/ orang</small></div>
+          <p className="oe-booking-fee">Booking Fee Rp{formatIDR(trip.bookingFee)} / orang</p>
           <button className="oe-primary-cta" onClick={startBooking}>BOOK OCEAN ESCAPE <ArrowRight size={17}/></button>
           <small className="oe-booking-note">Pendaftaran dilanjutkan melalui sistem booking BABAGI.</small>
         </div>
         <div className="oe-final-footer"><span>BABAGI · MINDFUL TRIP</span><span>PERGI SEJENAK. PULANG KE DIRI.</span></div>
       </section>
-      <div className="oe-mobile-book"><span>Rp888.000 <small>/ orang</small></span><button onClick={startBooking}>BOOKING <ArrowRight size={16}/></button></div>
+      <div className="oe-mobile-book"><span>Rp{formatIDR(trip.price)} <small>/ orang</small></span><button onClick={startBooking}>BOOKING <ArrowRight size={16}/></button></div>
     </main>
   );
 }
