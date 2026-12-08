@@ -202,7 +202,7 @@ function App() {
   useEffect(() => { if (route.page === "article" && route.slug && publishedArticles.length) { const found=publishedArticles.find(a=>a.slug===route.slug); if(found) setJournalArticle({...found,image:found.cover_image_url,body:found.body_markdown}); } },[route.page,route.slug,publishedArticles]);
   const websiteTrips = useMemo(() => publishedSchedules.map(scheduleToTrip), [publishedSchedules]);
   const visibleTrips = useMemo(() => filter === "semua" ? websiteTrips : websiteTrips.filter(t => t.category === filter), [filter,websiteTrips]);
-  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", about: "/about", journal: "/journal", booking: "/booking", admin: "/admin" };
+  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
     const nextUrl = new URL(nextPath, window.location.origin);
@@ -307,7 +307,7 @@ function App() {
           <details className="nav-group">
             <summary>{lang==="en"?"About":"Tentang"} <ChevronDown size={13}/></summary>
             <div className="nav-dropdown">
-              <button onClick={() => go("about")}>{lang==="en"?"About BABAGI":"Tentang BABAGI"}</button>
+              <button onClick={() => { go("home"); setTimeout(() => document.getElementById("approach")?.scrollIntoView({behavior:"smooth"}), 100); }}>{lang==="en"?"About BABAGI":"Tentang BABAGI"}</button>
               <button onClick={() => go("journal")}>Journal</button>
             </div>
           </details>
