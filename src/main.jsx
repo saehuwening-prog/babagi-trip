@@ -74,7 +74,8 @@ function App() {
   const [journalArticle, setJournalArticle] = useState(null);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("semua");
-  const [menuOpen, setMenuOpen] = useState(false);\n  const [navGroupOpen, setNavGroupOpen] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [navGroupOpen, setNavGroupOpen] = useState("");
   const [bookingName, setBookingName] = useState("");
   const [bookingEmail, setBookingEmail] = useState("");
   const [bookingPhone, setBookingPhone] = useState("");
