@@ -37,7 +37,8 @@ const differences = [
 
 function Eyebrow({ children }) { return <div className="to-eyebrow">{children}</div>; }
 function SectionHeading({ number, eyebrow, title, children }) {
-  return <div className="to-section-heading"><div><Eyebrow>{number} / {eyebrow}</Eyebrow><h2>{title}</h2></div>{children && <p>{children}</p>}</div>;
+  const headingLines = title.split("<br/>");
+  return <div className="to-section-heading"><div><Eyebrow>{number} / {eyebrow}</Eyebrow><h2>{headingLines.map((line, index) => <React.Fragment key={index}>{index > 0 && <br />}{line}</React.Fragment>)}</h2></div>{children && <p>{children}</p>}</div>;
 }
 
 export default function TeamOrientation() {
