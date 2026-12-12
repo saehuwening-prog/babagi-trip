@@ -6,6 +6,7 @@ import { supabase } from "./lib/supabase";
 import Admin from "./Admin";
 import ResetPassword from "./ResetPassword";
 import OceanEscapeLanding from "./OceanEscapeLanding";
+import TeamOrientation from "./TeamOrientation";
 
 const trips = [
   {
@@ -113,6 +114,7 @@ function App() {
     const path = normalizedPath.toLowerCase();
     // CMS entry: support /admin, /admin/, and future nested admin URLs.
     if (path === "/reset-password") return { page: "reset-password" };
+    if (path === "/team-orientation") return { page: "team-orientation" };
     if (path === "/admin" || path.startsWith("/admin/") || new URLSearchParams(window.location.search).get("admin") === "1") return { page: "admin" };
     if (path === "/full-moon-escape") return { page: "fullmoon" };
     if (path === "/ocean-escape") return { page: "ocean-campaign" };
@@ -359,6 +361,7 @@ function App() {
 
   if (page === "reset-password") return <ResetPassword />;
   if (page === "admin") return <Admin />;
+  if (page === "team-orientation") return <TeamOrientation />;
 
   return <LanguageContext.Provider value={{lang,setLang}}><div lang={lang}>
     <header className={`site-header ${page === "home" || page === "ocean-campaign" ? "on-hero" : "on-light"}`}>
