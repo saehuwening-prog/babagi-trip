@@ -6,6 +6,7 @@ import { supabase } from "./lib/supabase";
 import Admin from "./Admin";
 import ResetPassword from "./ResetPassword";
 import OceanEscapeLanding from "./OceanEscapeLanding";
+import BabagiLanding from "./BabagiLanding";
 
 const trips = [
   {
@@ -361,7 +362,7 @@ function App() {
   if (page === "admin") return <Admin />;
 
   return <LanguageContext.Provider value={{lang,setLang}}><div lang={lang}>
-    <header className={`site-header ${page === "home" || page === "ocean-campaign" ? "on-hero" : "on-light"}`}>
+    <header className={`site-header ${page === "home" || page === "ocean-campaign" ? "on-hero" : "on-light"}`} style={page === "home" ? { display: "none" } : undefined}>
       <div className="container nav">
         <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
         <nav className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Navigasi utama">
@@ -397,7 +398,7 @@ function App() {
       </div>
     </header>
 
-    {page === "home" && <Home go={go} openTrip={openTrip} siteContent={siteContent} websiteTrips={websiteTrips}/>}
+    {page === "home" && <BabagiLanding go={go} siteContent={siteContent}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips} lang={lang}/> }
     {page === "program-forest" && <ProgramLanding type="forest" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>}
