@@ -117,8 +117,9 @@ function App() {
     if (path === "/reset-password") return { page: "reset-password" };
     if (path === "/admin" || path.startsWith("/admin/") || new URLSearchParams(window.location.search).get("admin") === "1") return { page: "admin" };
     if (path === "/full-moon-escape") return { page: "fullmoon" };
-    if (path === "/ocean-escape") return { page: "ocean-campaign" };
-    if (path === "/program/ocean-escape") return { page: "program-ocean" };
+    if (path === "/ocean-escape") return { page: "program-ocean" };
+    if (path === "/program/ocean-escape") return { page: "program-ocean" }; // legacy alias
+    if (path === "/ocean-escape-pulau-biawak") return { page: "ocean-campaign" };
     if (path === "/forest-escape") return { page: "program-forest" };
     if (path === "/nature-escape" || path === "/village-escape") return { page: "program-nature" };
     if (path === "/open-trip") return { page: "trips" };
@@ -277,7 +278,7 @@ function App() {
     if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
     meta.setAttribute("content", descriptionByPage[route.page] || descriptionByPage.home);
   },[lang,route.page,route.slug,journalArticle,websiteTrips]);
-  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", "program-ocean": "/program/ocean-escape", "program-forest": "/forest-escape", "program-nature": "/village-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
+  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape-pulau-biawak", "program-ocean": "/ocean-escape", "program-forest": "/forest-escape", "program-nature": "/village-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
     const nextUrl = new URL(nextPath, window.location.origin);
