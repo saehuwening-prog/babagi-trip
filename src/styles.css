@@ -1945,3 +1945,53 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
  .program-activity-grid p{font-size:14px}
  .program-journal-inner img{height:270px}
 }
+
+
+/* BABAGI program pages — shared white editorial system */
+.program-landing,
+.fullmoon-page {
+  background:#fff !important;
+  color:#202720 !important;
+}
+.program-landing-content,
+.program-story,
+.program-experiences,
+.program-trip-section,
+.fullmoon-intro,
+.fullmoon-landscapes,
+.fullmoon-practice,
+.fullmoon-page section:not(.fullmoon-hero):not(.fullmoon-cta) {
+  background:#fff !important;
+}
+.program-field,
+.program-journal-band,
+.program-landing-empty,
+.fullmoon-landscapes,
+.fullmoon-landscape-grid article,
+.fullmoon-cta {
+  background:#fff !important;
+  color:#202720 !important;
+}
+.program-field-grid h2,
+.program-field-grid p,
+.program-journal-inner h2,
+.program-journal-inner p,
+.fullmoon-cta h2,
+.fullmoon-cta p,
+.fullmoon-landscapes h2,
+.fullmoon-landscape-grid article h3,
+.fullmoon-landscape-grid article p {
+  color:#202720 !important;
+}
+.program-hero-inner h2 { color:#e7dfcc; }
+.program-field,
+.program-journal-band,
+.fullmoon-landscapes,
+.fullmoon-cta {
+  border-top:1px solid #e8e8e8;
+}
+.program-landing-empty { border:1px solid #e7e7e7; }
+.program-trip-card,
+.fullmoon-landscape-grid article {
+  border:1px solid #e7e7e7;
+}
