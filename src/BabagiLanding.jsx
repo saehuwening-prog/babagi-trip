@@ -4,7 +4,7 @@ import "./BabagiLanding.css";
 
 const programs = [
   {
-    number: "01",
+    number: "01", target: "program-forest",
     name: "Forest Escape",
     line: "Into the Nature.",
     description: "Menjelajahi hutan, pegunungan, air terjun, dan lanskap alam daratan. Berjalan, berhenti, dan menikmati alam dengan ritme yang lebih seimbang.",
@@ -12,7 +12,7 @@ const programs = [
     tag: "FOREST · MOUNTAIN · WATERFALL"
   },
   {
-    number: "02",
+    number: "02", target: "ocean-campaign",
     name: "Ocean Escape",
     line: "Find Your Blue.",
     description: "Mengenal laut, pantai, pulau, dan kehidupan pesisir. Menikmati lanskap biru sekaligus memahami cerita tempat dan masyarakat di sekitarnya.",
@@ -20,7 +20,7 @@ const programs = [
     tag: "SEA · ISLAND · COASTAL LIFE"
   },
   {
-    number: "03",
+    number: "03", target: "program-nature",
     name: "Village Escape",
     line: "Discover the Local Life.",
     description: "Menyusuri desa, mengenal budaya, tradisi, kearifan lokal, kuliner, dan kehidupan sehari-hari masyarakat dengan rasa hormat.",
@@ -28,7 +28,7 @@ const programs = [
     tag: "VILLAGE · CULTURE · LOCAL LIFE"
   },
   {
-    number: "04",
+    number: "04", target: "fullmoon",
     name: "Fullmoon Escape",
     line: "Under the Same Moon.",
     description: "Perjalanan yang mengambil momentum bulan purnama sebagai bagian dari pengalaman. Lokasi dan aktivitas mengikuti karakter tempat serta kondisi alam.",
@@ -134,7 +134,7 @@ export default function BabagiLanding({ go, siteContent = [] }) {
                   <h3>{program.name}</h3>
                   <em>{program.line}</em>
                   <p>{program.description}</p>
-                  <button onClick={() => go("trips")}>Discover this escape <ArrowUpRight size={15}/></button>
+                  <button onClick={() => go(program.target)}>Discover this escape <ArrowUpRight size={15}/></button>
                 </div>
               </article>
             ))}
