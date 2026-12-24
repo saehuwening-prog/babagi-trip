@@ -370,17 +370,7 @@ function App() {
       <div className="container nav">
         <button className="wordmark" onClick={() => go("home")} aria-label="BABAGI Mindful Trip — Beranda"><img src="/logo-babagi-dark.svg" alt="BABAGI" /></button>
         <nav className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Navigasi utama">
-          <details className="nav-group">
-            <summary onClick={event => { const current=event.currentTarget.parentElement; document.querySelectorAll(".nav-group").forEach(group => { if (group !== current) group.removeAttribute("open"); }); }}>{lang==="en"?"Journeys":"Perjalanan"} <ChevronDown size={13}/></summary>
-            <div className="nav-dropdown">
-              <button onClick={() => go("fullmoon")}>Full Moon Escape</button>
-              <button onClick={() => go("program-ocean")}>Ocean Escape</button>
-              <button onClick={() => go("program-forest")}>Forest Escape</button>
-              <button onClick={() => go("program-nature")}>Nature Escape</button>
-              <div className="nav-dropdown-divider" aria-hidden="true"/>
-              <button className="nav-schedule-link" onClick={() => go("trips")}>{lang==="en"?"View all trip schedules":"Jadwal Trip"} <ArrowUpRight size={13}/></button>
-            </div>
-          </details>
+          <button className="nav-link" onClick={() => { go("home"); setTimeout(() => document.getElementById("programs")?.scrollIntoView({behavior:"smooth"}), 150); }}>{lang==="en"?"Programs":"Program"}</button>
           <details className="nav-group">
             <summary onClick={event => { const current=event.currentTarget.parentElement; document.querySelectorAll(".nav-group").forEach(group => { if (group !== current) group.removeAttribute("open"); }); }}>Jalur BABAGI <ChevronDown size={13}/></summary>
             <div className="nav-dropdown">
