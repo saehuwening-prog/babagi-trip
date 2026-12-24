@@ -12,3 +12,40 @@
 .op-trip-section{padding:105px 0}.op-trip-heading{display:flex;align-items:end;justify-content:space-between;gap:45px;margin-bottom:38px}.op-trip-heading>div{max-width:780px}.op-trip-heading p{font-size:17px;line-height:1.85;color:#647276}.op-empty{padding:42px;background:#e8efec}.op-empty h3{font:600 26px "Manrope",sans-serif;margin:0 0 10px}.op-empty p{font-size:16px;line-height:1.8;color:#607174;max-width:700px}.op-text-link{display:inline-flex;align-items:center;gap:10px;border:0;border-bottom:1px solid #557278;background:none;padding:10px 0;color:#163c47;font-size:12px;font-weight:700;cursor:pointer}
 @media(max-width:800px){.op-container{width:calc(100% - 44px)}.op-story,.op-care-grid,.op-journal-grid{grid-template-columns:1fr;gap:30px}.op-grid{grid-template-columns:repeat(2,1fr);gap:0 24px}.op-journal-grid>img{height:350px}.op-trip-heading{align-items:flex-start;flex-direction:column}.op-hero{min-height:620px}}
 @media(max-width:560px){.op-container{width:calc(100% - 36px)}.op-hero{height:82vh;min-height:620px}.op-hero h1{font-size:58px;letter-spacing:-2px}.op-hero h2{font-size:27px}.op-hero-copy>p{font-size:16px}.op-hero-foot{left:18px;font-size:9px}.op-story,.op-experiences,.op-care,.op-journal,.op-trip-section{padding:72px 0}.op-story h2,.op-care h2,.op-journal h2,.op-trip-heading h2,.op-experiences h2{font-size:40px}.op-story>p,.op-lead,.op-care-grid>div:first-child>p,.op-journal p,.op-trip-heading p{font-size:15px}.op-grid{grid-template-columns:1fr}.op-grid h3{font-size:20px}.op-grid p,.op-care-list p{font-size:14px}.op-journal-grid>img{height:280px}}
+
+
+/* BABAGI Ocean Escape — align content sections with white editorial system */
+.ocean-program {
+  --op-paper:#ffffff;
+  background:#ffffff;
+  color:#202720;
+}
+.op-experiences,
+.op-care,
+.op-journal,
+.op-trip-section {
+  background:#ffffff !important;
+  color:#202720 !important;
+  border-top:1px solid #e8e8e8;
+}
+.op-care .op-eyebrow,
+.op-care h2,
+.op-care-grid>div:first-child>p,
+.op-care-list p,
+.op-journal h2,
+.op-journal p,
+.op-journal strong {
+  color:#202720 !important;
+}
+.op-grid { border-color:#e7e7e7; }
+.op-grid article { border-color:#e7e7e7; }
+.op-grid article>span,
+.op-grid article>svg { color:#687b70; }
+.op-grid p,
+.op-lead,
+.op-trip-heading p { color:#626a61; }
+.op-empty { background:#ffffff; border:1px solid #e7e7e7; }
+.op-empty h3,
+.op-empty p { color:#202720; }
+.op-care-list>div { border-color:#e7e7e7; }
+.op-care-list svg { color:#687b70; }
