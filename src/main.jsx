@@ -6,6 +6,7 @@ import { supabase } from "./lib/supabase";
 import Admin from "./Admin";
 import ResetPassword from "./ResetPassword";
 import OceanEscapeLanding from "./OceanEscapeLanding";
+import OceanProgramLanding from "./OceanProgramLanding";
 import BabagiLanding from "./BabagiLanding";
 
 const trips = [
@@ -117,6 +118,7 @@ function App() {
     if (path === "/admin" || path.startsWith("/admin/") || new URLSearchParams(window.location.search).get("admin") === "1") return { page: "admin" };
     if (path === "/full-moon-escape") return { page: "fullmoon" };
     if (path === "/ocean-escape") return { page: "ocean-campaign" };
+    if (path === "/program/ocean-escape") return { page: "program-ocean" };
     if (path === "/forest-escape") return { page: "program-forest" };
     if (path === "/nature-escape") return { page: "program-nature" };
     if (path === "/open-trip") return { page: "trips" };
@@ -273,7 +275,7 @@ function App() {
     if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
     meta.setAttribute("content", descriptionByPage[route.page] || descriptionByPage.home);
   },[lang,route.page,route.slug,journalArticle,websiteTrips]);
-  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", "program-forest": "/forest-escape", "program-nature": "/nature-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
+  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", "program-ocean": "/program/ocean-escape", "program-forest": "/forest-escape", "program-nature": "/nature-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
     const nextUrl = new URL(nextPath, window.location.origin);
@@ -370,7 +372,7 @@ function App() {
             <summary onClick={event => { const current=event.currentTarget.parentElement; document.querySelectorAll(".nav-group").forEach(group => { if (group !== current) group.removeAttribute("open"); }); }}>{lang==="en"?"Journeys":"Perjalanan"} <ChevronDown size={13}/></summary>
             <div className="nav-dropdown">
               <button onClick={() => go("fullmoon")}>Full Moon Escape</button>
-              <button onClick={() => go("ocean-campaign")}>Ocean Escape</button>
+              <button onClick={() => go("program-ocean")}>Ocean Escape</button>
               <button onClick={() => go("program-forest")}>Forest Escape</button>
               <button onClick={() => go("program-nature")}>Nature Escape</button>
               <div className="nav-dropdown-divider" aria-hidden="true"/>
@@ -401,6 +403,7 @@ function App() {
     {page === "home" && <BabagiLanding go={go} siteContent={siteContent}/>}
     {page === "fullmoon" && <FullMoonPage go={go} openTrip={openTrip} siteContent={siteContent}/>}
     {page === "ocean-campaign" && <OceanEscapeLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips} lang={lang}/> }
+    {page === "program-ocean" && <OceanProgramLanding go={go} openTrip={openTrip} websiteTrips={websiteTrips} lang={lang}/> }
     {page === "program-forest" && <ProgramLanding type="forest" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>}
     {page === "program-nature" && <ProgramLanding type="nature" websiteTrips={websiteTrips} openTrip={openTrip} go={go}/>} 
     {page === "journal" && <JournalPage go={go} articles={publishedArticles} siteContent={siteContent} openArticle={(article) => {setJournalArticle(article);setRoute({page:"article",slug:article.slug});setPage("article");const articleUrl=new URL("/journal/"+article.slug,window.location.origin);if(lang==="en")articleUrl.searchParams.set("lang","en");window.history.pushState({},"",articleUrl);window.scrollTo({top:0,behavior:"smooth"});}}/>}
