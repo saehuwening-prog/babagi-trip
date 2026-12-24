@@ -1,9 +1,9 @@
 /* BABAGI editorial program-page system — aligned with the approved homepage */
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap');
 :root{--bp-paper:#f7f7f2;--bp-ink:#1b211b;--bp-muted:#737b70;--bp-olive:#65745c;--bp-line:#dfe3d9;--bp-serif:"Cormorant Garamond",Georgia,serif;--bp-sans:"Montserrat",Arial,sans-serif}
-.program-landing,.ocean-program,.full-moon-page{background:var(--bp-paper);color:var(--bp-ink);font-family:var(--bp-sans)}
-.program-landing .eyebrow,.ocean-program .op-eyebrow,.full-moon-page .eyebrow{font:600 10px/1.5 var(--bp-sans);letter-spacing:2.4px;text-transform:uppercase;color:var(--bp-olive)}
-.program-landing h1,.program-landing h2,.program-landing h3,.ocean-program h1,.ocean-program h2,.ocean-program h3,.full-moon-page h1,.full-moon-page h2{font-family:var(--bp-serif);font-weight:500;letter-spacing:-.5px}
+.program-landing,.ocean-program,.fullmoon-page{background:var(--bp-paper);color:var(--bp-ink);font-family:var(--bp-sans)}
+.program-landing .eyebrow,.ocean-program .op-eyebrow,.fullmoon-page .eyebrow{font:600 10px/1.5 var(--bp-sans);letter-spacing:2.4px;text-transform:uppercase;color:var(--bp-olive)}
+.program-landing h1,.program-landing h2,.program-landing h3,.ocean-program h1,.ocean-program h2,.ocean-program h3,.fullmoon-page h1,.fullmoon-page h2{font-family:var(--bp-serif);font-weight:500;letter-spacing:-.5px}
 .program-landing-hero{min-height:760px;background-position:center;background-size:cover;display:flex;align-items:center;position:relative}
 .program-hero-inner{padding-top:110px;padding-bottom:110px;max-width:1220px}
 .program-hero-inner h1{font-size:clamp(76px,10vw,132px);line-height:.88;margin:22px 0 8px;letter-spacing:-2px}
@@ -74,9 +74,9 @@
 .ocean-program .op-empty{padding:40px 0;border-top:1px solid var(--bp-line);border-bottom:1px solid var(--bp-line)}
 .ocean-program .op-empty h3{font:500 36px var(--bp-serif)}
 /* Full Moon page uses the same display typography and generous spacing */
-.full-moon-page .full-moon-content{width:min(1220px,calc(100% - 64px))}
-.full-moon-page .full-moon-content h1,.full-moon-page .full-moon-content h2{font:500 clamp(76px,10vw,132px)/.9 var(--bp-serif);letter-spacing:-2px}
-.full-moon-page .full-moon-content p{font:400 13px/1.95 var(--bp-sans)}
+.fullmoon-page .full-moon-content{width:min(1220px,calc(100% - 64px))}
+.fullmoon-page .full-moon-content h1,.fullmoon-page .full-moon-content h2{font:500 clamp(76px,10vw,132px)/.9 var(--bp-serif);letter-spacing:-2px}
+.fullmoon-page .full-moon-content p{font:400 13px/1.95 var(--bp-sans)}
 @media(max-width:850px){
  .program-landing-hero,.ocean-program .op-hero{min-height:680px}
  .program-story,.program-field-grid,.program-journal-inner,.ocean-program .op-story{grid-template-columns:1fr;gap:35px}
@@ -99,5 +99,5 @@
  .program-activity-grid article,.program-activity-grid article:nth-child(even),.ocean-program .op-grid article,.ocean-program .op-grid article:nth-child(even){padding:24px 0;border-left:0;min-height:0}
  .program-activity-grid h3,.ocean-program .op-grid h3{font-size:28px}
  .program-trip-heading{gap:18px}
- .ocean-program .op-container,.full-moon-page .full-moon-content{width:calc(100% - 40px)}
+ .ocean-program .op-container,.fullmoon-page .full-moon-content{width:calc(100% - 40px)}
 }
