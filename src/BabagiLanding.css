@@ -1,0 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+.babagi-landing{--bl-ink:#171a17;--bl-paper:#f7f7f2;--bl-muted:#73796f;--bl-line:#dfe2d9;--bl-green:#354338;background:var(--bl-paper);color:var(--bl-ink);font-family:"DM Sans",sans-serif;overflow:hidden}
+.babagi-landing *{box-sizing:border-box}
+.bl-container{width:min(1220px,calc(100% - 64px));margin:0 auto}
+.bl-section{padding:112px 0}
+.bl-header{position:absolute;z-index:20;top:0;left:0;width:100%;border-bottom:1px solid #ffffff45;color:white}
+.bl-nav-wrap{width:min(1320px,calc(100% - 64px));height:86px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.bl-logo{border:0;background:none;padding:0;cursor:pointer}
+.bl-logo img{display:block;width:136px;height:52px;object-fit:contain;filter:brightness(0) invert(1)}
+.bl-nav{display:flex;align-items:center;gap:34px}
+.bl-nav button,.bl-footer-links button{border:0;background:none;color:inherit;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;padding:10px 0}
+.bl-nav button:hover,.bl-footer-links button:hover{opacity:.65}
+.bl-nav .bl-nav-cta{border:1px solid #ffffffa6;padding:13px 17px;display:flex;align-items:center;gap:12px}
+.bl-menu{display:none;border:0;background:none;color:white;padding:8px}
+.bl-hero{height:min(850px,100svh);min-height:680px;position:relative;display:flex;align-items:center;color:white;background:#17231e}
+.bl-hero-image,.bl-manifesto-image{position:absolute;inset:0;background-image:url("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2400&q=90");background-position:center 52%;background-size:cover;transform:scale(1.01)}
+.bl-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,17,13,.75),rgba(9,17,13,.18) 68%,rgba(9,17,13,.08)),linear-gradient(0deg,rgba(9,17,13,.35),transparent 48%)}
+.bl-hero-inner{position:relative;z-index:1;padding-top:70px}
+.bl-kicker{font-size:9px;letter-spacing:2.5px;font-weight:700;color:#667264;text-transform:uppercase}
+.bl-kicker-light{color:#e2e6dc}
+.bl-hero h1{font:500 clamp(54px,8vw,104px)/.99 "Manrope",sans-serif;letter-spacing:-4px;margin:28px 0 24px}
+.bl-hero h1 em,.bl-section h2 em,.bl-manifesto h2 em,.bl-contact h2 em{font-weight:400;color:#d9c8a8}
+.bl-hero-inner>p{max-width:510px;font-size:14px;line-height:2;color:#e2e6df}
+.bl-hero-actions{display:flex;align-items:center;gap:24px;margin-top:32px;flex-wrap:wrap}
+.bl-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:15px 19px;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;transition:.2s;cursor:pointer}
+.bl-button-light{background:white;color:#171a17;border:1px solid white}
+.bl-button-light:hover{background:transparent;color:white}
+.bl-hero-actions>span{font:italic 13px "Manrope",sans-serif;color:#e5e2d9}
+.bl-hero-bottom{position:absolute;bottom:28px;left:0;width:100%;padding:0 32px;display:flex;align-items:center;justify-content:space-between;color:#ffffffb8;font-size:8px;letter-spacing:2px}
+.bl-hero-bottom button{border:1px solid #ffffff80;background:none;color:white;width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.bl-about{padding-bottom:95px}
+.bl-about-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:100px}
+.bl-section h2,.bl-contact h2{font:500 clamp(40px,5vw,62px)/1.1 "Manrope",sans-serif;letter-spacing:-2px;margin:22px 0}
+.bl-section h2 em,.bl-contact h2 em{color:#788271}
+.bl-about-copy{padding-top:18px;max-width:580px}
+.bl-about-copy p{font-size:13px;line-height:2;color:#687066;margin:0 0 17px}
+.bl-about-copy .bl-lead{font:500 19px/1.6 "Manrope",sans-serif;color:#242b24}
+.bl-about-copy blockquote{margin:28px 0 18px;padding:2px 0 2px 20px;border-left:2px solid #8c9884;font:italic 16px/1.8 "Manrope",sans-serif;color:#3f4c40}
+.bl-hashtag{font-size:10px;letter-spacing:2px;font-weight:700;color:#52614f}
+.bl-about-photo{height:440px;position:relative;margin-top:90px}
+.bl-about-photo img{width:100%;height:100%;object-fit:cover}
+.bl-about-photo:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(0deg,rgba(9,17,13,.6),transparent)}
+.bl-about-photo>div{position:absolute;z-index:1;left:34px;bottom:30px;color:white;display:flex;flex-direction:column;gap:9px}
+.bl-about-photo span{font-size:8px;letter-spacing:2px}
+.bl-about-photo strong{font:italic 23px "Manrope",sans-serif}
+.bl-programs{background:#e9ebe2}
+.bl-section-head{display:flex;align-items:end;justify-content:space-between;gap:60px;margin-bottom:44px}
+.bl-section-head h2{margin-bottom:0}
+.bl-section-head>p{max-width:390px;color:#70776d;font-size:12px;line-height:1.9;margin:0 0 5px}
+.bl-program-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.bl-program-card{height:490px;position:relative;overflow:hidden;background:#364239;color:white}
+.bl-program-card>img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.bl-program-card:hover>img{transform:scale(1.045)}
+.bl-program-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,15,11,.88),rgba(7,15,11,.08) 75%)}
+.bl-program-copy{position:absolute;inset:auto 30px 28px}
+.bl-program-number{display:block;font-size:8px;letter-spacing:2px;color:#e0d5bf;margin-bottom:19px}
+.bl-program-copy small{font-size:8px;letter-spacing:1.7px;color:#e3e8df}
+.bl-program-copy h3{font:500 clamp(27px,3vw,37px) "Manrope",sans-serif;margin:9px 0 0}
+.bl-program-copy>em{display:block;font:italic 14px "Manrope",sans-serif;color:#dfd1b7;margin-top:5px}
+.bl-program-copy p{font-size:11px;line-height:1.8;color:#e2e6df;max-width:440px;margin:14px 0 17px}
+.bl-program-copy button,.bl-program-foot button{display:inline-flex;align-items:center;gap:10px;border:0;border-bottom:1px solid #ffffff9c;background:none;color:white;padding:8px 0;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.bl-program-foot{display:flex;align-items:center;justify-content:space-between;padding-top:27px;color:#747c70;font-size:8px;letter-spacing:1.8px}
+.bl-program-foot button{color:#263126;border-color:#65705f}
+.bl-experience{background:#f7f7f2}
+.bl-experience-head>p{font:italic 14px "Manrope",sans-serif;color:#586553;max-width:270px}
+.bl-experience-layout{display:grid;grid-template-columns:.95fr 1.05fr;gap:65px;align-items:center}
+.bl-experience-image{height:570px;position:relative}
+.bl-experience-image img{width:100%;height:100%;object-fit:cover}
+.bl-image-note{position:absolute;bottom:22px;left:22px;color:white;font-size:8px;letter-spacing:2px}
+.bl-experience-list{border-top:1px solid var(--bl-line)}
+.bl-experience-list article{display:grid;grid-template-columns:36px 1fr 18px;gap:13px;align-items:start;padding:19px 0;border-bottom:1px solid var(--bl-line)}
+.bl-experience-list article>span{font-size:9px;color:#899184;padding-top:4px}
+.bl-experience-list h3{font:500 19px "Manrope",sans-serif;margin:0 0 6px}
+.bl-experience-list p{font-size:11px;line-height:1.8;color:#747b70;margin:0;max-width:460px}
+.bl-experience-list article>svg{color:#87907f;margin-top:3px}
+.bl-experience-note{max-width:700px;margin:38px 0 0 auto;color:#747b70;font-size:11px;line-height:1.9;text-align:right}
+.bl-manifesto{position:relative;min-height:520px;display:flex;align-items:center;color:white;background:#24352d;overflow:hidden}
+.bl-manifesto-image{background-image:url("https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=2200&q=88");background-position:center 47%}
+.bl-manifesto-overlay{position:absolute;inset:0;background:rgba(10,22,17,.58)}
+.bl-manifesto-copy{position:relative;z-index:1;text-align:center;padding:100px 0}
+.bl-manifesto h2{font:500 clamp(38px,6vw,68px)/1.12 "Manrope",sans-serif;letter-spacing:-2px;margin:24px 0}
+.bl-manifesto h2 em{color:#e1d1b2}
+.bl-manifesto p{font-size:12px;line-height:1.9;color:#e3e7e0}
+.bl-contact{background:#e9e2d4}
+.bl-contact-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:100px;align-items:center}
+.bl-contact h2{margin:22px 0}
+.bl-contact-inner>div:first-child>p{max-width:450px;color:#697064;font-size:12px;line-height:1.9}
+.bl-contact-card{background:#f8f8f3;padding:40px;max-width:420px}
+.bl-contact-card>span{font-size:8px;letter-spacing:2px;color:#788271}
+.bl-contact-card h3{font:500 26px "Manrope",sans-serif;margin:17px 0 8px}
+.bl-contact-card p{font-size:11px;line-height:1.8;color:#73796f;margin:0 0 23px}
+.bl-button-dark{background:#1b211b;color:white;border:1px solid #1b211b}
+.bl-button-dark:hover{background:transparent;color:#1b211b}
+.bl-contact-secondary{display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid #a6ab9f;background:none;padding:14px 0 7px;margin-top:8px;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#313a30}
+.bl-contact-card small{display:block;margin-top:28px;color:#9a9f94;font-size:8px;letter-spacing:1px}
+.bl-footer{background:#171b17;color:white;padding:45px 0 20px}
+.bl-footer-main{display:grid;grid-template-columns:180px 1fr auto;gap:45px;align-items:center;padding-bottom:35px}
+.bl-footer-main>img{width:150px;filter:brightness(0) invert(1)}
+.bl-footer-main>p{font-size:9px;line-height:1.9;letter-spacing:1px;color:#aeb6aa}
+.bl-footer-links{display:flex;gap:22px}
+.bl-footer-links button{font-size:8px;color:#e0e4dc}
+.bl-footer-bottom{border-top:1px solid #ffffff25;padding-top:17px;display:flex;justify-content:space-between;color:#8e978b;font-size:8px;letter-spacing:1px}
+@media(max-width:850px){
+ .bl-container{width:calc(100% - 44px)}.bl-nav-wrap{width:calc(100% - 44px);height:76px}
+ .bl-menu{display:block}.bl-nav{display:none;position:absolute;top:76px;left:0;width:100%;padding:20px 24px 25px;background:#171b17;align-items:stretch;gap:8px;flex-direction:column}
+ .bl-nav.is-open{display:flex}.bl-nav button{text-align:left}.bl-nav .bl-nav-cta{justify-content:space-between}
+ .bl-hero{min-height:690px;height:90svh}.bl-hero h1{letter-spacing:-2px}
+ .bl-about-grid{grid-template-columns:1fr;gap:20px}.bl-about-copy{padding-top:0}
+ .bl-section{padding:82px 0}.bl-about-photo{margin-top:55px;height:350px}
+ .bl-section-head{align-items:flex-start;flex-direction:column;gap:18px}
+ .bl-program-card{height:430px}.bl-experience-layout{grid-template-columns:1fr;gap:35px}.bl-experience-image{height:420px}
+ .bl-contact-inner{grid-template-columns:1fr;gap:35px}.bl-contact-card{max-width:none}
+ .bl-footer-main{grid-template-columns:1fr 1fr;gap:18px}.bl-footer-links{grid-column:1 / -1;flex-wrap:wrap}
+}
+@media(max-width:560px){
+ .bl-container{width:calc(100% - 36px)}.bl-nav-wrap{width:calc(100% - 36px)}
+ .bl-logo img{width:118px}.bl-hero{min-height:660px;height:88svh}.bl-hero h1{font-size:54px}
+ .bl-hero-inner>p{font-size:12px}.bl-hero-actions{align-items:flex-start;flex-direction:column;gap:14px}
+ .bl-hero-bottom{padding:0 18px}.bl-hero-bottom span:nth-child(2){display:none}
+ .bl-section{padding:68px 0}.bl-section h2,.bl-contact h2{font-size:42px}
+ .bl-about-photo{height:270px;margin-top:38px}.bl-about-photo>div{left:18px;bottom:18px}
+ .bl-about-photo strong{font-size:18px}
+ .bl-program-grid{grid-template-columns:1fr;gap:13px}.bl-program-card{height:420px}
+ .bl-program-copy{inset:auto 20px 20px}.bl-program-foot{align-items:flex-start;gap:15px;flex-direction:column}
+ .bl-experience-image{height:330px}.bl-experience-list h3{font-size:17px}
+ .bl-experience-note{text-align:left}.bl-manifesto{min-height:400px}
+ .bl-contact-card{padding:27px}.bl-footer-main{grid-template-columns:1fr;gap:12px}.bl-footer-main>p{margin:0}.bl-footer-links{gap:17px}
+ .bl-footer-bottom{gap:9px;flex-direction:column}
+}
