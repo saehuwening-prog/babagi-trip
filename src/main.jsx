@@ -412,7 +412,7 @@ function App() {
     {page === "invoice" && <PublicInvoicePage token={route.token}/> }
     {page === "booking" && <BookingForm lang={lang} siteContent={siteContent} {...{bookingName,setBookingName,bookingEmail,setBookingEmail,bookingPhone,setBookingPhone,bookingTrip,setBookingTrip,bookingCount,setBookingCount,bookingParticipantNames,setBookingParticipantNames,submitBooking,confirmBooking,publishedSchedules,bookingSubmitting,bookingResult,bookingReview,setBookingReview}}/>}
 
-    <Footer go={go}/>
+    {page !== "home" && <Footer go={go}/>}
   </div></LanguageContext.Provider>;
 }
 
