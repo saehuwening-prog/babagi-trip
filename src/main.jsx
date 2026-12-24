@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowRight, ArrowUpRight, Menu, X, MapPin, CalendarDays, Clock3, Users, Check, ChevronDown, Instagram, MessageCircle, Compass, Share2 } from "lucide-react";
 import "./styles.css";
+import "./ProgramPagesEditorial.css";
 import { supabase } from "./lib/supabase";
 import Admin from "./Admin";
 import ResetPassword from "./ResetPassword";
