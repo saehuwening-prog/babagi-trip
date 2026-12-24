@@ -127,3 +127,49 @@
  .bl-contact-card{padding:27px}.bl-footer-main{grid-template-columns:1fr;gap:12px}.bl-footer-main>p{margin:0}.bl-footer-links{gap:17px}
  .bl-footer-bottom{gap:9px;flex-direction:column}
 }
+
+/* Typography confidence pass: editorial, but comfortably readable */
+.babagi-landing { font-size:16px; }
+.bl-kicker { font-size:11px; letter-spacing:2.2px; }
+.bl-nav button { font-size:12px; letter-spacing:1.1px; }
+.bl-hero-inner>p { font-size:17px; line-height:1.85; max-width:590px; }
+.bl-hero-actions>span { font-size:15px; }
+.bl-hero-bottom { font-size:10px; }
+.bl-about-copy p { font-size:15px; line-height:1.9; }
+.bl-about-copy .bl-lead { font-size:22px; }
+.bl-about-copy blockquote { font-size:18px; line-height:1.75; }
+.bl-hashtag { font-size:12px; }
+.bl-about-photo span { font-size:10px; }
+.bl-about-photo strong { font-size:26px; }
+.bl-section-head>p { font-size:15px; line-height:1.85; }
+.bl-program-number { font-size:10px; }
+.bl-program-copy small { font-size:10px; }
+.bl-program-copy>em { font-size:17px; }
+.bl-program-copy p { font-size:14px; line-height:1.8; }
+.bl-program-copy button,.bl-program-foot button { font-size:11px; }
+.bl-program-foot { font-size:10px; }
+.bl-experience-head>p { font-size:17px; }
+.bl-experience-list article>span { font-size:11px; }
+.bl-experience-list h3 { font-size:21px; }
+.bl-experience-list p { font-size:14px; line-height:1.8; }
+.bl-experience-note { font-size:14px; line-height:1.85; }
+.bl-image-note { font-size:10px; }
+.bl-manifesto p { font-size:15px; }
+.bl-contact-inner>div:first-child>p { font-size:15px; line-height:1.85; }
+.bl-contact-card>span { font-size:10px; }
+.bl-contact-card h3 { font-size:29px; }
+.bl-contact-card p { font-size:14px; line-height:1.8; }
+.bl-button { font-size:11px; }
+.bl-contact-secondary { font-size:11px; }
+.bl-contact-card small { font-size:10px; }
+.bl-footer-main>p { font-size:11px; }
+.bl-footer-links button { font-size:10px; }
+.bl-footer-bottom { font-size:10px; }
+@media(max-width:560px) {
+  .bl-hero-inner>p { font-size:15px; }
+  .bl-section-head>p,.bl-about-copy p,.bl-contact-inner>div:first-child>p { font-size:14px; }
+  .bl-program-copy p,.bl-experience-list p,.bl-contact-card p { font-size:13px; }
+  .bl-about-copy .bl-lead { font-size:20px; }
+  .bl-about-copy blockquote { font-size:16px; }
+  .bl-program-copy button,.bl-program-foot button,.bl-contact-secondary { font-size:10px; }
+}
