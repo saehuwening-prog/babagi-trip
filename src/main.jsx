@@ -510,14 +510,29 @@ function ProgramLanding({type,websiteTrips=[],openTrip,go}) {
     ],
     note:lang==="en"?"The team provides a short context when useful, then allows participants to experience the place freely. The journal may offer optional prompts; sharing remains personal and voluntary.":"Tim memberikan pengantar singkat bila diperlukan, lalu memberi ruang bagi peserta untuk mengalami tempat secara bebas. Jurnal dapat menyediakan pemantik opsional; pengalaman dan cerita tetap menjadi milik pribadi peserta."
   } : {
-    title:"Nature Escape", family:"LOCAL · COMMUNITY · CULTURE", category:"lembur",
-    eyebrow:lang==="en"?"LOCAL & COMMUNITY JOURNEY":"PERJALANAN LOKAL & KOMUNITAS",
-    headline:lang==="en"?"Discover the stories of a place.":"Mengenal cerita di balik sebuah tempat.",
-    description:lang==="en"?"Discover the character of a place through local stories, culture, and everyday life.":"Mengenal karakter sebuah tempat melalui cerita lokal, budaya, dan kehidupan masyarakat sehari-hari.",
-    image:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=88",
-    intro:lang==="en"?"A closer connection with places and the people who give them meaning.":"Ruang untuk terhubung lebih dekat dengan tempat dan orang-orang yang memberi makna di dalamnya.",
-    activities:[],
-    note:""
+    title:"Village Escape", family:"VILLAGE · CULTURE · LOCAL LIFE", category:"lembur",
+    eyebrow:lang==="en"?"A JOURNEY INTO LOCAL LIFE":"PERJALANAN MENGENAL KEHIDUPAN LOKAL",
+    headline:lang==="en"?"Discover the stories of a place.":"Temukan cerita di balik kehidupan desa.",
+    description:lang==="en"?"A closer look at village life through landscapes, architecture, local wisdom, culture, food, and everyday stories.":"Mengenal kehidupan desa melalui lanskap, arsitektur, kearifan lokal, budaya, kuliner, dan cerita keseharian masyarakat.",
+    image:"https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=2200&q=90",
+    intro:lang==="en"?"Village Escape invites you to experience a place through the rhythm of everyday life. Walk through its landscape, learn the stories behind local traditions and architecture, taste local food, and meet people with respect for their time, culture, and way of life.":"Village Escape mengajak peserta mengenal sebuah tempat melalui kehidupan sehari-hari. Menyusuri lanskap, memahami cerita di balik tradisi dan arsitektur, mencicipi kuliner lokal, serta berjumpa dengan masyarakat dengan menghormati waktu, budaya, dan cara hidup mereka.",
+    activities:lang==="en"?[
+      ["Village Walk","Explore village paths, landscapes, and everyday spaces with local guidance."],
+      ["Local Wisdom","Discover knowledge, customs, and practices that have grown from the relationship between people and their environment."],
+      ["Cultural Discovery","Learn about local traditions, arts, architecture, and stories in their proper context."],
+      ["Local Culinary","Taste regional food and learn about ingredients, preparation, and the stories behind local dishes."],
+      ["Human Connection","Meet local residents through respectful, natural interaction. Participation and conversation are never forced."],
+      ["Journey Journal","Keep personal notes about places, encounters, and details that stay with you."]
+    ]:[
+      ["Village Walk","Menyusuri jalan desa, lanskap, dan ruang keseharian bersama pendamping lokal."],
+      ["Local Wisdom","Mengenal pengetahuan, adat, dan praktik yang tumbuh dari hubungan masyarakat dengan lingkungannya."],
+      ["Cultural Discovery","Memahami tradisi, kesenian, arsitektur, dan cerita lokal sesuai konteksnya."],
+      ["Local Culinary","Mencicipi kuliner daerah serta mengenal bahan, proses, dan cerita di balik hidangan setempat."],
+      ["Human Connection","Berjumpa dengan masyarakat melalui interaksi yang alami dan saling menghormati. Percakapan tidak dipaksakan."],
+      ["Journey Journal","Menyimpan catatan personal tentang tempat, perjumpaan, dan hal-hal kecil yang membekas."]
+    ],
+    note:lang==="en"?"BABAGI is a guest in each destination. We follow local guidance, respect community boundaries, and choose experiences with the people who know the place. This is not a volunteer placement or a staged cultural performance.":"BABAGI hadir sebagai tamu di setiap destinasi. Kami mengikuti arahan lokal, menghormati batas komunitas, dan memilih pengalaman bersama pihak yang memahami tempat tersebut. Program ini bukan penempatan relawan atau pertunjukan budaya yang dibuat-buat."
+
   };
   const matches=websiteTrips.filter(item=>item.category===config.category);
   return <><HeaderSpace/><main className="program-landing">
@@ -534,20 +549,20 @@ function ProgramLanding({type,websiteTrips=[],openTrip,go}) {
       <div className="program-story-heading"><div className="eyebrow">{lang==="en"?"THE PROGRAM":"TENTANG PROGRAM"}</div><h2>{lang==="en"?"More than reaching the trail.":"Bukan sekadar mencapai tujuan."}</h2></div>
       <div className="program-story-copy"><p>{config.intro}</p><p>{config.note}</p><strong>#temanBerbagi</strong></div>
     </section>
-    {isForest && <>
+    {<>
       <section className="program-field">
         <div className="container program-field-grid">
-          <div><div className="eyebrow light">{lang==="en"?"THE LANDSCAPE":"KARAKTER LANSKAP"}</div><h2>{lang==="en"?"Every forest has its own character.":"Setiap hutan memiliki karakternya sendiri."}</h2><p>{lang==="en"?"Trail length, terrain, elevation, vegetation, weather, access, and local rules are assessed for each destination. The final route and activity plan follow field conditions and the capability of the group.":"Panjang jalur, medan, elevasi, vegetasi, cuaca, akses, dan aturan kawasan diperhatikan pada setiap destinasi. Rute dan aktivitas final mengikuti kondisi lapangan serta kemampuan kelompok."}</p></div>
-          <div className="program-field-image"><img src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1400&q=88" alt="Jalur di antara pepohonan hutan"/></div>
+          <div><div className="eyebrow light">{isForest?(lang==="en"?"THE LANDSCAPE":"KARAKTER LANSKAP"):(lang==="en"?"THE VILLAGE":"KARAKTER DESA")}</div><h2>{isForest?(lang==="en"?"Every forest has its own character.":"Setiap hutan memiliki karakternya sendiri."):(lang==="en"?"Every village has its own story.":"Setiap desa memiliki ceritanya sendiri.")}</h2><p>{isForest?(lang==="en"?"Trail length, terrain, elevation, vegetation, weather, access, and local rules are assessed for each destination. The final route and activity plan follow field conditions and the capability of the group.":"Panjang jalur, medan, elevasi, vegetasi, cuaca, akses, dan aturan kawasan diperhatikan pada setiap destinasi. Rute dan aktivitas final mengikuti kondisi lapangan serta kemampuan kelompok."):(lang==="en"?"Each village has its own landscape, customs, architecture, and community protocols. The visit is shaped with local hosts and follows their guidance, availability, and boundaries.":"Setiap desa memiliki lanskap, adat, arsitektur, dan tata cara komunitas yang berbeda. Kunjungan disusun bersama tuan rumah lokal serta mengikuti arahan, ketersediaan, dan batas yang mereka tetapkan.")}</p></div>
+          <div className="program-field-image"><img src={isForest?"https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1400&q=88":"https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1400&q=88"} alt={isForest?"Jalur di antara pepohonan hutan":"Lanskap permukiman desa"}/></div>
         </div>
       </section>
       <section className="container section-pad program-activities">
-        <div className="eyebrow">{lang==="en"?"EXPERIENCES ALONG THE WAY":"PENGALAMAN DI SEPANJANG PERJALANAN"}</div>
-        <h2>{lang==="en"?"Walk. Pause. Notice.":"Berjalan. Berhenti. Menyadari."}</h2>
-        <p className="program-section-lead">{lang==="en"?"Activities are adapted to the destination. Not every journey needs every activity, and participation is never forced.":"Aktivitas disesuaikan dengan destinasi. Tidak setiap perjalanan harus memuat semua aktivitas, dan peserta tidak diwajibkan mengikuti pengalaman tertentu."}</p>
+        <div className="eyebrow">{isForest?(lang==="en"?"EXPERIENCES ALONG THE WAY":"PENGALAMAN DI SEPANJANG PERJALANAN"):(lang==="en"?"EXPERIENCES IN THE VILLAGE":"PENGALAMAN DI KEHIDUPAN DESA")}</div>
+        <h2>{isForest?(lang==="en"?"Walk. Pause. Notice.":"Berjalan. Berhenti. Menyadari."):(lang==="en"?"Meet. Learn. Connect.":"Berjumpa. Mengenal. Terhubung.")}</h2>
+        <p className="program-section-lead">{isForest?(lang==="en"?"Activities are adapted to the destination. Not every journey needs every activity, and participation is never forced.":"Aktivitas disesuaikan dengan destinasi. Tidak setiap perjalanan harus memuat semua aktivitas, dan peserta tidak diwajibkan mengikuti pengalaman tertentu."):(lang==="en"?"Experiences are selected with local hosts and adapted to community preferences. We visit as guests, not as observers entitled to access every part of local life.":"Pengalaman dipilih bersama tuan rumah lokal dan disesuaikan dengan kesediaan komunitas. Kita datang sebagai tamu, bukan sebagai pengunjung yang merasa berhak mengakses seluruh bagian kehidupan warga.")}</p>
         <div className="program-activity-grid">{config.activities.map(([title,description],i)=><article key={title}><span>0{i+1}</span><h3>{title}</h3><p>{description}</p></article>)}</div>
       </section>
-      <section className="program-journal-band"><div className="container program-journal-inner"><div><div className="eyebrow light">{lang==="en"?"YOUR OWN EXPERIENCE":"PENGALAMAN MILIKMU"}</div><h2>{lang==="en"?"The moment is yours. The meaning is yours.":"Momennya milikmu. Maknanya milikmu."}</h2><p>{lang==="en"?"BABAGI creates the space and shares the context. You are free to enjoy the journey in your own way. The Journey Journal offers optional prompts to help you keep what matters to you.":"BABAGI menyiapkan ruang dan membagikan konteks. Peserta bebas menikmati perjalanan dengan caranya sendiri. Journey Journal menyediakan pemantik opsional untuk menyimpan hal-hal yang terasa penting."}</p></div><img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1200&q=88" alt="Cahaya matahari di antara pepohonan"/></div></section>
+      <section className="program-journal-band"><div className="container program-journal-inner"><div><div className="eyebrow light">{isForest?(lang==="en"?"YOUR OWN EXPERIENCE":"PENGALAMAN MILIKMU"):(lang==="en"?"A RESPECTFUL VISIT":"BERTAMU DENGAN HORMAT")}</div><h2>{isForest?(lang==="en"?"The moment is yours. The meaning is yours.":"Momennya milikmu. Maknanya milikmu."):(lang==="en"?"A place is more than a destination.":"Desa bukan sekadar destinasi.")}</h2><p>{isForest?(lang==="en"?"BABAGI creates the space and shares the context. You are free to enjoy the journey in your own way. The Journey Journal offers optional prompts to help you keep what matters to you.":"BABAGI menyiapkan ruang dan membagikan konteks. Peserta bebas menikmati perjalanan dengan caranya sendiri. Journey Journal menyediakan pemantik opsional untuk menyimpan hal-hal yang terasa penting."):(lang==="en"?"We follow local hosts, respect privacy, and let encounters happen naturally. The Journey Journal is a personal space for memories and reflections; it is never a report about the people we meet.":"Kami mengikuti arahan tuan rumah, menghormati privasi, dan membiarkan perjumpaan berlangsung alami. Journey Journal menjadi ruang personal untuk menyimpan kenangan dan refleksi, bukan laporan tentang orang-orang yang ditemui.")}</p></div><img src={isForest?"https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1200&q=88":"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=88"} alt={isForest?"Cahaya matahari di antara pepohonan":"Hamparan lanskap pedesaan"}/></div></section>
     </>}
     <section className="container section-pad program-trip-list">
       <div className="program-trip-heading"><div><div className="eyebrow">{lang==="en"?"UPCOMING JOURNEYS":"OPEN TRIP"}</div><h2>{lang==="en"?"Find a journey to join.":"Temukan perjalanan untuk diikuti."}</h2><p>{lang==="en"?"This page introduces the program. Published dates, destinations, prices, and booking details are listed separately in Open Trip.":"Halaman ini memperkenalkan program. Jadwal, destinasi, harga, dan informasi booking ditampilkan terpisah di katalog Open Trip."}</p></div><button className="button dark-button" onClick={()=>go("trips")}>{lang==="en"?"View all Open Trips":"Lihat semua Open Trip"} <ArrowRight size={16}/></button></div>
