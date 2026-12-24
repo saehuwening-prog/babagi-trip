@@ -120,7 +120,7 @@ function App() {
     if (path === "/ocean-escape") return { page: "ocean-campaign" };
     if (path === "/program/ocean-escape") return { page: "program-ocean" };
     if (path === "/forest-escape") return { page: "program-forest" };
-    if (path === "/nature-escape") return { page: "program-nature" };
+    if (path === "/nature-escape" || path === "/village-escape") return { page: "program-nature" };
     if (path === "/open-trip") return { page: "trips" };
     if (path.startsWith("/open-trip/")) return { page: "detail", slug: path.slice("/open-trip/".length) };
     if (path === "/jalur-babagi") return { page: "rent" };
@@ -277,7 +277,7 @@ function App() {
     if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
     meta.setAttribute("content", descriptionByPage[route.page] || descriptionByPage.home);
   },[lang,route.page,route.slug,journalArticle,websiteTrips]);
-  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", "program-ocean": "/program/ocean-escape", "program-forest": "/forest-escape", "program-nature": "/nature-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
+  const paths = { home: "/", fullmoon: "/full-moon-escape", "ocean-campaign": "/ocean-escape", "program-ocean": "/program/ocean-escape", "program-forest": "/forest-escape", "program-nature": "/village-escape", trips: "/open-trip", rent: "/jalur-babagi", "rent-request": "/jalur-babagi/ajukan-perjalanan", journal: "/journal", booking: "/booking", admin: "/admin" };
   const go = (target, scheduleId = "") => {
     const nextPath = paths[target] || "/";
     const nextUrl = new URL(nextPath, window.location.origin);
