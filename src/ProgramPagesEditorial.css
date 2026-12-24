@@ -1,0 +1,103 @@
+/* BABAGI editorial program-page system — aligned with the approved homepage */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap');
+:root{--bp-paper:#f7f7f2;--bp-ink:#1b211b;--bp-muted:#737b70;--bp-olive:#65745c;--bp-line:#dfe3d9;--bp-serif:"Cormorant Garamond",Georgia,serif;--bp-sans:"Montserrat",Arial,sans-serif}
+.program-landing,.ocean-program,.full-moon-page{background:var(--bp-paper);color:var(--bp-ink);font-family:var(--bp-sans)}
+.program-landing .eyebrow,.ocean-program .op-eyebrow,.full-moon-page .eyebrow{font:600 10px/1.5 var(--bp-sans);letter-spacing:2.4px;text-transform:uppercase;color:var(--bp-olive)}
+.program-landing h1,.program-landing h2,.program-landing h3,.ocean-program h1,.ocean-program h2,.ocean-program h3,.full-moon-page h1,.full-moon-page h2{font-family:var(--bp-serif);font-weight:500;letter-spacing:-.5px}
+.program-landing-hero{min-height:760px;background-position:center;background-size:cover;display:flex;align-items:center;position:relative}
+.program-hero-inner{padding-top:110px;padding-bottom:110px;max-width:1220px}
+.program-hero-inner h1{font-size:clamp(76px,10vw,132px);line-height:.88;margin:22px 0 8px;letter-spacing:-2px}
+.program-hero-inner h2{font-size:clamp(32px,4vw,52px);line-height:1.08;margin:12px 0 20px;max-width:780px}
+.program-hero-inner p{font-size:13px;line-height:1.95;max-width:520px;color:#edf0e9}
+.program-hero-inner .button{margin-top:20px;padding:17px 24px;font:600 10px var(--bp-sans);letter-spacing:1.3px}
+.program-hero-caption{font:500 9px var(--bp-sans);letter-spacing:2.5px}
+.program-story{display:grid;grid-template-columns:.9fr 1.1fr;gap:11%;padding-top:120px;padding-bottom:120px}
+.program-story-heading h2{font-size:clamp(44px,5.2vw,68px);line-height:.98;max-width:500px;margin:20px 0}
+.program-story-copy{max-width:610px}
+.program-story-copy p,.program-field p,.program-journal-inner p{font-size:13px;line-height:2;color:#687166}
+.program-story-copy p:first-child{font-size:15px;color:#343c33}
+.program-story-copy strong{display:inline-block;margin-top:15px;color:var(--bp-olive);font:600 10px var(--bp-sans);letter-spacing:1.5px}
+.program-field{background:#26372e;color:white;padding:100px 0}
+.program-field-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:9%;align-items:center}
+.program-field h2{font-size:clamp(44px,5vw,66px);line-height:.98;margin:22px 0}
+.program-field p{color:#d3dbd0;max-width:500px}
+.program-field-image{height:500px;overflow:hidden}
+.program-field-image img{width:100%;height:100%;object-fit:cover}
+.program-activities{padding-top:115px;padding-bottom:125px}
+.program-activities>h2{font-size:clamp(48px,5.5vw,72px);line-height:.95;margin:20px 0}
+.program-section-lead{font-size:13px;line-height:1.9;color:var(--bp-muted);max-width:620px;margin-bottom:42px}
+.program-activity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--bp-line)}
+.program-activity-grid article{padding:30px 28px 28px 0;border-bottom:1px solid var(--bp-line);min-height:220px}
+.program-activity-grid article:nth-child(3n+2),.program-activity-grid article:nth-child(3n){padding-left:25px;border-left:1px solid var(--bp-line)}
+.program-activity-grid article span{font:600 10px var(--bp-sans);color:var(--bp-olive);letter-spacing:1.5px}
+.program-activity-grid h3{font-size:30px;line-height:1;margin:22px 0 12px}
+.program-activity-grid p{font-size:12px;line-height:1.9;color:var(--bp-muted);max-width:330px}
+.program-journal-band{background:#e9ece3;padding:90px 0}
+.program-journal-inner{display:grid;grid-template-columns:1fr .9fr;gap:10%;align-items:center}
+.program-journal-inner h2{font-size:clamp(44px,5vw,66px);line-height:.98;margin:18px 0}
+.program-journal-inner p{max-width:520px}
+.program-journal-inner img{width:100%;height:420px;object-fit:cover}
+.program-trip-list{padding-top:110px;padding-bottom:120px}
+.program-trip-heading{display:flex;justify-content:space-between;align-items:end;gap:35px;margin-bottom:35px}
+.program-trip-heading h2{font-size:clamp(42px,5vw,62px);line-height:1;margin:16px 0}
+.program-trip-heading p{max-width:530px;font-size:12px;line-height:1.9;color:var(--bp-muted)}
+.program-trip-heading .button{flex:none}
+.program-landing-empty{padding:44px 0;border-top:1px solid var(--bp-line);border-bottom:1px solid var(--bp-line)}
+.program-landing-empty h3{font-size:36px;margin:0 0 10px}
+.program-landing-empty p{font-size:12px;line-height:1.9;color:var(--bp-muted)}
+/* Ocean program shares the same editorial rhythm */
+.ocean-program .op-container{width:min(1220px,calc(100% - 64px))}
+.ocean-program .op-hero{min-height:760px}
+.ocean-program .op-hero-copy{padding-top:115px;padding-bottom:100px}
+.ocean-program .op-hero-copy h1{font-size:clamp(76px,10vw,132px);line-height:.88;letter-spacing:-2px;margin:22px 0}
+.ocean-program .op-hero-copy h1 i{font-style:normal;color:#d7dfcf}
+.ocean-program .op-hero-copy h2{font-size:clamp(32px,4vw,52px);line-height:1.08}
+.ocean-program .op-hero-copy p{font:400 13px/1.95 var(--bp-sans);max-width:550px}
+.ocean-program .op-button{font:600 10px var(--bp-sans);letter-spacing:1.3px;padding:17px 24px}
+.ocean-program .op-story{padding-top:115px;padding-bottom:115px;grid-template-columns:.9fr 1.1fr;gap:11%}
+.ocean-program .op-story h2,.ocean-program .op-experiences h2,.ocean-program .op-care h2,.ocean-program .op-journal h2,.ocean-program .op-trip-heading h2{font:500 clamp(44px,5vw,66px)/.98 var(--bp-serif)}
+.ocean-program .op-story p,.ocean-program .op-lead,.ocean-program .op-care p,.ocean-program .op-journal p,.ocean-program .op-trip-heading p{font:400 13px/2 var(--bp-sans)}
+.ocean-program .op-experiences{padding:110px 0 120px;background:#f7f7f2}
+.ocean-program .op-grid{gap:0;border-top:1px solid var(--bp-line)}
+.ocean-program .op-grid article{padding:28px 24px 30px 0;border-bottom:1px solid var(--bp-line);min-height:230px}
+.ocean-program .op-grid article:nth-child(3n+2),.ocean-program .op-grid article:nth-child(3n){padding-left:25px;border-left:1px solid var(--bp-line)}
+.ocean-program .op-grid h3{font:500 29px/1 var(--bp-serif)}
+.ocean-program .op-grid p{font:400 12px/1.9 var(--bp-sans)}
+.ocean-program .op-care{padding:100px 0;background:#26372e}
+.ocean-program .op-care h2,.ocean-program .op-care p{color:#f4f5ef}
+.ocean-program .op-care-list>div{border-color:#ffffff35}
+.ocean-program .op-care-list p{font-size:12px;line-height:1.8}
+.ocean-program .op-journal{padding:100px 0;background:#e9ece3}
+.ocean-program .op-journal img{height:430px}
+.ocean-program .op-trip-section{padding-top:110px;padding-bottom:120px}
+.ocean-program .op-trip-heading{margin-bottom:38px}
+.ocean-program .op-empty{padding:40px 0;border-top:1px solid var(--bp-line);border-bottom:1px solid var(--bp-line)}
+.ocean-program .op-empty h3{font:500 36px var(--bp-serif)}
+/* Full Moon page uses the same display typography and generous spacing */
+.full-moon-page .full-moon-content{width:min(1220px,calc(100% - 64px))}
+.full-moon-page .full-moon-content h1,.full-moon-page .full-moon-content h2{font:500 clamp(76px,10vw,132px)/.9 var(--bp-serif);letter-spacing:-2px}
+.full-moon-page .full-moon-content p{font:400 13px/1.95 var(--bp-sans)}
+@media(max-width:850px){
+ .program-landing-hero,.ocean-program .op-hero{min-height:680px}
+ .program-story,.program-field-grid,.program-journal-inner,.ocean-program .op-story{grid-template-columns:1fr;gap:35px}
+ .program-story{padding-top:80px;padding-bottom:80px}
+ .program-field{padding:75px 0}
+ .program-field-image,.program-journal-inner img,.ocean-program .op-journal img{height:330px}
+ .program-activity-grid,.ocean-program .op-grid{grid-template-columns:repeat(2,1fr)}
+ .program-activity-grid article:nth-child(3n+2),.program-activity-grid article:nth-child(3n),.ocean-program .op-grid article:nth-child(3n+2),.ocean-program .op-grid article:nth-child(3n){padding-left:0;border-left:0}
+ .program-activity-grid article:nth-child(even),.ocean-program .op-grid article:nth-child(even){padding-left:20px;border-left:1px solid var(--bp-line)}
+ .program-trip-heading,.ocean-program .op-trip-heading{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:560px){
+ .program-landing-hero,.ocean-program .op-hero{min-height:650px}
+ .program-hero-inner{padding-top:90px;padding-bottom:70px}
+ .program-hero-inner h1,.ocean-program .op-hero-copy h1{font-size:68px}
+ .program-hero-inner h2,.ocean-program .op-hero-copy h2{font-size:34px}
+ .program-story-heading h2,.program-field h2,.program-activities>h2,.program-journal-inner h2,.program-trip-heading h2,.ocean-program .op-story h2,.ocean-program .op-experiences h2,.ocean-program .op-care h2,.ocean-program .op-journal h2,.ocean-program .op-trip-heading h2{font-size:42px}
+ .program-field-image,.program-journal-inner img,.ocean-program .op-journal img{height:260px}
+ .program-activity-grid,.ocean-program .op-grid{grid-template-columns:1fr}
+ .program-activity-grid article,.program-activity-grid article:nth-child(even),.ocean-program .op-grid article,.ocean-program .op-grid article:nth-child(even){padding:24px 0;border-left:0;min-height:0}
+ .program-activity-grid h3,.ocean-program .op-grid h3{font-size:28px}
+ .program-trip-heading{gap:18px}
+ .ocean-program .op-container,.full-moon-page .full-moon-content{width:calc(100% - 40px)}
+}
