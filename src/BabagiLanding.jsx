@@ -12,7 +12,7 @@ const programs = [
     tag: "FOREST · MOUNTAIN · WATERFALL"
   },
   {
-    number: "02", target: "ocean-campaign",
+    number: "02", target: "program-ocean",
     name: "Ocean Escape",
     line: "Find Your Blue.",
     description: "Mengenal laut, pantai, pulau, dan kehidupan pesisir. Menikmati lanskap biru sekaligus memahami cerita tempat dan masyarakat di sekitarnya.",
