@@ -480,28 +480,73 @@ function FullMoonPage({go,siteContent=[]}) {
 
 function ProgramLanding({type,websiteTrips=[],openTrip,go}) {
   const {lang}=useLanguage();
-  const config=type==="forest" ? {
-    title:"Forest Escape", family:"SABA Gunung", category:"gunung",
-    eyebrow:lang==="en"?"MOUNTAIN & FOREST JOURNEY":"PERJALANAN HUTAN & PEGUNUNGAN",
-    description:lang==="en"?"A mindful journey into green landscapes. Walk at an unhurried pace, breathe deeply, and make room to reconnect with nature.":"Perjalanan mindful menyusuri lanskap hijau. Berjalan dengan ritme lebih pelan, menghirup udara segar, dan memberi ruang untuk kembali terhubung dengan alam.",
-    image:"https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2000&q=88",
-    note:lang==="en"?"Forest and mountain journeys shaped around nature, presence, and a balanced pace.":"Perjalanan hutan dan pegunungan yang dirancang dengan perhatian pada alam, kehadiran, dan ritme yang seimbang."
+  const isForest=type==="forest";
+  const config=isForest ? {
+    title:"Forest Escape", family:"FOREST · MOUNTAIN · WATERFALL", category:"gunung",
+    eyebrow:lang==="en"?"A JOURNEY INTO THE FOREST":"PERJALANAN MENJELAJAH HUTAN",
+    headline:lang==="en"?"Find your rhythm among the trees.":"Temukan ritmemu di antara pepohonan.",
+    description:lang==="en"?"A journey through forest trails and mountain landscapes. Walk, pause, notice the details, and enjoy the natural world at your own pace.":"Perjalanan menyusuri jalur hutan dan lanskap pegunungan. Berjalan, berhenti, memperhatikan hal-hal sederhana, dan menikmati alam dengan ritme masing-masing.",
+    image:"https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2200&q=90",
+    intro:lang==="en"?"Forest Escape brings together outdoor exploration and unhurried moments in nature. Each destination shapes the journey: its trail, landscape, weather, ecology, and local guidance.":"Forest Escape memadukan penjelajahan alam terbuka dengan momen-momen yang memberi ruang untuk menikmati lingkungan. Setiap destinasi membentuk perjalanan melalui karakter jalur, lanskap, cuaca, ekologi, dan pendamping lokal.",
+    activities:lang==="en"?[
+      ["Hiking Journey","Explore selected trails with a route and pace suited to the destination and group."],
+      ["Grounding","Reconnect with the natural environment through simple contact with the earth, trees, water, and surrounding textures."],
+      ["Forest Bathing","Spend unhurried time in the forest and notice its atmosphere through sight, sound, scent, and touch."],
+      ["Silent Moment","A short, optional pause to enjoy the surroundings without needing to speak or perform."],
+      ["Nature Blending","Enjoy being in nature without turning every moment into an instruction or an activity."],
+      ["Journey Journal","A personal space to record moments, observations, and reflections in your own words."]
+    ]:[
+      ["Hiking Journey","Menjelajahi jalur pilihan dengan rute dan ritme yang disesuaikan dengan destinasi serta kondisi kelompok."],
+      ["Grounding","Mengenali kembali lingkungan melalui kontak sederhana dengan tanah, pepohonan, air, dan tekstur alam sekitar."],
+      ["Forest Bathing","Meluangkan waktu di hutan dan menikmati suasananya melalui penglihatan, pendengaran, penciuman, dan sentuhan."],
+      ["Silent Moment","Jeda singkat yang bersifat pilihan untuk menikmati lingkungan tanpa harus berbicara atau melakukan sesuatu."],
+      ["Nature Blending","Menikmati keberadaan di alam tanpa mengubah setiap momen menjadi instruksi atau aktivitas."],
+      ["Journey Journal","Ruang personal untuk mencatat momen, pengamatan, dan refleksi dengan kata-kata sendiri."]
+    ],
+    note:lang==="en"?"The team provides a short context when useful, then allows participants to experience the place freely. The journal may offer optional prompts; sharing remains personal and voluntary.":"Tim memberikan pengantar singkat bila diperlukan, lalu memberi ruang bagi peserta untuk mengalami tempat secara bebas. Jurnal dapat menyediakan pemantik opsional; pengalaman dan cerita tetap menjadi milik pribadi peserta."
   } : {
-    title:"Nature Escape", family:"SABA Lembur", category:"lembur",
+    title:"Nature Escape", family:"LOCAL · COMMUNITY · CULTURE", category:"lembur",
     eyebrow:lang==="en"?"LOCAL & COMMUNITY JOURNEY":"PERJALANAN LOKAL & KOMUNITAS",
+    headline:lang==="en"?"Discover the stories of a place.":"Mengenal cerita di balik sebuah tempat.",
     description:lang==="en"?"Discover the character of a place through local stories, culture, and everyday life.":"Mengenal karakter sebuah tempat melalui cerita lokal, budaya, dan kehidupan masyarakat sehari-hari.",
     image:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=88",
-    note:lang==="en"?"A closer connection with places and the people who give them meaning.":"Ruang untuk terhubung lebih dekat dengan tempat dan orang-orang yang memberi makna di dalamnya."
+    intro:lang==="en"?"A closer connection with places and the people who give them meaning.":"Ruang untuk terhubung lebih dekat dengan tempat dan orang-orang yang memberi makna di dalamnya.",
+    activities:[],
+    note:""
   };
   const matches=websiteTrips.filter(item=>item.category===config.category);
   return <><HeaderSpace/><main className="program-landing">
-    <section className="program-landing-hero" style={{backgroundImage:`linear-gradient(90deg,rgba(15,27,20,.76),rgba(15,27,20,.18)),url("${config.image}")`}}>
-      <div className="container"><div className="eyebrow light">{config.eyebrow} · {config.family}</div><h1>{config.title}.</h1><p>{config.description}</p><button className="button light-button" onClick={()=>go("trips")}>{lang==="en"?"Explore trip schedules":"Lihat jadwal perjalanan"} <ArrowRight size={16}/></button></div>
+    <section className="program-landing-hero" style={{backgroundImage:`linear-gradient(90deg,rgba(12,23,17,.78),rgba(12,23,17,.16)),url("${config.image}")`}}>
+      <div className="container program-hero-inner">
+        <div className="eyebrow light">BABAGI PROGRAM · {config.eyebrow}</div>
+        <h1>{config.title}</h1><h2>{config.headline}</h2>
+        <p>{config.description}</p>
+        <button className="button light-button" onClick={()=>go("trips")}>{lang==="en"?"See available journeys":"Lihat perjalanan yang tersedia"} <ArrowRight size={16}/></button>
+      </div>
+      <span className="program-hero-caption">MINDFUL TRIP · MEANINGFUL JOURNEY</span>
     </section>
-    <section className="container section-pad program-landing-content">
-      <div className="program-landing-intro"><div><div className="eyebrow">{config.family}</div><h2>{lang==="en"?"A journey with room to experience.":"Perjalanan yang memberi ruang untuk mengalami."}</h2></div><p>{config.note}</p></div>
-      <SectionHeading eyebrow={lang==="en"?"UPCOMING JOURNEYS":"JADWAL PERJALANAN"} title={lang==="en"?"Find your next journey":"Temukan perjalanan berikutnya"} description={lang==="en"?"Published schedules for this program.":"Jadwal yang telah dipublikasikan untuk program ini."} action={<button className="text-link" onClick={()=>go("trips")}>{lang==="en"?"All schedules":"Semua jadwal"} <ArrowUpRight size={14}/></button>}/>
-      {matches.length ? <div className="trip-grid">{matches.map(item=><TripCard key={item.id} trip={localTrip(item,lang)} onClick={()=>openTrip(item)}/>)}</div> : <div className="program-landing-empty"><h3>{lang==="en"?"The next journey is being prepared.":"Perjalanan berikutnya sedang disiapkan."}</h3><p>{lang==="en"?"There are no published schedules for this program yet. Please check the full trip schedule for other journeys.":"Belum ada jadwal yang dipublikasikan untuk program ini. Silakan lihat seluruh Jadwal Trip untuk menemukan perjalanan lainnya."}</p><button className="button dark-button" onClick={()=>go("trips")}>{lang==="en"?"View all trip schedules":"Lihat semua Jadwal Trip"} <ArrowRight size={15}/></button></div>}
+    <section className="container section-pad program-story">
+      <div className="program-story-heading"><div className="eyebrow">{lang==="en"?"THE PROGRAM":"TENTANG PROGRAM"}</div><h2>{lang==="en"?"More than reaching the trail.":"Bukan sekadar mencapai tujuan."}</h2></div>
+      <div className="program-story-copy"><p>{config.intro}</p><p>{config.note}</p><strong>#temanBerbagi</strong></div>
+    </section>
+    {isForest && <>
+      <section className="program-field">
+        <div className="container program-field-grid">
+          <div><div className="eyebrow light">{lang==="en"?"THE LANDSCAPE":"KARAKTER LANSKAP"}</div><h2>{lang==="en"?"Every forest has its own character.":"Setiap hutan memiliki karakternya sendiri."}</h2><p>{lang==="en"?"Trail length, terrain, elevation, vegetation, weather, access, and local rules are assessed for each destination. The final route and activity plan follow field conditions and the capability of the group.":"Panjang jalur, medan, elevasi, vegetasi, cuaca, akses, dan aturan kawasan diperhatikan pada setiap destinasi. Rute dan aktivitas final mengikuti kondisi lapangan serta kemampuan kelompok."}</p></div>
+          <div className="program-field-image"><img src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1400&q=88" alt="Jalur di antara pepohonan hutan"/></div>
+        </div>
+      </section>
+      <section className="container section-pad program-activities">
+        <div className="eyebrow">{lang==="en"?"EXPERIENCES ALONG THE WAY":"PENGALAMAN DI SEPANJANG PERJALANAN"}</div>
+        <h2>{lang==="en"?"Walk. Pause. Notice.":"Berjalan. Berhenti. Menyadari."}</h2>
+        <p className="program-section-lead">{lang==="en"?"Activities are adapted to the destination. Not every journey needs every activity, and participation is never forced.":"Aktivitas disesuaikan dengan destinasi. Tidak setiap perjalanan harus memuat semua aktivitas, dan peserta tidak diwajibkan mengikuti pengalaman tertentu."}</p>
+        <div className="program-activity-grid">{config.activities.map(([title,description],i)=><article key={title}><span>0{i+1}</span><h3>{title}</h3><p>{description}</p></article>)}</div>
+      </section>
+      <section className="program-journal-band"><div className="container program-journal-inner"><div><div className="eyebrow light">{lang==="en"?"YOUR OWN EXPERIENCE":"PENGALAMAN MILIKMU"}</div><h2>{lang==="en"?"The moment is yours. The meaning is yours.":"Momennya milikmu. Maknanya milikmu."}</h2><p>{lang==="en"?"BABAGI creates the space and shares the context. You are free to enjoy the journey in your own way. The Journey Journal offers optional prompts to help you keep what matters to you.":"BABAGI menyiapkan ruang dan membagikan konteks. Peserta bebas menikmati perjalanan dengan caranya sendiri. Journey Journal menyediakan pemantik opsional untuk menyimpan hal-hal yang terasa penting."}</p></div><img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1200&q=88" alt="Cahaya matahari di antara pepohonan"/></div></section>
+    </>}
+    <section className="container section-pad program-trip-list">
+      <div className="program-trip-heading"><div><div className="eyebrow">{lang==="en"?"UPCOMING JOURNEYS":"OPEN TRIP"}</div><h2>{lang==="en"?"Find a journey to join.":"Temukan perjalanan untuk diikuti."}</h2><p>{lang==="en"?"This page introduces the program. Published dates, destinations, prices, and booking details are listed separately in Open Trip.":"Halaman ini memperkenalkan program. Jadwal, destinasi, harga, dan informasi booking ditampilkan terpisah di katalog Open Trip."}</p></div><button className="button dark-button" onClick={()=>go("trips")}>{lang==="en"?"View all Open Trips":"Lihat semua Open Trip"} <ArrowRight size={16}/></button></div>
+      {matches.length ? <div className="trip-grid">{matches.map(item=><TripCard key={item.id} trip={localTrip(item,lang)} onClick={()=>openTrip(item)}/>)}</div> : <div className="program-landing-empty"><h3>{lang==="en"?"New journeys are being prepared.":"Perjalanan berikutnya sedang disiapkan."}</h3><p>{lang==="en"?"There are no published schedules for this program yet. Explore other available journeys in Open Trip.":"Belum ada jadwal yang dipublikasikan untuk program ini. Lihat perjalanan lain yang sudah tersedia di Open Trip."}</p><button className="text-link" onClick={()=>go("trips")}>{lang==="en"?"Browse Open Trips":"Jelajahi Open Trip"} <ArrowUpRight size={15}/></button></div>}
     </section>
   </main></>;
 }
