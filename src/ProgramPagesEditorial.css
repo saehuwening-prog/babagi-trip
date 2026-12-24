@@ -101,3 +101,25 @@
  .program-trip-heading{gap:18px}
  .ocean-program .op-container,.fullmoon-page .full-moon-content{width:calc(100% - 40px)}
 }
+
+/* Full Moon Escape — flagship program page */
+.fullmoon-page .fullmoon-hero{min-height:760px}
+.fullmoon-page .fullmoon-hero-content{width:min(1220px,calc(100% - 64px));padding-top:110px;padding-bottom:100px}
+.fullmoon-page .fullmoon-hero-content h1{font:500 clamp(76px,10vw,132px)/.9 var(--bp-serif);letter-spacing:-2px}
+.fullmoon-page .fullmoon-hero-content p{font:400 13px/1.95 var(--bp-sans);max-width:560px}
+.fullmoon-page .fullmoon-intro{display:grid;grid-template-columns:.9fr 1.1fr;gap:11%;padding-top:110px;padding-bottom:110px}
+.fullmoon-page .fullmoon-intro h2,.fullmoon-page .fullmoon-landscapes h2,.fullmoon-page .fullmoon-practice h2{font:500 clamp(44px,5vw,66px)/.98 var(--bp-serif)}
+.fullmoon-page .fullmoon-intro p,.fullmoon-page .fullmoon-landscape-grid p,.fullmoon-page .fullmoon-practice p{font:400 13px/2 var(--bp-sans);color:var(--bp-muted)}
+.fullmoon-page .fullmoon-landscapes{padding:100px 0;background:#f7f7f2!important}
+.fullmoon-page .fullmoon-landscape-grid{gap:18px}
+.fullmoon-page .fullmoon-landscape-grid article{background:var(--bp-paper)!important;border:0}
+.fullmoon-page .fullmoon-landscape-grid article img{height:300px}
+.fullmoon-page .fullmoon-landscape-grid article h3{font:500 34px var(--bp-serif)}
+.fullmoon-page .fullmoon-practice{display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:center;padding-top:110px;padding-bottom:110px}
+.fullmoon-page .fullmoon-practice-image img{height:450px;object-fit:cover;width:100%}
+.fullmoon-page .fullmoon-practice ul{font:500 10px var(--bp-sans);letter-spacing:1.2px;line-height:2.5;color:var(--bp-olive)}
+.fullmoon-page .program-activity-grid{margin-top:36px}
+.fullmoon-page .fullmoon-cta{padding:100px 0;background:#26372e!important;color:#fff!important}
+.fullmoon-page .fullmoon-cta h2,.fullmoon-page .fullmoon-cta p{color:#fff!important}
+@media(max-width:850px){.fullmoon-page .fullmoon-intro,.fullmoon-page .fullmoon-practice{grid-template-columns:1fr;gap:30px}.fullmoon-page .fullmoon-practice-image img{height:330px}}
+@media(max-width:560px){.fullmoon-page .fullmoon-hero{min-height:650px}.fullmoon-page .fullmoon-hero-content{width:calc(100% - 40px);padding-top:90px}.fullmoon-page .fullmoon-hero-content h1{font-size:68px}.fullmoon-page .fullmoon-intro h2,.fullmoon-page .fullmoon-landscapes h2,.fullmoon-page .fullmoon-practice h2{font-size:42px}.fullmoon-page .fullmoon-landscape-grid article img{height:230px}.fullmoon-page .fullmoon-practice-image img{height:260px}}
