@@ -95,6 +95,7 @@ export default function BabagiLanding({ go, siteContent = [] }) {
           </div>
         </div>
         <div className="bl-hero-bottom"><span>01 / 04</span><span>EXPLORE · CONNECT · DISCOVER</span><button onClick={() => jump("about")} aria-label="Scroll to About"><ArrowDown size={18}/></button></div>
+        <aside className="bl-hero-feature" aria-label="BABAGI journey note"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=420&q=85" alt="Lanskap danau dan pegunungan"/><div><span>THE BABAGI WAY</span><strong>Make room for the moment.</strong><small>Mindful Trip · Meaningful Journey</small></div></aside>
       </section>
 
       <section className="bl-about bl-section" id="about">
