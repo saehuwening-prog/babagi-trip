@@ -74,7 +74,7 @@ export default function BabagiLanding({ go, siteContent = [] }) {
           <nav className={menuOpen ? "bl-nav is-open" : "bl-nav"} aria-label="Main navigation">
             <button onClick={() => jump("about")}>About</button>
             <button onClick={() => jump("programs")}>Programs</button>
-            <button onClick={() => jump("experience")}>Experience</button>
+            <button onClick={() => jump("experience")}>Our Approach</button>
             <button onClick={() => jump("contact")}>Contact</button>
             <button className="bl-nav-cta" onClick={() => { setMenuOpen(false); go("trips"); }}>Explore Trips <ArrowUpRight size={14}/></button>
           </nav>
@@ -117,10 +117,33 @@ export default function BabagiLanding({ go, siteContent = [] }) {
         </div>
       </section>
 
+      <section className="bl-experience bl-section" id="experience">
+        <div className="bl-container">
+          <div className="bl-section-head bl-experience-head">
+            <div><div className="bl-kicker">03 — OUR APPROACH</div><h2>Awareness through<br/><em>experience.</em></h2></div>
+            <p>Set the Space. Explain the Context. Allow the Experience. BABAGI membuka ruang, memberi konteks, lalu membiarkan setiap orang mengalami perjalanan dengan caranya sendiri.</p>
+          </div>
+          <div className="bl-experience-layout">
+            <div className="bl-experience-image">
+              <img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1500&q=88" alt="Menikmati alam dalam perjalanan"/>
+              <div className="bl-image-note">AWARENESS THROUGH EXPERIENCE</div>
+            </div>
+            <div className="bl-experience-list">
+              {experiences.map(([number, title, description]) => (
+                <article key={number}>
+                  <span>{number}</span><div><h3>{title}</h3><p>{description}</p></div><ArrowUpRight size={17}/>
+                </article>
+              ))}
+            </div>
+          </div>
+          <p className="bl-experience-note">Tidak ada pengalaman yang dipaksakan. Setiap orang bebas menikmati perjalanan dengan caranya sendiri, dengan tetap menghormati keselamatan, alam, dan sesama.</p>
+        </div>
+      </section>
+
       <section className="bl-programs bl-section" id="programs">
         <div className="bl-container">
           <div className="bl-section-head">
-            <div><div className="bl-kicker">02 — OUR PROGRAMS</div><h2>Four escapes.<br/><em>One shared journey.</em></h2></div>
+            <div><div className="bl-kicker">04 — OUR PROGRAMS</div><h2>Four escapes.<br/><em>One shared journey.</em></h2></div>
             <p>Empat karakter perjalanan BABAGI. Masing-masing memiliki lanskap, cerita, dan pengalaman yang berbeda.</p>
           </div>
           <div className="bl-program-grid">
@@ -143,29 +166,6 @@ export default function BabagiLanding({ go, siteContent = [] }) {
         </div>
       </section>
 
-      <section className="bl-experience bl-section" id="experience">
-        <div className="bl-container">
-          <div className="bl-section-head bl-experience-head">
-            <div><div className="bl-kicker">03 — THE EXPERIENCE</div><h2>Made of moments.<br/><em>Meaningful by nature.</em></h2></div>
-            <p>Set the Space. Explain the Context. Allow the Experience.</p>
-          </div>
-          <div className="bl-experience-layout">
-            <div className="bl-experience-image">
-              <img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1500&q=88" alt="Menikmati alam dalam perjalanan"/>
-              <div className="bl-image-note">AWARENESS THROUGH EXPERIENCE</div>
-            </div>
-            <div className="bl-experience-list">
-              {experiences.map(([number, title, description]) => (
-                <article key={number}>
-                  <span>{number}</span><div><h3>{title}</h3><p>{description}</p></div><ArrowUpRight size={17}/>
-                </article>
-              ))}
-            </div>
-          </div>
-          <p className="bl-experience-note">Tidak ada pengalaman yang dipaksakan. Setiap orang bebas menikmati perjalanan dengan caranya sendiri, dengan tetap menghormati keselamatan, alam, dan sesama.</p>
-        </div>
-      </section>
-
       <section className="bl-manifesto">
         <div className="bl-manifesto-image"/>
         <div className="bl-manifesto-overlay"/>
@@ -178,7 +178,7 @@ export default function BabagiLanding({ go, siteContent = [] }) {
 
       <section className="bl-contact bl-section" id="contact">
         <div className="bl-container bl-contact-inner">
-          <div><div className="bl-kicker">04 — CONTACT US</div><h2>Your next journey<br/><em>starts here.</em></h2><p>Punya pertanyaan atau ingin bergabung dalam perjalanan BABAGI berikutnya? Mari berbagi perjalanan, pengalaman, dan cerita bersama.</p></div>
+          <div><div className="bl-kicker">05 — CONTACT US</div><h2>Your next journey<br/><em>starts here.</em></h2><p>Punya pertanyaan atau ingin bergabung dalam perjalanan BABAGI berikutnya? Mari berbagi perjalanan, pengalaman, dan cerita bersama.</p></div>
           <div className="bl-contact-card">
             <span>LET'S CONNECT</span>
             <h3>Ready to explore?</h3>
