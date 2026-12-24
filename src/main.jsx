@@ -80,7 +80,7 @@ function scheduleToTrip(item) {
   const product = item.trip_products || {};
   const program = product.programs || {};
   const programSlug = String((program.slug || "")+" "+(program.program_type || "")+" "+(program.name || "")).toLowerCase();
-  const category = programSlug.includes("laut") || programSlug.includes("sea") ? "laut" : programSlug.includes("gunung") || programSlug.includes("mountain") ? "gunung" : programSlug.includes("lembur") || programSlug.includes("local") ? "lembur" : "semua";
+  const category = programSlug.includes("fullmoon") || programSlug.includes("full-moon") || programSlug.includes("full moon") ? "fullmoon" : programSlug.includes("laut") || programSlug.includes("sea") ? "laut" : programSlug.includes("gunung") || programSlug.includes("mountain") || programSlug.includes("forest") ? "gunung" : programSlug.includes("lembur") || programSlug.includes("local") || programSlug.includes("village") ? "lembur" : "semua";
   const itinerarySource = Array.isArray(product.itinerary) && product.itinerary.length ? product.itinerary : item.itinerary;
   const itinerary = Array.isArray(itinerarySource) ? itinerarySource.map((entry,index) => Array.isArray(entry) ? [entry[0] || `Agenda ${index+1}`,entry[1] || ""] : [entry.day || entry.title || `Agenda ${index+1}`,entry.description || entry.detail || ""]) : [];
   const formatDate = value => value ? new Date(value+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "";
@@ -646,7 +646,7 @@ function TripListing({filter,setFilter,visibleTrips,openTrip,go,siteContent=[]})
   const {lang}=useLanguage();
   const pageContent=Object.fromEntries(siteContent.filter(item=>item.page==="open_trip").map(item=>[item.content_key,item]));
   const editable=(key,fallback)=>localizedText(pageContent,key,fallback,lang);
-  const filters=[["semua",tx(lang,"Semua trip")],["laut","SABA Laut"],["gunung","SABA Gunung"],["lembur","SABA Lembur"]];
+  const filters=[["semua",tx(lang,"Semua trip")],["laut","SABA Laut"],["gunung","SABA Gunung"],["lembur","SABA Lembur"],["fullmoon","Fullmoon Escape"]];
   return <><HeaderSpace/><main className="container listing-page section-pad"><nav className="breadcrumb" aria-label="Breadcrumb"><button onClick={() => go("home")}><span aria-hidden="true">⌂</span> {tx(lang,"Beranda")}</button><span aria-hidden="true">/</span><span>Open Trip</span></nav><div className="eyebrow">{lang==="en"?"Find your next journey":"Temukan perjalanan berikutnya"}</div><h1 className="page-title">{editable("open_trip_title",tx(lang,"Open Trip"))}</h1><p className="page-lead">{editable("open_trip_description",tx(lang,"Pilih perjalanan yang sesuai dengan waktumu. Setiap trip BABAGI dirancang untuk memberi pengalaman yang lebih dari sekadar destinasi."))}</p>{pageContent.open_trip_hero_image?.image_url && <img className="article-cover" src={pageContent.open_trip_hero_image.image_url} alt="Open Trip BABAGI"/>}<div className="filters">{filters.map(([v,l])=><button key={v} className={filter===v?"filter active":"filter"} onClick={()=>setFilter(v)}>{l}</button>)}</div><div className="trip-grid">{visibleTrips.map(t=><TripCard key={t.id} trip={localTrip(t,lang)} onClick={()=>openTrip(t)}/>)}</div>{!visibleTrips.length && <p className="page-lead">{lang==="en"?"No trips have been published yet. Please check again soon.":"Belum ada jadwal trip yang dipublikasikan. Silakan cek kembali dalam waktu dekat."}</p>}</main></>;
 }
 function TripDetail({trip,go}) {
