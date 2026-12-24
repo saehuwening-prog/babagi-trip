@@ -1881,3 +1881,67 @@ body, button, input, select, textarea { font-family: "Manrope", sans-serif; }
   .nav-group[open] > summary { color:#f2ead8; }
   .nav-dropdown-divider { width:auto; }
 }
+
+
+/* BABAGI program detail pages — Forest Escape */
+.program-landing{background:#f7f7f2;color:#1c241e}
+.program-landing-hero{min-height:650px;height:min(760px,86vh);position:relative;display:flex;align-items:center;background-size:cover;background-position:center;color:#fff}
+.program-hero-inner{position:relative;z-index:1;padding-top:65px}
+.program-hero-inner h1{font:600 clamp(58px,8vw,100px)/1 "Manrope",sans-serif;letter-spacing:-3px;margin:25px 0 10px}
+.program-hero-inner h2{font:400 clamp(24px,3vw,38px)/1.25 "Manrope",sans-serif;color:#e7dfcc;margin:0 0 18px}
+.program-hero-inner>p{font-size:18px;line-height:1.8;max-width:650px;color:#f1f1eb;margin:0 0 30px}
+.program-hero-caption{position:absolute;bottom:28px;left: max(32px,calc((100% - 1220px)/2));font-size:10px;letter-spacing:2px;color:#ffffffc9}
+.program-story{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:start}
+.program-story-heading h2,.program-activities h2,.program-trip-heading h2{font:500 clamp(38px,5vw,58px)/1.12 "Manrope",sans-serif;letter-spacing:-1.8px;margin:20px 0}
+.program-story-copy{max-width:620px;padding-top:24px}
+.program-story-copy p{font-size:17px;line-height:1.9;color:#626c62;margin:0 0 20px}
+.program-story-copy strong{font-size:14px;letter-spacing:1.8px;color:#53664f}
+.program-field{background:#35483c;color:#fff;padding:100px 0}
+.program-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:75px;align-items:center}
+.program-field-grid h2{font:500 clamp(38px,4.5vw,54px)/1.12 "Manrope",sans-serif;margin:22px 0}
+.program-field-grid p{font-size:16px;line-height:1.9;color:#e1e8df;max-width:560px}
+.program-field-image{height:440px}
+.program-field-image img,.program-journal-inner img{width:100%;height:100%;object-fit:cover}
+.program-activities h2{margin-bottom:10px}
+.program-section-lead{max-width:720px;color:#697368;font-size:17px;line-height:1.85;margin:0 0 40px}
+.program-activity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 35px;border-top:1px solid #d8ddd4}
+.program-activity-grid article{padding:26px 0 30px;border-bottom:1px solid #d8ddd4}
+.program-activity-grid article>span{font-size:12px;letter-spacing:1.5px;color:#81907d}
+.program-activity-grid h3{font:600 22px "Manrope",sans-serif;margin:13px 0 8px}
+.program-activity-grid p{font-size:15px;line-height:1.85;color:#697368;margin:0}
+.program-journal-band{background:#e8e6dc;padding:95px 0}
+.program-journal-inner{display:grid;grid-template-columns:1fr .9fr;gap:80px;align-items:center}
+.program-journal-inner h2{font:500 clamp(38px,4.5vw,55px)/1.12 "Manrope",sans-serif;margin:20px 0}
+.program-journal-inner p{font-size:16px;line-height:1.9;color:#60695f;max-width:600px}
+.program-journal-inner img{height:390px}
+.program-trip-heading{display:flex;align-items:end;justify-content:space-between;gap:45px;margin-bottom:35px}
+.program-trip-heading>div{max-width:750px}
+.program-trip-heading p{font-size:16px;line-height:1.85;color:#697368}
+.program-landing-empty{padding:40px;background:#e9ebe2}
+.program-landing-empty h3{font:600 25px "Manrope",sans-serif;margin:0 0 12px}
+.program-landing-empty p{font-size:16px;line-height:1.8;color:#687166;max-width:650px}
+@media(max-width:800px){
+ .program-landing-hero{min-height:620px;height:78vh}
+ .program-story,.program-field-grid,.program-journal-inner{grid-template-columns:1fr;gap:28px}
+ .program-story-copy{padding-top:0}
+ .program-field{padding:75px 0}
+ .program-field-image{height:340px}
+ .program-activity-grid{grid-template-columns:repeat(2,1fr);gap:0 24px}
+ .program-journal-band{padding:70px 0}
+ .program-journal-inner img{height:330px}
+ .program-trip-heading{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:560px){
+ .program-landing-hero{min-height:620px;height:82vh}
+ .program-hero-inner h1{font-size:54px;letter-spacing:-1.8px}
+ .program-hero-inner h2{font-size:25px}
+ .program-hero-inner>p{font-size:16px;line-height:1.75}
+ .program-hero-caption{left:18px;font-size:9px}
+ .program-story-heading h2,.program-activities h2,.program-trip-heading h2{font-size:39px}
+ .program-story-copy p,.program-section-lead,.program-field-grid p,.program-journal-inner p,.program-trip-heading p{font-size:15px}
+ .program-field-image{height:280px}
+ .program-activity-grid{grid-template-columns:1fr}
+ .program-activity-grid h3{font-size:20px}
+ .program-activity-grid p{font-size:14px}
+ .program-journal-inner img{height:270px}
+}
