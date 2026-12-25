@@ -126,7 +126,7 @@
 
 
 /* BABAGI VISUAL STANDARD V1.0 — vivid, natural, joyful adventure photography */
-.babagi-landing img,.program-landing img,.ocean-program img,.fullmoon-page img,.photo-mosaic img,.journal-teasers img,.journal-list img,.detail-page img{filter:saturate(1.18) contrast(1.045);}
+.babagi-landing img,.program-landing img,.ocean-program img,.fullmoon-page img,.photo-mosaic img,.journal-teasers img,.journal-list img,.detail-page img,.trip-grid img,.trip-photo img,.detail-gallery img{filter:saturate(1.2) contrast(1.045);}
 .babagi-landing .bl-hero-bg,.babagi-landing .bl-manifesto img,.program-landing-hero,.ocean-program .op-hero-image,.fullmoon-hero img{filter:saturate(1.2) contrast(1.05);}
 /* Avoid sepia, brown overlays, excessive desaturation, and gloomy image treatments. */
 .babagi-landing .bl-hero-shade{background:linear-gradient(90deg,rgba(8,22,15,.48),rgba(8,22,15,.08) 72%),linear-gradient(0deg,rgba(8,22,15,.18),transparent 48%);}
