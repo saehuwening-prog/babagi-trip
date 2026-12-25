@@ -331,7 +331,6 @@
 }
 
 /* Exact composition pass — mapped to the approved visual prototype */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap');
 .babagi-landing{--paper:#f4f4ef;--ink:#252820;--olive:#7b8555;--muted:#77796f;--line:#d9dbd1;background:var(--paper);color:var(--ink);font-family:Montserrat,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 .babagi-landing *{box-sizing:border-box}.babagi-landing button{font:inherit;cursor:pointer}.bl-eyebrow{font-size:9px;line-height:1.4;letter-spacing:.2em;text-transform:uppercase;color:var(--olive);font-weight:600}
 .bl-hero{height:min(900px,100svh);min-height:680px;position:relative;overflow:hidden;background:#26382e;color:#fff}
