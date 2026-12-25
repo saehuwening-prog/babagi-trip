@@ -123,3 +123,11 @@
 .fullmoon-page .fullmoon-cta h2,.fullmoon-page .fullmoon-cta p{color:#fff!important}
 @media(max-width:850px){.fullmoon-page .fullmoon-intro,.fullmoon-page .fullmoon-practice{grid-template-columns:1fr;gap:30px}.fullmoon-page .fullmoon-practice-image img{height:330px}}
 @media(max-width:560px){.fullmoon-page .fullmoon-hero{min-height:650px}.fullmoon-page .fullmoon-hero-content{width:calc(100% - 40px);padding-top:90px}.fullmoon-page .fullmoon-hero-content h1{font-size:68px}.fullmoon-page .fullmoon-intro h2,.fullmoon-page .fullmoon-landscapes h2,.fullmoon-page .fullmoon-practice h2{font-size:42px}.fullmoon-page .fullmoon-landscape-grid article img{height:230px}.fullmoon-page .fullmoon-practice-image img{height:260px}}
+
+
+/* BABAGI VISUAL STANDARD V1.0 — vivid, natural, joyful adventure photography */
+.babagi-landing img,.program-landing img,.ocean-program img,.fullmoon-page img,.photo-mosaic img,.journal-teasers img,.journal-list img,.detail-page img{filter:saturate(1.18) contrast(1.045);}
+.babagi-landing .bl-hero-bg,.babagi-landing .bl-manifesto img,.program-landing-hero,.ocean-program .op-hero-image,.fullmoon-hero img{filter:saturate(1.2) contrast(1.05);}
+/* Avoid sepia, brown overlays, excessive desaturation, and gloomy image treatments. */
+.babagi-landing .bl-hero-shade{background:linear-gradient(90deg,rgba(8,22,15,.48),rgba(8,22,15,.08) 72%),linear-gradient(0deg,rgba(8,22,15,.18),transparent 48%);}
+.ocean-program .op-hero-shade{background:linear-gradient(90deg,rgba(0,36,52,.48),rgba(0,45,60,.05) 78%),linear-gradient(0deg,rgba(0,30,42,.16),transparent 50%);}
