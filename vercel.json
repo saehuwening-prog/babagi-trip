@@ -3,6 +3,7 @@
   "rewrites": [
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/admin/(.*)", "destination": "/index.html" },
+    { "source": "/works/trip-cost", "destination": "/works-trip-cost.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
