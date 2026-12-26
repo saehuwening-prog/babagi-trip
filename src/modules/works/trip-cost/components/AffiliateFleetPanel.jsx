@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from "react";
-import {supabase} from "../../../lib/supabase";
+import {supabase} from "../../../../lib/supabase";
 import {money} from "./calculations/costing";
 export default function AffiliateFleetPanel({plan,fleet,actualFleet,setActualFleet,publicPrice,onMessage}){
  const [section,setSection]=useState("actualFleet"),[partners,setPartners]=useState([]),[attrs,setAttrs]=useState([]),[partner,setPartner]=useState({partner_name:"",partner_contact:"",commission_per_pax:30000,notes:""}),[attr,setAttr]=useState({participant_id:"",affiliate_partner_id:"",source_type:"direct"}),[vehicle,setVehicle]=useState({vehicle_name:"Hiace",seat_capacity:14,quantity:1,planned_fleet_id:""});
